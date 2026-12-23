@@ -373,7 +373,13 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 
 **固定の決定:** 単一HTML内包・外部通信0は、どのバージョンでも延期・緩和不可。実装時のPR作成は可能だが、マージはユーザー本人が行う。
 
-## Workspace, Help and release metadata (v1.1.1)
+## Counts-only session view (v1.2.0)
+
+- Opt in only after starting a session. Replace the rendered preview, overlay and setup controls with the two existing totals, correction/Undo actions, elapsed time, source and measurement status, pause/missing duration and immediate reveal, pause/resume, finish and camera stop controls. Source status is independent of the counting state: a paused live camera is still on.
+- The media element and analysis are not restarted, reparented, changed or persisted by toggling the view. The view is never saved. Keep a completed file’s last frame hidden until the operator chooses Show preview. New and restored sessions use the normal workspace. Do not enter the view if the video is in native picture-in-picture.
+- Maintain normal hidden-tab interruptions and coverage intervals; do not turn missing coverage into zero crossings. Corrections and exports use the existing ledger and schema.
+
+## Workspace, Help and release metadata (v1.2.0)
 
 - Start directly at the video source. Use one localized app title in the shared sticky header, with the canonical app icon, language button and Help. Do not put a version in the header. At 320px both language titles must fit, without clipping the controls.
 - Before a source is available the desktop local-processing indicator stays at the upper right of the workspace; keep the existing ≤820px phone badge cutoff. The desktop footer shows version, MIT and a GitHub link; hide the footer at ≤610px. Live diagnostics belong beside the preview.

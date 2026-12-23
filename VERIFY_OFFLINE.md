@@ -27,3 +27,9 @@ This SIMD-only experimental HTML includes the complete AI model, JavaScript modu
 
 17. v1.0.0 final UI/Help: run node scripts/smoke-help-v1.mjs after the generated standalone build. It checks the real HTML's help header X, Japanese/English content, internal scrolling, locked/restored background and focus, Escape and backdrop at 320x568 through 1280px. It also compares the header container/body edges and horizontal gutters across viewport widths. The full CI repeats camera, local video, crash recovery, CSV and outbound HTTP zero.
 18. Stable v1.0.0 must not be published solely because automatic checks pass. Review the independent real crossing, physical 30-minute device and exact model license gates in docs/RELEASE_READINESS_v1.0.0.md. No factual field evidence has been supplied in this candidate.
+
+## Counts-only check (v1.2.0)
+
+Open each generated HTML directly from disk, with the browser offline and network logging enabled. Start a local video session. Select **Counts only**, pause, make one correction, then Undo. Verify the two totals, elapsed time and missing/paused duration agree with the normal workspace when **Show preview** returns to it. Toggling the view must not reset or resume the session; finishing a masked video must not reveal its last frame. A reload or saved-session restore must open the usual workspace without starting a camera.
+
+With an explicitly authorized camera (or simulated capture), pause counting in the dedicated view and check that **Camera on** and **Stop camera** remain visible. Stop the camera and confirm the track ends. Repeat at phone width and by keyboard, including while a correction notice is showing; the notice must not cover Stop or Show preview. Switching away from the tab while counting still creates an interruption. The view adds no external requests, stored footage, or columns to CSV exports.

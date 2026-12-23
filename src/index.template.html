@@ -856,6 +856,52 @@ body.help-scroll-locked{
     .footer-link:hover { text-decoration:underline; }
     .footer-link:focus-visible { outline:3px solid var(--focus);outline-offset:3px; }
     .footer-link svg { width:15px;height:15px; }
+
+/* Counts-only is a view of the same session, never a new media source. */
+#countViewToggle{margin-inline-start:auto;flex:none;min-height:44px;font-size:12px}
+#appMain[data-count-view="true"] .workspace{display:block}
+#appMain[data-count-view="true"] .workspace>.video-panel{
+  position:absolute;inline-size:min(90%,700px);block-size:1px;min-height:0;overflow:hidden;
+  clip-path:inset(50%);visibility:hidden;pointer-events:none;
+}
+#appMain[data-count-view="true"] .workspace>.measure-console,
+#appMain[data-count-view="true"] .workspace>.setup-extras,
+#appMain[data-count-view="true"] .workspace>.support-panel,
+#appMain[data-count-view="true"]>.report{display:none}
+.count-view{max-width:840px;margin:0 auto;padding:clamp(16px,3vw,32px);background:var(--surface);
+  border:1px solid var(--border);border-radius:10px;scroll-margin-top:76px}
+.count-view-bar{position:sticky;top:66px;z-index:2;background:var(--surface);padding-bottom:6px}
+.count-view-liveness{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.count-view #appToast{position:static;transform:none;max-width:100%;width:fit-content;margin:12px 0 0}
+.count-view-heading,.count-view-status,.count-view-actions{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.count-view-heading{justify-content:space-between}.count-view-heading h2{font-size:20px;margin:0}
+.count-view-status{margin:12px 0 16px;color:var(--muted);font-size:13px}
+#countViewSource[data-live="true"]{color:var(--brand)}
+#countViewSource[data-live="true"]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--brand);margin-inline-end:6px}
+.count-view #focusToggle,.count-view .summary-state{display:none}
+.count-view .measure-heading{margin:12px 0 0}.count-view .measure-heading h2{font-size:14px}
+.workspace .count-view .counter{min-height:145px}#countView .counter strong:not([data-digits]),
+#countView .counter strong[data-digits="1"],#countView .counter strong[data-digits="2"]{font-size:clamp(45px,9vw,94px)}
+.workspace .count-view .counter .label{font-size:15px}
+.count-view .count-view-coverage{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.count-view-actions button{min-height:44px}
+@media(max-width:520px){
+  .count-view{padding:14px 12px}.count-view-heading h2{font-size:17px}
+  .count-view-bar{top:60px}
+  .count-view-status{display:grid;gap:2px;margin:6px 0}
+  .count-view-liveness{margin-top:6px}.count-view-liveness button{flex:none;white-space:nowrap;padding-inline:8px}
+  #countViewSource{word-break:keep-all;overflow-wrap:anywhere}
+  .workspace .count-view .counter{padding:7px;min-height:108px}
+  .workspace .count-view .counter .label{font-size:12px}
+  .count-view-actions{gap:8px}.count-view-actions button{flex:1 1 auto}
+  #countViewToggle{padding:5px 8px}
+}
+@media(max-height:480px){
+  body:has(#appMain[data-count-view="true"]) .app-header{position:static}
+  .count-view-bar{top:0}
+  .count-view :is(button,summary){scroll-margin-top:112px}
+  .count-view-heading h2{font-size:15px}
+}
 </style>
 </head><body>
 
@@ -893,12 +939,31 @@ body.help-scroll-locked{
 
   <div class="storage-notice" id="storageNotice" data-kind="idle" role="status" aria-live="polite" hidden></div>
   <div class="workspace">
+    <section id="countView" class="count-view" hidden aria-labelledby="countViewHeading">
+      <div class="count-view-bar">
+      <div class="count-view-heading">
+        <h2 id="countViewHeading" data-i18n="countViewName">件数専用表示</h2>
+        <button id="countViewReveal" type="button" data-i18n="countViewReveal">映像に戻る</button>
+      </div>
+      <div class="count-view-liveness"><div class="count-view-status" role="status">
+        <strong id="countViewSource"></strong><span id="countViewPhase"></span>
+      </div>
+      <button id="countViewCameraStop" type="button" data-i18n="countViewStopCamera">カメラ停止</button></div></div>
+      <div id="countViewBody"></div>
+      <p class="count-view-coverage" id="countViewCoverage"></p>
+      <div class="count-view-actions">
+        <button id="countViewPause" type="button" data-i18n="pause">一時停止</button>
+        <button id="countViewResume" type="button" data-i18n="resume">再開</button>
+        <button id="countViewFinish" type="button" data-i18n="finish">終了</button>
+      </div>
+    </section>
     <section class="video-panel" aria-labelledby="cameraHeading">
       <div class="workspace-topline">
         <div class="workspace-title">
 
           <h2 id="cameraHeading" data-i18n="camera">カメラ映像</h2>
         </div>
+        <button type="button" id="countViewToggle" aria-controls="countView" data-i18n="countViewName" hidden>件数専用表示</button>
         <span class="status-pill" id="statusPill" data-kind="idle" role="status" aria-live="polite" data-i18n="idle">未接続</span>
       </div>
 
@@ -1160,6 +1225,7 @@ body.help-scroll-locked{
       <li data-i18n="helpStep5">数え間違いは各方向の「−1」「＋1」で直せます。「元に戻す」で直前の補正を取り消せます。どちらもCSVの履歴に残ります。</li>
       <li data-i18n="helpStep6">「CSVをまとめて保存（ZIP）」でイベント・概要・時間帯別の3種類を保存できます。「結果をコピー」も使えます。ZIPに映像は入りません。</li>
     </ul>
+    <p data-i18n="helpCountView">計測を始めたあと、「件数専用表示」で映像を隠して件数を確認できます。映像を隠してもカメラや計測は止まりません。カメラを止めるには「カメラ停止」か「終了」を、判定線を見直すには「映像に戻る」を押します。</p>
     <p data-i18n="helpFocus">計測中に設定や記録を見るときは「設定・記録」を押します。スマホでは画面下のボタンを使います。</p>
     <h3 data-i18n="helpNotesTitle">知っておきたいこと</h3>
     <ul>
@@ -1337,6 +1403,8 @@ body.help-scroll-locked{
         ja: {
           language:'言語',subTitle:'通過カウンター · v1.0.0',help:'使い方',privacyShort:'登録不要 · 端末内処理',
           buildInfo:'アプリ情報',appVersion:'バージョン',appLicense:'ライセンス',builtAt:'生成日時',licenseTextTitle:'ライセンス全文',
+          countViewStopCamera:'カメラ停止',countViewClosePip:'別ウィンドウの映像を閉じてから、件数専用表示に切り替えてください。',countViewName:'件数専用表示',countViewReveal:'映像に戻る',countCameraLive:'カメラ使用中 · 映像非表示',countCameraStopped:'カメラ停止 · 映像非表示',countFile:'端末の動画 · 映像非表示',countFileDone:'端末の動画 · 解析終了',countInterrupted:'計測中断 · 欠測',countPaused:'計測一時停止',countStopped:'計測終了',countRunning:'計測中',
+          helpCountView:'計測開始後に「件数専用表示」を選ぶと、映像の代わりに方向別件数を大きく表示します。計測を一時停止しても、接続中のカメラは止まりません。「カメラ停止」か「終了」でカメラを停止します。「映像に戻る」で映像と設定に戻れます。画面を非表示にすると通常どおり計測を中断し、欠測として記録します。',
           cameraUnavailable:'カメラの映像を開けません。接続と、他のアプリで使用中でないかを確認してください。',
           brandMeta:'カメラ・動画で通過を方向別に記録',switchLanguage:'英語に切り替え',localBadge:'完全ローカル処理',
           title:'通過した人を数える',intro:'カメラ・動画で、通過を方向別に記録。',
@@ -1464,6 +1532,8 @@ body.help-scroll-locked{
         en: {
           language:'Language',subTitle:'People crossing counter · v1.0.0',help:'Help',privacyShort:'No account · On-device processing',
           buildInfo:'About this app',appVersion:'Version',appLicense:'License',builtAt:'Built at',licenseTextTitle:'Full license text',
+          countViewStopCamera:'Stop camera',countViewClosePip:'Close the picture-in-picture video before switching to Counts only.',countViewName:'Counts only',countViewReveal:'Show preview',countCameraLive:'Camera on · preview hidden',countCameraStopped:'Camera off · preview hidden',countFile:'Local video · preview hidden',countFileDone:'Local video · analysis finished',countInterrupted:'Counting interrupted · missing coverage',countPaused:'Counting paused',countStopped:'Counting finished',countRunning:'Counting',
+          helpCountView:'After starting a session, select Counts only to show direction totals instead of the preview. Pausing counts does not switch off a connected camera. Stop camera or Finish stops the camera. Show preview returns to the video and setup. Leaving the tab still interrupts counting and records the gap as missing coverage.',
           cameraUnavailable:'Cannot open the camera feed. Check the connection and close other apps using the camera.',
           brandMeta:'Count crossings from camera or video',switchLanguage:'Switch to Japanese',localBadge:'Fully local processing',
           title:'Count crossings',intro:'Use a camera or a video from your device.',
@@ -1951,7 +2021,7 @@ body.help-scroll-locked{
       const STORAGE_KEY = 'passage-counter-language-v1';
       const line = [{x:0.12,y:0.52},{x:0.88,y:0.52}];
       const state = {
-        phase:'idle', stream:null, detector:null,
+        phase:'idle', stream:null, detector:null, countView:false,
         reverse:false,lastInfer:0,lastFrameTime:0,lastTimestamp:0,
         detections:[],fps:0,frameHandle:0,startTime:0,elapsedMs:0,lastActive:0,wakeLock:null,
         drag:null,clockTimer:null,sessionStart:null,testA:0,testB:0,testStartedAt:0,testEndedAt:0,
@@ -2095,6 +2165,7 @@ body.help-scroll-locked{
         }
       }
       function resetActiveView({keepStream=false}={}){
+        state.countView=false;
         if(state.phase==='testing')finishTest(true);
         if(state.phase==='counting')pauseCount();
         if(!keepStream)closeCamera();
@@ -2440,10 +2511,10 @@ body.help-scroll-locked{
       }
       function placeMeasurementSummary(){
         const summary=$('#counterSummary'),phone=matchMedia('(max-width:820px)').matches;
-        const parent=phone?$('#cameraStage').parentElement:$('.measure-console');
+        const parent=state.countView?$('#countViewBody'):phone?$('#cameraStage').parentElement:$('.measure-console');
         if(summary.parentElement===parent)return;
         const focused=summary.contains(document.activeElement)?document.activeElement:null;
-        parent.insertBefore(summary,phone?$('#cameraStage'):$('#measureWorkflow'));
+        parent.insertBefore(summary,state.countView?null:phone?$('#cameraStage'):$('#measureWorkflow'));
         focused?.focus({preventScroll:true});
       }
       function showMeasurement(){
@@ -2458,6 +2529,49 @@ body.help-scroll-locked{
           else{$('#setupOptions').open=true;$('.setup-extras').scrollIntoView({block:'start'});}
         }
       }
+      function renderCountView(live){
+        const selected=state.countView;
+        if($('#appMain').dataset.countView!==String(selected)){
+          $('#appMain').dataset.countView=String(selected);
+          $('#countView').hidden=!selected;
+          placeMeasurementSummary();
+          // Keep the original video connected (decoding/analysis continue); remove
+          // the masked surface from pointer, focus and accessibility navigation.
+          $('.video-panel').inert=selected;
+          if('disablePictureInPicture' in video)video.disablePictureInPicture=selected;
+          (selected?$('#countView'):document.body).append($('#appToast'));
+        }
+        $('#countViewToggle').hidden=!live;
+        if(!selected)return;
+        const file=isFileMode(),phase=state.phase;
+        const source=file?(phase==='done'?'countFileDone':'countFile'):
+          state.stream?.getVideoTracks().some(t=>t.readyState==='live')?'countCameraLive':'countCameraStopped';
+        const description=phase==='done'?'countStopped':phase==='counting'?'countRunning':
+          phase==='paused'?'countPaused':'countInterrupted';
+        const set=(id,str)=>{const el=$(id);if(el.textContent!==str)el.textContent=str;};
+        set('#countViewSource',tr(source));set('#countViewPhase',tr(description));
+        $('#countViewSource').dataset.live=String(source==='countCameraLive');
+        const duration=currentSession?timeline.durations(currentSession):{pausedMs:0,missingMs:0};
+        set('#countViewCoverage',tr('pausedCoverage')+' '+formatElapsed(duration.pausedMs)+' · '+tr('missingCoverage')+' '+formatElapsed(duration.missingMs));
+        $('#countViewPause').hidden=phase!=='counting';
+        $('#countViewResume').hidden=!['paused','interrupted'].includes(phase);
+        $('#countViewResume').disabled=$('#dockResume').disabled;
+        $('#countViewFinish').hidden=!live;
+        $('#countViewCameraStop').hidden=file||!state.stream;
+      }
+      function setCountView(selected){
+        if(selected&&(!state.startTime||!['counting','paused','interrupted'].includes(state.phase)))return;
+        if(selected&&(document.pictureInPictureElement===video||video.webkitPresentationMode==='picture-in-picture')){
+          toast(tr('countViewClosePip'));return;
+        }
+        if(selected&&$('#appToastMessage').textContent===tr('countViewClosePip'))$('#appToast').hidden=true;
+        state.countView=selected;
+        renderState();
+        const target=selected?$('#countViewReveal'):$('#countViewToggle').hidden?$('#cameraHeading'):$('#countViewToggle');
+        if(target.id==='cameraHeading')target.tabIndex=-1;
+        target.focus({preventScroll:true});
+        (selected?$('#countView'):$('.video-panel')).scrollIntoView({block:'start'});
+      }
       function renderOperations(){
         const live=['counting','paused','interrupted'].includes(state.phase)&&Boolean(state.startTime);
         $('#appMain').dataset.focused=String(state.focused&&live);
@@ -2467,7 +2581,7 @@ body.help-scroll-locked{
         const preparing=hasActiveSource()&&Boolean(state.detector)&&
           (['ready','testing'].includes(state.phase)||(['paused','interrupted'].includes(state.phase)&&needsTest))&&
           (!state.startTime||needsTest||state.phase==='testing');
-        const dockVisible=live||preparing;
+        const dockVisible=(live||preparing)&&!state.countView;
         $('#liveDock').hidden=!dockVisible;$('#liveDock').dataset.preparing=String(preparing&&!live);
         document.body.classList.toggle('has-live-dock',dockVisible);
         $('#dockStart').hidden=!preparing;
@@ -2481,6 +2595,7 @@ body.help-scroll-locked{
         $('#dockPause').disabled=state.phase!=='counting';
         $('#dockResume').disabled=!['paused','interrupted'].includes(state.phase)||!hasActiveSource()||!state.detector||!state.areaValid||(!isFileMode()&&!state.testCompleted)||state.fileNeedsReanalysis;
         $('#dockFinish').disabled=!live;
+        renderCountView(live);
         $('#latestCrossing').hidden=!state.lastCrossing;
         const latest=state.lastCrossing;
         $('#latestCrossing').textContent=latest?tr('latestPassage').replace('{name}',countName(latest.direction))
@@ -3677,6 +3792,12 @@ body.help-scroll-locked{
         if(event.clientX<bounds.left||event.clientX>bounds.right||
            event.clientY<bounds.top||event.clientY>bounds.bottom)helpDialog.close();
       });
+      $('#countViewToggle').addEventListener('click',()=>setCountView(true));
+      $('#countViewReveal').addEventListener('click',()=>setCountView(false));
+      $('#countViewPause').addEventListener('click',()=>{pauseCount();($('#countViewResume').disabled?$('#countViewReveal'):$('#countViewResume')).focus();});
+      $('#countViewResume').addEventListener('click',()=>{beginCount();if(!$('#countViewPause').hidden)$('#countViewPause').focus();});
+      $('#countViewFinish').addEventListener('click',()=>{finishCount();$('#countViewReveal').focus();});
+      $('#countViewCameraStop').addEventListener('click',()=>{closeCamera();$('#countViewReveal').focus();});
       $('#focusToggle').addEventListener('click',toggleWorkspace);
       $('#dockSettings').addEventListener('click',toggleWorkspace);
       $('#dockStart').addEventListener('click',()=>{

@@ -70,6 +70,16 @@ Choose **Camera** or **Local video** at the top. On a phone, the same file can a
 5. **Correct mistakes.** Use the tile's −1/+1 controls for missed or extra events, and Undo beside the total for the last manual correction.
 6. **Pause, finish and export.** Save Events CSV, Summary CSV and Time buckets CSV when needed.
 
+### Counts only
+
+During a session, select **Counts only** above the preview to show the two direction totals without displaying the footage. The source and counting state remain visible. A live camera stays on when counts are paused; **Stop camera** or **Finish** stops it. Corrections, Undo, duration and missing coverage use the same session.
+
+**Show preview** returns to the video and setup without starting, resuming or resetting anything. Completing a local video does not reveal its last frame automatically. Reloads and restored sessions start in the usual workspace without automatic camera access. Leaving the tab still interrupts counting. If the preview is playing in picture-in-picture, close the floating video before entering Counts only.
+
+![Counts only: paused local video with an Entry correction](assets/counts-only-en.png)
+
+[Phone layout](assets/counts-only-mobile-en.png)
+
 ### Measurement and recovery
 
 - Keep the page visible while counting. A hidden tab, camera interruption or device rotation can interrupt counting. Time that was not observed is recorded as **missing**, not as zero events.

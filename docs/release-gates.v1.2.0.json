@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.1",
+  "version": "1.2.0",
   "assessedAt": "2026-10-16",
   "decision": "GO",
   "decisionScope": "Risk-managed owner GO for the unchanged SHA-locked v1.0.0, with the exact WASM-to-corresponding-source and complete third-party NOTICE mapping unverified. The known license texts/source references remain distributed. This is not legal clearance; real-device/accuracy evaluations remain Future Work.",
@@ -105,7 +105,7 @@
     }
   ],
   "notes": [
-    "Historical notes carried forward verbatim from earlier reviews follow. Version numbers, hosts and test results below refer to those earlier candidates, not a new v1.1.1 observation.",
+    "Historical notes carried forward verbatim from earlier reviews follow. Version numbers, hosts and test results below refer to those earlier candidates, not a new v1.2.0 observation.",
     "2026-10-16: Owner GO is explicit risk acceptance for one unverified compiled source/NOTICE item only; not blanket legal clearance. See WASM_GO_RISK_DECISION_2026-10-16.md.",
     "New direct Google/MediaPipe maintainer comments clarify that source and models default to Apache 2.0 unless exceptions; no EfficientDet-Lite0 int8 exception found in official recommended model guide. The separate compiled runtime/NOTICE gate remains open.",
     "User requested that physical-device tests and real crossing precision/recall become Future Work, with the actual limitations disclosed rather than marked passed.",

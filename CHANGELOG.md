@@ -1,6 +1,8 @@
 # Changelog
 
-## [1.1.1] - 2026-12-23
+## [1.2.0] - 2026-12-23
+
+- Add an optional Counts only view for active sessions. Read/change both direction totals without displaying camera or local-video frames. The source, counting state, gaps, camera stop and return-to-preview controls remain explicit. No change to recording, tracking, storage or export formats.
 
 - Remove the duplicate introduction; keep the source picker, camera action and phone file-picker fallback up front. Keep the PC privacy indicator in its original upper-right position.
 - Bring the shared header, desktop footer and Help’s final app-information disclosure in line with Large Print Tiler and PDF Organizer. Version, MIT text, dependency notices and the real UTC build time are available offline.
@@ -20,9 +22,9 @@
 - Allow another camera setup test after editing the counting line during an interrupted session.
 - Preserve embedded assets, correction audit records and all existing field-verification limitations.
 
-### Earlier shared-shell changes (superseded in 1.1.1)
+### Earlier shared-shell changes (superseded in 1.2.0)
 
-- The earlier shell hid its informational footer on compact phones and put a version paragraph after the offline notices. Version 1.1.1 replaces that paragraph and the header version badge with the expandable app-information section.
+- The earlier shell hid its informational footer on compact phones and put a version paragraph after the offline notices. Version 1.2.0 replaces that paragraph and the header version badge with the expandable app-information section.
 
 ## 2026-10-16 — v1.0.0 licensing disposition (no runtime change)
 
