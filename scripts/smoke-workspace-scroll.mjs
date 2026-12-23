@@ -120,8 +120,24 @@ async function help(page,width,height){
 // not just allow Playwright to scroll/click controls with a pointer.
 async function shortDockFocus(page){
   const original=page.viewportSize();
+  const resize=async size=>{
+    const old=page.viewportSize();
+    await page.setViewportSize(size);
+    if((old.width>=old.height)!==(size.width>=size.height)){
+      // Orientation changes intentionally interrupt camera counting so the
+      // operator can verify the line again. Do not suppress other failures.
+      await phase(page,'interrupted');
+      assert.match(await page.locator('#statusDetails').textContent(),
+        /画面の向きが変わったため|The screen orientation changed/);
+      const resume=page.locator(size.width<=820?'#dockResume':'#beginCount');
+      await resume.click();
+      await phase(page,'counting');
+    }else{
+      await phase(page,'counting');
+    }
+  };
   for(const [width,height] of [[740,320],[320,300]]){
-    await page.setViewportSize({width,height});
+    await resize({width,height});
     await page.locator('#liveDock').waitFor({state:'visible'});
     await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
     await page.locator('#helpButton').focus();
@@ -146,7 +162,7 @@ async function shortDockFocus(page){
     }
     assert.deepEqual([...reached].sort(),expected.sort(),'Keyboard cannot reach live controls at '+width+'x'+height);
   }
-  await page.setViewportSize(original);
+  await resize(original);
 }
 
 async function measure(page,width){
