@@ -680,8 +680,14 @@ body.help-scroll-locked{
   border:1px solid var(--border);border-radius:10px;background:#fff;
   color:inherit;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
 }
+/* Match instructional copy to the controls that are actually on screen. */
+#helpDialog [data-help-layout="mobile"],#helpDialog [data-help-fallback]{display:none}
+@media(max-width:820px){
+  #helpDialog [data-help-layout="desktop"]{display:none}
+  #helpDialog [data-help-layout="mobile"]{display:block}
+}
 @media (max-width:767px),(pointer:coarse) and (max-height:600px){
-  .file-fallback-button{display:block}
+  .file-fallback-button,#helpDialog [data-help-fallback]{display:block}
 }
 #helpDialog .help-dialog-body{
   min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;
@@ -740,6 +746,8 @@ body.help-scroll-locked{
 #appMain[data-focused="true"] .setup-extras,#appMain[data-focused="true"] .support-panel,#appMain[data-focused="true"] #savedSessions{display:none}
 #appMain[data-focused="true"] .source-bar,#appMain[data-focused="true"] #videoSourceBox,#appMain[data-focused="true"] .camera-launch,#appMain[data-focused="true"] .line-toolbar,#appMain[data-focused="true"] .operation-tools,#appMain[data-focused="true"] .operation-note,#appMain[data-focused="true"] #nextAction,#appMain[data-focused="true"] #setupFlow,#appMain[data-focused="true"] .count-footnote{display:none}
 @media(max-width:820px){
+ /* Keep focused controls clear of the sticky header and fixed live actions. */
+ html:has(body.has-live-dock){scroll-padding-top:70px;scroll-padding-bottom:calc(86px + env(safe-area-inset-bottom))}
  body.has-live-dock{padding-bottom:calc(85px + env(safe-area-inset-bottom))}
  .live-dock:not([hidden]){display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;position:fixed;z-index:80;bottom:0;left:0;right:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--border)}
  .live-dock button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;min-height:54px;padding:6px}.live-dock svg{width:18px;height:18px}
@@ -770,7 +778,10 @@ body.help-scroll-locked{
 #appMain[data-focused="true"] .media-controls .row,#appMain[data-focused="true"] .file-note{display:none}
 #appMain[data-focused="true"] .media-controls{padding-top:5px}
 #appMain[data-focused="true"] .video-footer{margin-top:5px}
-@media(min-width:821px){.workspace>.measure-console{position:sticky;top:82px}.camera-stage{max-height:62dvh;aspect-ratio:16/9}.video-panel .operation-tools,.video-panel .operation-note,.video-panel .latest-crossing{margin-left:20px;margin-right:20px}}
+/* In the normal workspace the export panel occupies the *next* grid row.
+   Pinning the tally to the entire grid lets it paint over that row on scroll.
+   Focus view has no second row of tools, so pin the tally only there. */
+@media(min-width:821px){#appMain[data-focused="true"] .workspace>.measure-console{position:sticky;top:82px}.camera-stage{max-height:62dvh;aspect-ratio:16/9}.video-panel .operation-tools,.video-panel .operation-note,.video-panel .latest-crossing{margin-left:20px;margin-right:20px}}
 @media(max-width:820px){
  .local-badge{display:none!important}
  .page-intro{gap:0;padding-bottom:14px}
@@ -1213,12 +1224,12 @@ body.help-scroll-locked{
     </button>
   </div>
   <div class="help-dialog-body" id="helpDialogBody">
-    <h3 data-i18n="helpBasicsTitle">まずは4ステップ</h3>
+    <h3 data-i18n="helpBasicsTitle">計測の始め方</h3>
     <ol class="help-steps">
-      <li><strong data-i18n="helpStep1Title">映像を選ぶ</strong><p data-i18n="helpStep1">端末を固定して「カメラを開始」を押し、カメラの使用を許可します。録画済みの動画は「端末の動画」から選べます。</p></li>
-      <li><strong data-i18n="helpStep2Title">数える位置に線を置く</strong><p data-i18n="helpStep2">人の足元が横切る位置へ線をドラッグします。両端の白丸で長さ・角度を調整できます。</p></li>
-      <li><strong data-i18n="helpStep3Title">カメラの映り方を確認する</strong><p data-i18n="helpStep3">30秒の「設置チェック」で、実際に通った回数・方向と表示を比べます。チェックの件数は本計測に入りません。線を動かしたら再チェックしてください。動画では不要です。</p></li>
-      <li><strong data-i18n="helpStep4Title">計測を始める</strong><p data-i18n="helpStep4">「計測を開始」を押します。途中で一時停止・再開・終了できます。動画は先頭から解析し、最後まで進むと終了します。</p></li>
+      <li><strong data-i18n="helpStep1Title">映像を選ぶ</strong><p data-i18n="helpStep1">カメラを固定し、「カメラを開始」で使用を許可します。録画済みの映像を使う場合は「端末の動画」を選びます。</p><p data-help-layout="desktop" data-i18n="helpStep1Desktop">動画を選択欄にドロップするか、ファイルを選んで開きます。</p><p data-help-layout="mobile" data-i18n="helpStep1Mobile">動画の選択欄をタップして、端末にある動画を開きます。</p><p data-help-fallback data-i18n="helpFileFallback">動画が選びにくいときは「ファイルから選択」も使えます。</p></li>
+      <li><strong data-i18n="helpStep2Title">判定線を置く</strong><p data-i18n="helpStep2">人の足元が横切る位置に線を置きます。線の途中をドラッグすると移動し、両端の白丸を動かすと長さと角度が変わります。</p><p data-help-layout="desktop" data-i18n="helpLineKeyboard">キーボードでは、Tabで映像に移動して矢印キーで線を調整します。Shiftを押しながら動かすと移動幅が大きくなります。</p></li>
+      <li><strong data-i18n="helpStep3Title">カメラの設置を確認する</strong><p data-i18n="helpStep3">30秒の「設置チェック」で、実際に横切った回数・方向と表示が合うか確認します。試した分は本計測に含まれません。線を動かしたら再度チェックしてください。動画では不要です。</p></li>
+      <li><strong data-i18n="helpStep4Title">計測を始める</strong><p data-i18n="helpStep4">「計測を開始」を押します。動画は先頭から解析し、最後まで進むと終了します。</p></li>
     </ol>
     <h3 data-i18n="helpResultsTitle">件数の修正と保存</h3>
     <ul>
@@ -1226,8 +1237,9 @@ body.help-scroll-locked{
       <li data-i18n="helpStep6">「CSVをまとめて保存（ZIP）」でイベント・概要・時間帯別の3種類を保存できます。「結果をコピー」も使えます。ZIPに映像は入りません。</li>
     </ul>
     <p data-i18n="helpCountView">計測を始めたあと、「件数専用表示」で映像を隠して件数を確認できます。映像を隠してもカメラや計測は止まりません。カメラを止めるには「カメラ停止」か「終了」を、判定線を見直すには「映像に戻る」を押します。</p>
-    <p data-i18n="helpFocus">計測中に設定や記録を見るときは「設定・記録」を押します。スマホでは画面下のボタンを使います。</p>
-    <h3 data-i18n="helpNotesTitle">知っておきたいこと</h3>
+    <p data-help-layout="desktop" data-i18n="helpFocusDesktop">映像の右側で件数の補正、一時停止・再開・終了ができます。計測中にCSVを書き出したり設定を見直したりするときは、件数のそばの「設定・記録」を開きます。</p>
+    <p data-help-layout="mobile" data-i18n="helpFocusMobile">映像を表示しているときは、その上で件数を確認・補正できます。一時停止・再開・終了は画面下のボタンを使います。CSVを書き出すには、画面下の「設定・記録」を開きます。</p>
+    <h3 data-i18n="helpNotesTitle">計測値の見方と注意点</h3>
     <ul>
       <li data-i18n="helpLimitCounts">数えるのは「通過した回数」です。同じ人が行って戻ると2回になります。人数の重複は取り除きません。</li>
       <li data-i18n="helpLimitAccuracy">人が重なる、暗い、逆光、カメラが揺れる、速く通り過ぎるときは、数え間違いが起こります。実際の映像での精度は保証できません。</li>
@@ -1260,7 +1272,7 @@ body.help-scroll-locked{
           <dl class="about-list">
             <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="helpVersion">—</dd></div>
             <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
-            <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="helpBuildUtc">—</dd></div>
+            <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="helpBuildUtc"><time>—</time></dd></div>
           </dl>
           <details class="license-details">
             <summary data-i18n="licenseTextTitle">ライセンス全文</summary>
@@ -1417,25 +1429,25 @@ body.help-scroll-locked{
           prototypeNote:'実映像での精度評価とスマートフォン実機での長時間試験は未完了です。',
           footer:'カメラ・動画・計測記録は端末内で処理し、送信しません。',
           helpTitle:'使い方と注意事項',
-          helpBasicsTitle:'まずは4ステップ',
+          helpBasicsTitle:'計測の始め方',
           helpStep1Title:'映像を選ぶ',
-          helpStep2Title:'数える位置に線を置く',
-          helpStep3Title:'カメラの映り方を確認する',
+          helpStep2Title:'判定線を置く',
+          helpStep3Title:'カメラの設置を確認する',
           helpStep4Title:'計測を始める',
           helpResultsTitle:'件数の修正と保存',
           helpPlacementTitle:'線の位置や方向を調整するには',
           helpVideoTitle:'動画の解析で気をつけること',
           helpBrowserTitle:'カメラや動画を使えないとき',
 
-          helpStep1:'端末を固定して「カメラを開始」を押し、カメラの使用を許可します。録画済みの動画は「端末の動画」から選べます。',
-          helpStep2:'人の足元が横切る位置へ線をドラッグします。両端の白丸で長さ・角度を調整できます。',
-          helpStep3:'30秒の「設置チェック」で、実際に通った回数・方向と表示を比べます。チェックの件数は本計測に入りません。線を動かしたら再チェックしてください。動画では不要です。',
-          helpStep4:'「計測を開始」を押します。途中で一時停止・再開・終了できます。動画は先頭から解析し、最後まで進むと終了します。',
+          helpStep1:'カメラを固定し、「カメラを開始」で使用を許可します。録画済みの映像を使う場合は「端末の動画」を選びます。',
+          helpStep2:'人の足元が横切る位置に線を置きます。線の途中をドラッグすると移動し、両端の白丸を動かすと長さと角度が変わります。',
+          helpStep3:'30秒の「設置チェック」で、実際に横切った回数・方向と表示が合うか確認します。試した分は本計測に含まれません。線を動かしたら再度チェックしてください。動画では不要です。',
+          helpStep4:'「計測を開始」を押します。動画は先頭から解析し、最後まで進むと終了します。',
           helpStep5:'数え間違いは各方向の「−1」「＋1」で直せます。「元に戻す」で直前の補正を取り消せます。どちらもCSVの履歴に残ります。',
           helpStep6:'「CSVをまとめて保存（ZIP）」でイベント・概要・時間帯別の3種類を保存できます。「結果をコピー」も使えます。ZIPに映像は入りません。',
           helpPrivacyTitle:'映像と記録はどこに保存される？',
           helpPrivacyBody:'映像・動画ファイル・顔画像・音声は外部へ送りません。認識に必要なものはHTMLに含まれ、処理は端末内で行います。映像そのものは保存しません。Web版を開くときは、ページを読み込むための通信が発生します。',
-          helpNotesTitle:'知っておきたいこと',
+          helpNotesTitle:'計測値の見方と注意点',
           helpLimitCounts:'数えるのは「通過した回数」です。同じ人が行って戻ると2回になります。人数の重複は取り除きません。',
           helpLimitAccuracy:'人が重なる、暗い、逆光、カメラが揺れる、速く通り過ぎるときは、数え間違いが起こります。実際の映像での精度は保証できません。',
           helpLimitBrowser:'カメラの使用許可を確認してください。対応する動画形式や必要な機能はブラウザ・端末によって異なります。新しいブラウザを使っても動かない場合、その環境では利用できないことがあります。',
@@ -1546,25 +1558,25 @@ body.help-scroll-locked{
           prototypeNote:'Accuracy and long-duration physical-phone tests remain unverified.',
           footer:'Camera, video and session records are processed on this device and are not uploaded.',
           helpTitle:'How to use & notes',
-          helpBasicsTitle:'Start in four steps',
-          helpStep1Title:'Choose a video source',
+          helpBasicsTitle:'Start a count',
+          helpStep1Title:'Choose the source',
           helpStep2Title:'Place the counting line',
-          helpStep3Title:'Check your camera setup',
+          helpStep3Title:'Check the camera position',
           helpStep4Title:'Start counting',
           helpResultsTitle:'Correct and save counts',
           helpPlacementTitle:'Adjust the line and directions',
           helpVideoTitle:'About video analysis',
           helpBrowserTitle:'If a camera or video will not work',
 
-          helpStep1:'Keep the device still, select Start camera and allow camera access. For a recorded video, choose Local video.',
-          helpStep2:'Drag the line to where people’s feet will cross it. Drag the white endpoints to change its length or angle.',
-          helpStep3:'Run the 30-second setup check and compare the counts and directions with what you see. Trial counts stay out of your session. Check again after moving the line. Local video skips this step.',
-          helpStep4:'Select Start counting. You can pause, resume or finish. Video analysis starts at the beginning and finishes at the end of the file.',
+          helpStep1:'Fix the camera in place, select Start camera and allow access. For a recorded clip, choose Local video.',
+          helpStep2:'Place the line where people’s feet will cross it. Drag the line to move it, or drag a white endpoint to change its length and angle.',
+          helpStep3:'During the 30-second setup check, compare the counts and directions with crossings you can see. Trial counts are not saved in the session. Check again if you move the line. Local videos do not need a setup check.',
+          helpStep4:'Select Start counting. A local video is analyzed from the beginning and the session ends at the end of the clip.',
           helpStep5:'Use −1 or +1 in either direction tile to correct a count. Undo reverses the last manual correction. Both actions are recorded in the CSV history.',
           helpStep6:'Save all CSVs (ZIP) downloads Events, Summary and Time buckets files together. You can also Copy results. Video is never included in the ZIP.',
           helpPrivacyTitle:'Where are video and records stored?',
           helpPrivacyBody:'Camera footage, local video files, face images and audio are not sent to a server. Recognition runs on your device using resources included in the HTML. Video itself is not saved. Opening the web version downloads the page.',
-          helpNotesTitle:'Before you rely on the counts',
+          helpNotesTitle:'Reading the counts',
           helpLimitCounts:'These are crossing events, not unique visitors. Someone who crosses and comes back counts twice.',
           helpLimitAccuracy:'People overlapping, darkness, backlighting, camera shake and fast movement can cause missed or extra counts. Real-world accuracy is not guaranteed.',
           helpLimitBrowser:'Check that camera access is allowed. Video formats and the required browser features vary by device and browser. Some environments may remain unsupported even with an up-to-date browser.',
@@ -2052,7 +2064,12 @@ body.help-scroll-locked{
         correctionCount:'補正操作',measurementActions:'計測操作',sampleProgress:'動画の解析：{percent}% · 0.1秒間隔',
         helpImprovements:'線の途中をつかむと全体を移動できます。「横線」「縦線」「中央に戻す」でも配置できます。AとBの位置が逆なら「A/B方向を反転」を使います。範囲を絞るときは設定内の左右上下の割合を指定し、線の両側に余裕を残してください。',
         helpSampling:'動画は通常、0.1秒間隔で順番に調べます。すべてのコマを見るわけではなく、短い通過を見落とすことがあります。動画の長さより時間がかかる場合があります。再生しながら解析する方法も選べます。時間帯別の集計は、動画に映っている時刻ではなく、このアプリで解析した実際の時刻です。',
-        helpFocus:'計測中に設定や記録を見るときは「設定・記録」を押します。スマホでは画面下のボタンを使います。'
+        helpStep1Desktop:'動画を選択欄にドロップするか、ファイルを選んで開きます。',
+        helpStep1Mobile:'動画の選択欄をタップして、端末にある動画を開きます。',
+        helpFileFallback:'動画が選びにくいときは「ファイルから選択」も使えます。',
+        helpLineKeyboard:'キーボードでは、Tabで映像に移動して矢印キーで線を調整します。Shiftを押しながら動かすと移動幅が大きくなります。',
+        helpFocusDesktop:'映像の右側で件数の補正、一時停止・再開・終了ができます。計測中にCSVを書き出したり設定を見直したりするときは、件数のそばの「設定・記録」を開きます。',
+        helpFocusMobile:'映像を表示しているときは、その上で件数を確認・補正できます。一時停止・再開・終了は画面下のボタンを使います。CSVを書き出すには、画面下の「設定・記録」を開きます。'
       });
       Object.assign(translations.en, {
         automaticCount:'Automatic',manualCount:'Manual adjustments',finalCount:'After corrections',videoSourceSettings:'Video file and analysis method',analysisMode:'Analysis method',sequentialMode:'Sequential samples (every 0.1 s)',realtimeMode:'Analyze during playback',
@@ -2070,7 +2087,12 @@ body.help-scroll-locked{
         correctionCount:'Correction actions',measurementActions:'Measurement actions',sampleProgress:'Video analysis: {percent}% · 0.1 s samples',
         helpImprovements:'Drag the middle of the line to move it as a whole, or use Horizontal, Vertical or Center line. Use Reverse A/B directions to swap the A and B sides. Set area boundaries as percentages in settings if needed, leaving room on both sides of the line.',
         helpSampling:'By default, video is analyzed at 0.1-second intervals in order. Not every frame is checked, so brief crossings may be missed. Analysis may take longer than the video. You can also choose analysis during playback. Time buckets use the actual time of analysis, not positions in the video.',
-        helpFocus:'While counting, open Settings & records to view settings and records. On phones, use the bottom bar.'
+        helpStep1Desktop:'Drop the video on the file field or open it with the file picker.',
+        helpStep1Mobile:'Tap the file field and choose a video on your device.',
+        helpFileFallback:'If the picker does not show your video, try Choose from files.',
+        helpLineKeyboard:'With a keyboard, Tab to the preview and use the arrow keys to move the line. Hold Shift for a larger move.',
+        helpFocusDesktop:'With the preview visible, use the panel on the right to correct totals, pause, resume or finish. Open Settings & records there to export CSVs or adjust settings.',
+        helpFocusMobile:'With the preview visible, totals and corrections sit above it. Use the bottom bar to pause, resume or finish. To export CSVs, open Settings & records in the bottom bar.'
       });
       function tr(key){return translations[language][key]||translations.en[key]||key;}
       // PERSIST:BEGIN
@@ -2333,9 +2355,18 @@ body.help-scroll-locked{
         document.title=language==='ja'?APP_CONFIG.nameJa:APP_CONFIG.name;
         $('#labelA').placeholder=tr('directionA');
         $('#labelB').placeholder=tr('directionB');
-        $('#helpVersion').textContent='v'+APP_CONFIG.version;
+        $('#helpVersion').textContent=APP_CONFIG.version;
         const built=new Date(BUILD_MANIFEST.generatedAtUtc);
-        $('#helpBuildUtc').textContent=Number.isFinite(built.getTime())?built.toISOString().slice(0,19).replace('T',' ')+' UTC':'—';
+        const shownTime=$('#helpBuildUtc time');
+        if(Number.isFinite(built.getTime())){
+          // HTML datetime accepts millisecond precision; the title retains the
+          // full build stamp (PowerShell supplies seven fractional digits).
+          shownTime.dateTime=built.toISOString();
+          shownTime.title=BUILD_MANIFEST.generatedAtUtc;
+          shownTime.textContent=shownTime.dateTime.slice(0,16).replace('T',' ')+' UTC';
+        }else{
+          shownTime.removeAttribute('datetime');shownTime.removeAttribute('title');shownTime.textContent='—';
+        }
         updateStorageNotice();renderSavedSessions();renderTimeline();renderState();draw();
       }
       function toast(message, actionLabel, onAction){
@@ -3785,13 +3816,38 @@ body.help-scroll-locked{
         catch(error){unlockHelpBackgroundScroll();throw error;}
       });
       $('#helpClose').addEventListener('click',()=>helpDialog.close());
-      helpDialog.addEventListener('close',unlockHelpBackgroundScroll);
-      helpDialog.addEventListener('click',event=>{
-        if(event.target!==helpDialog)return;
-        const bounds=helpDialog.getBoundingClientRect();
-        if(event.clientX<bounds.left||event.clientX>bounds.right||
-           event.clientY<bounds.top||event.clientY>bounds.bottom)helpDialog.close();
+      // A native dialog retargets backdrop events to the dialog itself. A click
+      // after selecting text or dragging across its edge is not a dismissal.
+      let backdropPress=null,backdropClick=null;
+      function onHelpBackdrop(event){
+        if(event.target!==helpDialog)return false;
+        const r=helpDialog.getBoundingClientRect();
+        return event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom;
+      }
+      helpDialog.addEventListener('pointerdown',event=>{
+        backdropClick=null;
+        backdropPress=event.isTrusted&&event.isPrimary&&event.button===0&&onHelpBackdrop(event)?
+          {id:event.pointerId,x:event.clientX,y:event.clientY}:null;
       });
+      helpDialog.addEventListener('pointermove',event=>{
+        if(backdropPress?.id===event.pointerId&&
+          (!onHelpBackdrop(event)||Math.hypot(event.clientX-backdropPress.x,event.clientY-backdropPress.y)>10))backdropPress=null;
+      });
+      helpDialog.addEventListener('pointerup',event=>{
+        backdropClick=event.isTrusted&&backdropPress?.id===event.pointerId&&event.isPrimary&&event.button===0&&onHelpBackdrop(event)&&
+          Math.hypot(event.clientX-backdropPress.x,event.clientY-backdropPress.y)<=10?
+          {x:event.clientX,y:event.clientY,time:event.timeStamp}:null;
+        backdropPress=null;
+      });
+      helpDialog.addEventListener('pointercancel',()=>{backdropPress=null;backdropClick=null;});
+      helpDialog.addEventListener('click',event=>{
+        // WebKit may convert a trusted touch up to a compatibility mouse click
+        // with a different pointerId. The down/up pair already verified identity.
+        const end=backdropClick;backdropClick=null;
+        if(end&&event.isTrusted&&event.detail>0&&onHelpBackdrop(event)&&
+          event.timeStamp-end.time<=1200&&Math.hypot(event.clientX-end.x,event.clientY-end.y)<=10)helpDialog.close();
+      });
+      helpDialog.addEventListener('close',()=>{if(!helpDialog.open){backdropPress=null;backdropClick=null;unlockHelpBackgroundScroll();}});
       $('#countViewToggle').addEventListener('click',()=>setCountView(true));
       $('#countViewReveal').addEventListener('click',()=>setCountView(false));
       $('#countViewPause').addEventListener('click',()=>{pauseCount();($('#countViewResume').disabled?$('#countViewReveal'):$('#countViewResume')).focus();});
@@ -3962,8 +4018,13 @@ body.help-scroll-locked{
           }
         }
       },500);
-      $('#outputFilename').value='passage-counter-'+new Date().toISOString().slice(0,10);
-      $('#sessionName').value='Passage Counter '+new Date().toLocaleDateString('ja-JP');
+      // Label the suggested download with the operator's calendar day.
+      // Session/event timestamps and the build manifest remain UTC.
+      const today=new Date();
+      const localDay=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),
+        String(today.getDate()).padStart(2,'0')].join('-');
+      $('#outputFilename').value='passage-counter-'+localDay;
+      $('#sessionName').value='Passage Counter '+today.toLocaleDateString('ja-JP');
       placeMeasurementSummary();restoreSetup();localize();void initializeSavedSessions();
 
   })();

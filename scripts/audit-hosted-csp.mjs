@@ -10,6 +10,11 @@ const historicPreview='https://r1413462956-pr-10-bk-previews.ttomohisa.workers.d
 const source={label:'Cloudflare Preview',url:process.env.PASSAGE_COUNTER_CLOUDFLARE_URL || historicPreview};
 const expectedVersion=source.url===historicPreview?'v1.0.0':
  'v'+JSON.parse(await readFile(new URL('../app.config.json',import.meta.url),'utf8')).version;
+// Reports use tag notation even when Help displays the version as a plain number.
+const asTag=value=>{
+ const match=/^v?(\d+\.\d+\.\d+)$/.exec(String(value??'').trim());
+ return match?'v'+match[1]:null;
+};
 const pages={
   label:'GitHub Pages (not a v1 candidate deployment)',
   url:'https://ttomohisa.github.io/htmlapps-passage-counter/'
@@ -48,8 +53,8 @@ for(const site of [source,pages]){
   // Older published releases put their version in the header, newer ones in Help.
   const manifestLine=html.match(/^\s*const BUILD_MANIFEST = (\{.*\});\s*$/m);
   const embeddedVersion=manifestLine&&JSON.parse(manifestLine[1]).app?.version;
-  entry.documentVersion=embeddedVersion?'v'+embeddedVersion:(html.match(/id=["']helpVersion["'][^>]*>\s*(v\d+(?:\.\d+){2})/)||
-    html.match(/id=["']versionBadge["'][^>]*>\s*(v\d+(?:\.\d+){2})/)||[])[1]||null;
+  const visibleVersion=html.match(/id=["'](?:helpVersion|versionBadge)["'][^>]*>\s*(v?\d+(?:\.\d+){2})\s*</)?.[1];
+  entry.documentVersion=asTag(embeddedVersion??visibleVersion);
   entry.hasRuntimeInlineHtml=/<main[\s>]/i.test(html)&&/<script[\s>]/i.test(html);
   entry.htmlBytes=Buffer.byteLength(html);
   entry.probeInterpretation=response.status!==200?'NOT_HTTP_200':
@@ -109,7 +114,7 @@ try{
  });
  const res=await page.goto(source.url,{waitUntil:'domcontentloaded',timeout});
  assert.equal(res?.status(),200);
- actualPageVersion=await page.locator('#helpVersion, #versionBadge').last().textContent();
+ actualPageVersion=asTag(await page.locator('#helpVersion, #versionBadge').last().textContent());
  assert.equal(actualPageVersion,expectedVersion);
  await page.locator('#cameraStart').click();
  await page.waitForFunction(()=>{
@@ -153,7 +158,7 @@ if(results[1].httpStatus===200 && results[1].metaCsp){
    if(/^https?:\/\//.test(url)&&!url.startsWith(origin+'/'))network.push(url);
   });
   await page.goto(pages.url,{waitUntil:'domcontentloaded',timeout:65000});
-  const version=await page.locator('#helpVersion, #versionBadge').last().textContent({timeout:10000});
+  const version=asTag(await page.locator('#helpVersion, #versionBadge').last().textContent({timeout:10000}));
   let phase='NOT_RUN';
   if(await page.locator('#cameraStart').count()){
    await page.locator('#cameraStart').click();

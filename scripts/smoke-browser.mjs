@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { chromium } from '../.smoke/node_modules/playwright/index.mjs';
 
-const expectedVersion='v'+JSON.parse(await readFile('app.config.json','utf8')).version;
+const expectedVersion=JSON.parse(await readFile('app.config.json','utf8')).version;
 const html = await readFile('dist/index.html');
 const server = createServer((req, res) => {
   if (req.url === '/' || req.url === '/index.html') {

@@ -59,6 +59,9 @@ jobs:
       - name: Verify counts-only measurement on both offline editions
         shell: pwsh
         run: node scripts/smoke-count-view.mjs
+      - name: Verify scrolling records and responsive Help on both offline editions
+        shell: pwsh
+        run: node scripts/smoke-workspace-scroll.mjs
       - name: Screenshot review UX regression
         shell: pwsh
         run: node scripts/smoke-ux-review.mjs
@@ -82,5 +85,6 @@ jobs:
             test-results/ux-review/
             test-results/count-view/
             test-results/help-copy/
+            test-results/workspace-scroll/
           if-no-files-found: ignore
           retention-days: 7

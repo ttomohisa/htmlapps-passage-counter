@@ -61,6 +61,8 @@ Both are self-contained HTML files. The build also creates **passage-counter.htm
 
 Choose **Camera** or **Local video** at the top. On a phone, the same file can also be selected with **Choose from files**. Drag the line or either endpoint to place it; a highlight shows which part you are holding. With the preview focused, the arrow keys move the entire line (hold Shift for a larger step).
 
+On desktop, the tally scrolls with the page when settings and exports are open, so it never covers the records below. During a focused live session the tally stays beside the preview. On a narrow screen, use the bottom bar for counting controls. Help follows the same layout: it points to the file picker or drop area, the correction controls and the way to open records that you see on screen.
+
 **How to use & notes → About this app** lists the version, MIT license and actual UTC build time, including offline. Close Help with ×, Escape or a click outside it.
 
 1. **Choose a source.** Fix your camera in position and select Start camera, or select Local video and choose a file from your device.

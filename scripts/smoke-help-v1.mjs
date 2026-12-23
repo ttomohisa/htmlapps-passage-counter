@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {chromium} from '../.smoke/node_modules/playwright/index.mjs';
 
-const expectedVersion='v'+JSON.parse(await readFile('app.config.json','utf8')).version;
+const expectedVersion=JSON.parse(await readFile('app.config.json','utf8')).version;
 const html=await readFile('dist/index.html');
 const errors=[],network=[];
 const server=createServer((req,res)=>{
@@ -110,8 +110,7 @@ try{
       await page.mouse.wheel(0,400);
       assert.equal(await page.evaluate(()=>document.body.style.top),beforeWheel,
         'Scrolling within help shifted the background');
-      const required=lang==='ja'?/まずは4ステップ|知っておきたいこと/:/Start in four steps|Before you rely on the counts/;
-      assert(state.headings.some(h=>required.test(h)),'Localized help headings are wrong');
+      assert.equal(state.headings[0],lang==='ja'?'計測の始め方':'Start a count','Localized starting guidance');
       for(const key of ['helpStep5','helpStep6','helpImportant','helpLimitInterrupt']){
         assert(await page.locator('[data-i18n="'+key+'"]').isVisible(),'Essential guidance stays expanded: '+key);
       }
@@ -124,6 +123,10 @@ try{
       const about=page.locator('#helpAppInfo');
       await about.locator(':scope > summary').click();
       assert.equal(await page.locator('#helpVersion').innerText(),expectedVersion);
+      const exactUtc=await page.evaluate(()=>window.StandaloneAssets.manifest.generatedAtUtc);
+      const buildTime=page.locator('#helpBuildUtc time');
+      assert.equal(await buildTime.getAttribute('datetime'),new Date(exactUtc).toISOString());
+      assert.equal(await buildTime.innerText(),new Date(exactUtc).toISOString().slice(0,16).replace('T',' ')+' UTC');
       for(const [id,selector] of [
         ['embeddedAppMitLicense','#helpAppInfo > details:first-of-type'],
         ...['embeddedApacheLicense','embeddedEigenMplLicense','embeddedEigenBsdNotice','embeddedEigenMinpackNotice','embeddedEigenLicenseReadme'].map(id=>[id,'#embeddedLicenseNotice'])

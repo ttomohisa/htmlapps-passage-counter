@@ -20,7 +20,7 @@ async function main(){
   const label=`${file} ${language} ${width}x${height}`;
   try{
    await page.goto(pathToFileURL(path.resolve(__dirname,'..',file)).href);await page.locator('#helpButton').waitFor();
-   await page.waitForFunction(version=>document.querySelector('#helpVersion')?.textContent===version,'v'+app.version);
+   await page.waitForFunction(version=>document.querySelector('#helpVersion')?.textContent===version,app.version);
    if(await page.locator('html').getAttribute('lang')!==language)await page.locator('#languageButton').click();await page.locator('#languageButton').click();await page.locator('#languageButton').click();assert.equal(await page.locator('html').getAttribute('lang'),language,label+': repeated localization');
    assert.equal(await page.locator('#'+cfg.meta).count(),1,label+': unique metadata');assert.equal(await page.locator('#footerVersion').textContent(),'v'+app.version,label+': footer metadata');
    assert.equal(await page.locator('header #versionBadge').count(),0,label+': no header version');
@@ -37,11 +37,13 @@ async function main(){
    assert.equal(await about.getAttribute('open'),null,label+': app information initially collapsed');
    await summary.focus();await page.keyboard.press('Enter');
    assert.equal(await about.getAttribute('open'),'',label+': keyboard opens app info');
-   assert.equal(await page.locator('#helpVersion').innerText(),'v'+app.version);
+   assert.equal(await page.locator('#helpVersion').innerText(),app.version);
    const generated=await page.evaluate(()=>window.StandaloneAssets.manifest.generatedAtUtc);
    assert.match(generated,/^\d{4}-\d{2}-\d{2}T.*Z$/,label+': actual build manifest is UTC');
-   const expectedUtc=new Date(generated).toISOString().slice(0,19).replace('T',' ')+' UTC';
-   assert.equal(await page.locator('#helpBuildUtc').innerText(),expectedUtc,label+': exact time from this artifact, not the clock');
+   const expectedUtc=new Date(generated).toISOString().slice(0,16).replace('T',' ')+' UTC';
+   const buildTime=page.locator('#helpBuildUtc time');
+   assert.equal(await buildTime.innerText(),expectedUtc,label+': actual build time to the minute');
+   assert.equal(await buildTime.getAttribute('datetime'),new Date(generated).toISOString(),label+': build instant at HTML time precision');
    assert.equal(await about.getByText('MIT License',{exact:true}).count(),1);
    const license=page.locator(cfg.license),licenseSummary=license.locator(':scope > summary');
    await licenseSummary.focus();await page.keyboard.press('Enter');

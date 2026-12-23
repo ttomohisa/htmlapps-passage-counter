@@ -5,6 +5,9 @@
 - Add an optional Counts only view for active sessions. Read/change both direction totals without displaying camera or local-video frames. The source, counting state, gaps, camera stop and return-to-preview controls remain explicit. No change to recording, tracking, storage or export formats.
 
 - Remove the duplicate introduction; keep the source picker, camera action and phone file-picker fallback up front. Keep the PC privacy indicator in its original upper-right position.
+- Use the local calendar day for the suggested CSV filename as well as the session name. Exported event timestamps are unchanged.
+- Keep the desktop tally in its own grid row while scrolling through settings and exports. Pin it only during focused measurement, where there is no export panel underneath. Keep keyboard focus clear of the fixed phone actions in short viewports.
+- Match Help’s file selection, line control and records directions to the visible workspace. Dragging out of Help while selecting text no longer dismisses it; a click or tap on the backdrop still does.
 - Bring the shared header, desktop footer and Help’s final app-information disclosure in line with Large Print Tiler and PDF Organizer. Version, MIT text, dependency notices and the real UTC build time are available offline.
 - Distinguish a camera capture/preview failure from a model initialization failure. Switching inputs while camera permission is pending discards the late grant and stops its tracks.
 - Distinguish the line or endpoint being held without changing its hit area, keyboard movement, counting or storage. Reduce decoration around the counters and group line presets together.

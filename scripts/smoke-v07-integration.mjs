@@ -8,7 +8,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from '../.smoke/node_modules/playwright/index.mjs';
 
-const expectedVersion='v'+JSON.parse(await readFile('app.config.json','utf8')).version;
+const expectedVersion=JSON.parse(await readFile('app.config.json','utf8')).version;
 const html=await readFile('dist/index.html','utf8');
 const csp=html.match(/<meta[^>]+http-equiv="Content-Security-Policy"[^>]+content="([^"]+)"/i)?.[1];
 assert(csp,'Built HTML must carry a CSP');
