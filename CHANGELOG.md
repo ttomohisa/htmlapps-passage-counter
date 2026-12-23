@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1] - 2026-12-23
+
+- Remove the duplicate introduction; keep the source picker, camera action and phone file-picker fallback up front. Keep the PC privacy indicator in its original upper-right position.
+- Bring the shared header, desktop footer and Help’s final app-information disclosure in line with Large Print Tiler and PDF Organizer. Version, MIT text, dependency notices and the real UTC build time are available offline.
+- Distinguish a camera capture/preview failure from a model initialization failure. Switching inputs while camera permission is pending discards the late grant and stops its tracks.
+- Distinguish the line or endpoint being held without changing its hit area, keyboard movement, counting or storage. Reduce decoration around the counters and group line presets together.
+- Publish a release for a version-increasing main push, with a tag fixed to the release commit.
+
 ## [1.1.0] - 2026-11-07
 
 - Add measurement focus view, safe-area phone controls, crossing feedback and foot-point guidance.
@@ -12,9 +20,9 @@
 - Allow another camera setup test after editing the counting line during an interrupted session.
 - Preserve embedded assets, correction audit records and all existing field-verification limitations.
 
-## Unreleased
+### Earlier shared-shell changes (superseded in 1.1.1)
 
-- Hide only the informational page footer at the existing 610px compact-phone breakpoint. Move its existing literal v1.0.0 to the final Help paragraph after all embedded license notices. Keep live detector diagnostics beside the video and preserve header version and detailed privacy text. Standardize the exact local-processing badge to “Fully local processing”.
+- The earlier shell hid its informational footer on compact phones and put a version paragraph after the offline notices. Version 1.1.1 replaces that paragraph and the header version badge with the expandable app-information section.
 
 ## 2026-10-16 — v1.0.0 licensing disposition (no runtime change)
 

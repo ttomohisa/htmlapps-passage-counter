@@ -9,7 +9,7 @@ const config=JSON.parse(await readFile('app.config.json','utf8'));
 const server=createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'});res.end(html);});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
-const browser=await chromium.launch({channel:'chrome',headless:true});
+const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH,headless:true}:{channel:'chrome',headless:true});
 const records=[];
 try{
  await mkdir('assets',{recursive:true});
@@ -61,7 +61,7 @@ try{
  }
  await writeFile('assets/SCREENSHOTS.md',[
   '# Passage Counter screenshot provenance','',
-  `Captured from the genuine generated v${config.version} UI using Windows Chrome.`,
+  `Captured from the genuine generated v${config.version} UI using Chromium ${browser.version()} (${process.platform}).`,
   'These are camera-off screenshots of a local synthetic video encoded with MediaRecorder.',
   'The illustrated input says SAMPLE VIDEO. The +1 is a manual correction made with the app button and recorded in the event ledger.',
   'No counts, detection boxes, model scores or runtime states are injected. Any automatic inference is the embedded model processing the sample.',

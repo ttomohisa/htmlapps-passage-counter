@@ -1,0 +1,76 @@
+name: Release Passage Counter
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths: [app.config.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Test release safeguards
+        run: node --test scripts/test-release.mjs
+      - name: Select a release only for an increase on main
+        id: version
+        run: node scripts/release-plan.mjs plan
+      - name: Build and audit both standalone editions
+        if: github.event_name == 'pull_request' || steps.version.outputs.publish == 'true'
+        shell: pwsh
+        run: |
+          ./scripts/check-powershell-syntax.ps1
+          ./scripts/check-repository.ps1
+          node scripts/audit-release.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Release audit failed.' }
+          node scripts/release-plan.mjs package
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request' || steps.version.outputs.publish == 'true'
+        with:
+          name: passage-counter-release-files
+          path: release/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.repository == 'ttomohisa/htmlapps-passage-counter' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: passage-counter-release-${{ needs.build.outputs.tag }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: passage-counter-release-files
+          path: release
+      - name: Tag the event commit and publish audited HTML files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.build.outputs.tag }}
+        run: node scripts/publish-release.mjs

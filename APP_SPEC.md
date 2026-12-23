@@ -373,11 +373,13 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 
 **固定の決定:** 単一HTML内包・外部通信0は、どのバージョンでも延期・緩和不可。実装時のPR作成は可能だが、マージはユーザー本人が行う。
 
-## Mobile footer and Help metadata
+## Workspace, Help and release metadata (v1.1.1)
 
-- Hide only the informational page footer at the existing 610px compact-phone breakpoint. Move its existing literal v1.0.0 to the final Help paragraph after all embedded license notices. Keep live detector diagnostics beside the video and preserve header version and detailed privacy text. Standardize the exact local-processing badge to “Fully local processing”.
-- Verify JA/EN desktop, breakpoint boundaries, narrow phones and short viewports, including Help final-item reachability, existing scrolling/dismissal, functional controls and repeated localization. No physical serial/camera capability is claimed from synthetic CI tests.
-
+- Start directly at the video source. Use one localized app title in the shared sticky header, with the canonical app icon, language button and Help. Do not put a version in the header. At 320px both language titles must fit, without clipping the controls.
+- Before a source is available the desktop local-processing indicator stays at the upper right of the workspace; keep the existing ≤820px phone badge cutoff. The desktop footer shows version, MIT and a GitHub link; hide the footer at ≤610px. Live diagnostics belong beside the preview.
+- In Help, keep the scrollable body, ×/Escape/backdrop dismissal, focus and background-scroll restoration. The last disclosure in either language contains version, MIT, UTC build time from the embedded build manifest, with the full app license and dependency/model notices available offline.
+- Show a contact highlight while dragging an editable line/endpoint, without altering geometry, pointer capture, keyboard moves or counting. Do not remove the native video file input or the mobile alternate picker. Idle source selection must not hide input errors. If the user switches inputs or opens another session during camera startup, a late permission grant must stop its tracks without attaching to the new view.
+- A version-increasing main push is the release boundary; label that commit, never move an existing tag and never replace an already published release. Pages builds from main separately. See the release workflow for retry rules.
 
 ## v1.1.0 operation improvements (2026-11-07)
 

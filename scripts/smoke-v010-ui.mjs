@@ -5,6 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {chromium} from '../.smoke/node_modules/playwright/index.mjs';
 
+const expectedVersion='v'+JSON.parse(await readFile('app.config.json','utf8')).version;
 const html=await readFile('dist/index.html');
 const server=createServer((req,res)=>{
  if(req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(html);}
@@ -55,7 +56,7 @@ try{
  });
  const page=await ctx.newPage();observe(page,'desktop');
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
- assert.equal(await page.locator('#versionBadge').textContent(),'v1.1.0');
+ assert.equal(await page.locator('#helpVersion').textContent(),expectedVersion);
  assert.equal(await page.locator('#lineMoveTarget').count(),1);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  // Initial view has one clear first action, not a disabled maze of buttons.

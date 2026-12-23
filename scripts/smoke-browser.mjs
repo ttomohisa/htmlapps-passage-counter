@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { chromium } from '../.smoke/node_modules/playwright/index.mjs';
 
+const expectedVersion='v'+JSON.parse(await readFile('app.config.json','utf8')).version;
 const html = await readFile('dist/index.html');
 const server = createServer((req, res) => {
   if (req.url === '/' || req.url === '/index.html') {
@@ -348,9 +349,8 @@ try {
   console.log('[persistence] IndexedDB-disabled client retains memory counts and exports CSV.');
 
   if((await page.locator('html').getAttribute('lang'))!=='en')await page.locator('#languageButton').click();
-  assert.equal(await page.locator('#pageTitle').textContent(), 'Count crossings');
-  assert.equal(await page.locator('#brandName').textContent(),'Passage Counter');
-  assert.equal(await page.locator('#versionBadge').textContent(),'v1.1.0');
+  assert.equal(await page.getByRole('heading',{level:1}).textContent(),'Passage Counter');
+  assert.equal(await page.locator('#helpVersion').textContent(),expectedVersion);
   assert.equal(await page.locator('#languageButton').textContent(),'JA');
   assert.match(await page.locator('#languageButton').getAttribute('aria-label'),/Japanese/);
   assert.match(await page.locator('.local-badge').textContent(),/local processing/i);

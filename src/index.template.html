@@ -186,10 +186,10 @@ html{min-height:100%;background:var(--background)}
 .brand-copy{min-width:0;overflow:hidden}
 .brand-name{display:flex;align-items:center;gap:7px;min-width:0;margin:0;font-size:17px;font-weight:750;line-height:1.25;letter-spacing:.01em}
 #brandName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.version-badge{flex:0 0 auto;padding:1px 6px;border:1px solid var(--border);border-radius:999px;background:#f0f0ed;color:var(--muted);font-size:11px;font-weight:650}
+
 .brand-meta{font-size:12px;margin:2px 0 0;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .header-actions{margin-left:auto;display:flex;align-items:center;gap:12px;flex:0 0 auto}
-.language-button{min-height:44px;width:42px;padding:5px 1px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.02em}
+.language-button{min-height:44px;width:44px;padding:5px 1px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.02em}
 .language-button:hover{color:var(--text);background:transparent}
 .icon-button{display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;border:1px solid var(--border);border-radius:10px;background:#fff}
 .icon-button svg{width:19px;height:19px;display:block}
@@ -202,15 +202,15 @@ html{min-height:100%;background:var(--background)}
 .header-icon-button:active{transform:none;opacity:.65}
 .shell.main{padding:22px clamp(14px,2.8vw,30px) 54px}
 .page-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:0 2px 18px}
-.page-intro .hero-copy{min-width:0;flex:1 1 auto}
-.page-intro h1{font-size:clamp(21px,3vw,26px);font-weight:750;letter-spacing:-.025em;line-height:1.3;margin:0;overflow-wrap:anywhere}
-.page-intro p{max-width:760px;margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.65}
+
+
+
 .local-badge{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;margin-top:3px;padding:7px 0;border:0;border-radius:0;color:var(--brand);background:transparent;font-size:12px;font-weight:500;white-space:nowrap}
 .local-badge svg{width:15px;height:15px;display:block}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--focus) 60%,transparent);outline-offset:2px}
 @media(max-width:820px){.page-intro{align-items:stretch;flex-direction:column;gap:10px}.local-badge{align-self:flex-start}}
-@media(max-width:520px){.header-inner{gap:10px}.brand-name{font-size:15px}.brand-meta{font-size:11px}.header-actions{gap:7px}.shell.main{padding:18px 14px 36px}.page-intro{padding-bottom:14px}.page-intro h1{font-size:23px}}
-@media(max-width:340px){.brand-meta{max-width:172px}.header-actions{gap:3px}.brand-name{font-size:14px}.version-badge{font-size:9px;padding:1px 4px}}
+@media(max-width:520px){.header-inner{gap:10px}.brand-name{font-size:15px}.brand-meta{font-size:11px}.header-actions{gap:7px}.shell.main{padding:18px 14px 36px}.page-intro{padding-bottom:14px}}
+@media(max-width:340px){.header-actions{gap:3px}.brand-name{font-size:14px}}
 
 
 /* Operational status is human-readable. Model, fps and processing metrics
@@ -229,8 +229,8 @@ html{min-height:100%;background:var(--background)}
 body{background:var(--background);color:var(--text);font-size:14px}
 .shell.main{max-width:1240px;padding-top:24px;padding-bottom:48px}
 .page-intro{padding:0 0 18px;gap:16px}
-.page-intro h1{font-size:clamp(22px,2.8vw,29px);letter-spacing:-.035em}
-.page-intro p{max-width:630px;font-size:13px}
+
+
 
 .setup-flow{margin:0 0 17px;gap:6px;align-items:center}
 .setup-flow span{padding:7px 12px;font-size:11px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px}
@@ -239,7 +239,7 @@ body{background:var(--background);color:var(--text);font-size:14px}
 .video-panel,.panel,.report{border:1px solid var(--border);border-radius:19px;background:var(--surface);box-shadow:0 5px 24px rgba(23,54,38,.035)}
 .video-panel{padding:0;display:flex;flex-direction:column;overflow:hidden}
 .workspace-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:21px 22px 14px}
-.workspace-eyebrow{display:block;text-transform:none;font-size:10px;font-weight:800;letter-spacing:.11em;color:var(--brand);margin-bottom:4px}
+
 .workspace-title{min-width:0}
 .workspace-title h2{font-size:17px;line-height:1.25;letter-spacing:-.025em;margin:0}
 .status-pill{flex:0 0 auto;font-size:11px;padding:6px 11px;border:1px solid transparent;background:#edf1ec;color:#476251;max-width:48%;overflow-wrap:anywhere}
@@ -249,7 +249,7 @@ body{background:var(--background);color:var(--text);font-size:14px}
 .source-switch{margin:0;gap:6px;flex:0 0 220px}
 .source-switch span{font-size:11px;color:var(--muted);font-weight:700}
 .source-switch select{max-width:none;font-size:13px;font-weight:700;padding:10px 13px;background:#fff;min-height:45px;border-color:#cad9d0}
-.source-caption{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 4px;overflow-wrap:anywhere}
+
 .file-drop{margin:0 22px 17px;border:1px dashed #a8c7b6;background:#f2f8f3;padding:15px}
 .camera-stage{width:auto;margin:0 18px;min-height:205px;aspect-ratio:16/10;border-radius:14px;background:#141d19;box-shadow:inset 0 0 0 1px #fff2;touch-action:pan-y}
 .camera-stage video{object-fit:contain}
@@ -259,8 +259,9 @@ body{background:var(--background);color:var(--text);font-size:14px}
 .camera-stage .gesture-layer{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible;pointer-events:none}
 .gesture-layer[hidden]{display:none!important}
 .gesture-layer .gesture-segment{stroke:transparent;stroke-width:48;pointer-events:stroke;touch-action:none;cursor:grab}
-.gesture-layer .gesture-endpoint{fill:transparent;pointer-events:all;touch-action:none;cursor:crosshair}
-.gesture-layer[data-dragging] .gesture-segment,.gesture-layer[data-dragging] .gesture-endpoint{cursor:grabbing}
+.gesture-layer .gesture-endpoint{fill:transparent;pointer-events:all;touch-action:none;cursor:grab}
+.gesture-layer[data-dragging],.gesture-layer[data-dragging] .gesture-segment,.gesture-layer[data-dragging] .gesture-endpoint{cursor:grabbing}
+#cameraStage:has(.gesture-layer[data-dragging]){cursor:grabbing}
 .line-toolbar{padding:12px 20px 11px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #eff2ef}
 .line-instruction{min-width:0;display:flex;align-items:flex-start;gap:9px;flex:1;color:var(--muted);font-size:12px;line-height:1.55}
 .line-instruction svg{width:19px;height:19px;flex:0 0 19px;margin-top:1px;color:var(--brand)}
@@ -370,15 +371,15 @@ footer{max-width:1240px;padding-top:3px}
 @media(max-width:610px){
   footer{display:none}
   .page-intro{padding:0 1px 15px;gap:10px}
-  .page-intro h1{font-size:21px}
-  .page-intro p{font-size:12px}
+
+
   .local-badge{font-size:11px}
   .setup-flow{margin-bottom:13px;gap:6px}
   .setup-flow span{padding:6px 9px;font-size:10px}
   .workspace-topline{padding:15px 14px 12px}
   .source-bar{padding:0 14px 13px;gap:9px}
   .source-switch{flex:1 1 150px}
-  .source-caption{display:none}
+
   .file-drop{margin:0 14px 13px;padding:12px}
   .camera-stage{margin:0 10px;border-radius:11px;min-height:168px}
   .line-toolbar{flex-wrap:wrap;gap:7px;padding:11px 14px 8px}
@@ -668,8 +669,8 @@ body.help-scroll-locked{
 }
 #helpDialog .dialog-close{
   display:grid;place-items:center;
-  width:34px;height:34px;min-width:34px;min-height:34px;
-  flex:0 0 34px;margin-left:auto;padding:0;border:0;
+  width:44px;height:44px;min-width:44px;min-height:44px;
+  flex:0 0 44px;margin-left:auto;padding:0;border:0;
   border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;
 }
 #helpDialog .dialog-close:hover{background:var(--pale);color:var(--brand)}
@@ -719,8 +720,6 @@ body.help-scroll-locked{
   #helpDialog .help-dialog-body{padding:14px 15px calc(20px + env(safe-area-inset-bottom))}
 }
 
-.embedded-license-notice{margin-top:20px;padding:13px 14px;border:1px solid var(--border);border-radius:10px;background:#fbfdfb}
-.embedded-license-notice summary{cursor:pointer;min-height:44px;font-size:12px;font-weight:700;display:flex;align-items:center;color:var(--brand)}
 .embedded-license-notice p{font-size:11px;line-height:1.6;overflow-wrap:anywhere}
 .embedded-license-notice h4{font-size:12px;line-height:1.55;margin:16px 0 5px;color:var(--brand-dark);overflow-wrap:anywhere}
 .embedded-license-notice pre{font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid var(--border);padding:12px;border-radius:8px;max-height:240px;overflow:auto}
@@ -755,7 +754,7 @@ body.help-scroll-locked{
 /* Review: one measurement surface and only ordinary processing information. */
 #statusDetails[data-kind="error"]{background:#fff0ed;color:#8a3931;border-left-color:#bd6658}
 .processing-speed{font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap;color:var(--muted)}
-.workspace-eyebrow{display:none}
+
 .counter-summary{min-width:0;scroll-margin-top:80px}
 .workspace{scroll-margin-top:80px}
 .counter-summary .measure-heading{margin-bottom:10px;align-items:center}
@@ -774,7 +773,7 @@ body.help-scroll-locked{
 @media(min-width:821px){.workspace>.measure-console{position:sticky;top:82px}.camera-stage{max-height:62dvh;aspect-ratio:16/9}.video-panel .operation-tools,.video-panel .operation-note,.video-panel .latest-crossing{margin-left:20px;margin-right:20px}}
 @media(max-width:820px){
  .local-badge{display:none!important}
- .page-intro{gap:0;padding-bottom:14px}.page-intro h1{font-size:22px}
+ .page-intro{gap:0;padding-bottom:14px}
  .workspace>.video-panel{padding-bottom:12px}.workspace-topline{padding:13px 14px 10px}
  .video-panel>.counter-summary{margin:0 12px 10px}
  .workspace .counter-summary .measure-heading{margin:0 0 8px;gap:8px}
@@ -808,6 +807,55 @@ body.help-scroll-locked{
  .setup-extras{scroll-margin-top:80px}
 }
 
+
+/* The shared Browser Kitty shell frames the work, not a second introduction. */
+.source-bar{flex-wrap:wrap}
+.source-bar .camera-launch{padding:0}
+.source-bar .camera-launch #cameraStart{min-height:45px}
+@media(max-width:610px){.source-bar .source-switch{flex:1 1 118px}.source-bar .camera-launch .actions{display:flex}}
+.page-intro{display:flex;justify-content:flex-end;padding:0 0 10px}
+.page-intro .local-badge{margin:0;padding:0}
+#brandName{display:block;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.24}
+.workspace>.video-panel,.workspace>.measure-console,.workspace>.setup-extras,.workspace>.support-panel,.report{
+  border-radius:10px;box-shadow:none;
+}
+.workspace .counter-summary .counter{background:transparent;border:0;border-radius:0}
+.workspace .counter-summary .counter+.counter{border-left:1px solid var(--border)}
+.counter-summary .clock{background:none;border:0;padding-inline:0;font-size:13px}
+.workspace>.support-panel .export-panel{background:var(--surface)}
+.operation-tools{display:inline-flex;align-self:flex-start;gap:0;border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.operation-tools button{background:transparent;border:0;border-radius:0}
+.operation-tools button+button{border-left:1px solid var(--border)}
+.operation-tools button:focus-visible{outline-offset:-3px}
+#appMain[data-has-source="false"] .operation-tools,
+#appMain[data-has-source="false"] .operation-note,
+#appMain[data-has-source="false"] .line-toolbar{display:none}
+#helpDialog .license-details>summary{display:list-item}
+@media(max-width:820px){.page-intro{display:none}}
+@media(max-width:520px){.brand-meta{display:none}.header-inner{min-height:60px}.app-header{min-height:60px}}
+    .build-details { border:0;border-radius:0;background:transparent; margin-top:22px;border-top:1px solid var(--border);border-bottom:1px solid var(--border); }
+    .build-details>summary { display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 2px;cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--text); }
+    .build-details>summary::-webkit-details-marker { display:none; }
+    .build-details>summary:hover { color:var(--brand); }
+    .about-icon { width:19px;height:19px;flex:0 0 auto;color:var(--brand); }
+    .about-chevron { width:16px;height:16px;flex:0 0 auto;margin-left:auto;color:var(--muted); }
+    .build-details[open] .about-chevron { transform:rotate(180deg); }
+    .about-list { margin:0;padding:0 2px 10px; }
+    .about-row { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:baseline;gap:8px 14px;padding:11px 0; }
+    .about-row+.about-row { border-top:1px solid var(--border); }
+    .about-row dt { color:var(--muted);font-size:12px; }
+    .about-row dd { margin:0;min-width:0;overflow-wrap:anywhere;text-align:right;font-size:13px;font-weight:550; }
+    .about-row dd#helpVersion { font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums; }
+    .about-row dd#helpBuildUtc { font-size:12px;font-variant-numeric:tabular-nums; }
+    .license-details { border:0;border-radius:0;background:transparent; border-top:1px solid var(--border); }
+    .license-details>summary { min-height:44px;padding:12px 2px;color:var(--brand);cursor:pointer;font-size:12px;font-weight:600; }
+    .license-text, .dialog-body .license-text { margin:0 0 14px;padding:0 2px;color:var(--muted);font-family:inherit;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
+    .footer-inner { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--border);padding-top:12px; }
+    .footer-meta { display:flex;align-items:center;gap:8px; }
+    .footer-link { display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none; }
+    .footer-link:hover { text-decoration:underline; }
+    .footer-link:focus-visible { outline:3px solid var(--focus);outline-offset:3px; }
+    .footer-link svg { width:15px;height:15px; }
 </style>
 </head><body>
 
@@ -818,13 +866,13 @@ body.help-scroll-locked{
         <img id="appBrandIcon" src="__APP_ICON_DATA_URI__" alt="">
       </div>
       <div class="brand-copy">
-        <p class="brand-name"><span id="brandName">通過カウンター</span><span class="version-badge" id="versionBadge">v1.1.0</span></p>
+        <h1 class="brand-name" id="brandName">通過カウンター</h1>
         <p class="brand-meta" data-i18n="brandMeta">カメラ・動画で通過を方向別に記録</p>
       </div>
     </div>
     <div class="header-actions">
       <button class="language-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え">EN</button>
-      <button class="icon-button header-icon-button" id="helpButton" type="button" aria-label="使い方と注意事項" title="使い方と注意事項">
+      <button class="icon-button header-icon-button" id="helpButton" aria-haspopup="dialog" aria-controls="helpDialog" type="button" aria-label="使い方と注意事項" title="使い方と注意事項">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/>
         </svg>
@@ -834,25 +882,21 @@ body.help-scroll-locked{
 </header>
 <!-- APP:BEGIN -->
 <main class="shell main" id="appMain" data-phase="idle" data-source="camera">
-  <section class="page-intro" aria-labelledby="pageTitle">
-    <div class="hero-copy">
-      <h1 id="pageTitle" data-i18n="title">通過した人を数える</h1>
-      <p data-i18n="intro">カメラ・動画で、通過を方向別に記録。</p>
-    </div>
+  <div class="page-intro">
     <div class="local-badge">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/>
       </svg>
       <span data-i18n="localBadge">完全ローカル処理</span>
     </div>
-  </section>
+  </div>
 
   <div class="storage-notice" id="storageNotice" data-kind="idle" role="status" aria-live="polite" hidden></div>
   <div class="workspace">
     <section class="video-panel" aria-labelledby="cameraHeading">
       <div class="workspace-topline">
         <div class="workspace-title">
-          <span class="workspace-eyebrow" data-i18n="workspaceEyebrow">映像と判定線</span>
+
           <h2 id="cameraHeading" data-i18n="camera">カメラ映像</h2>
         </div>
         <span class="status-pill" id="statusPill" data-kind="idle" role="status" aria-live="polite" data-i18n="idle">未接続</span>
@@ -866,7 +910,12 @@ body.help-scroll-locked{
             <option value="file" data-i18n="sourceFile">端末の動画</option>
           </select>
         </label>
-        <p class="source-caption" data-i18n="sourceHint">カメラで計測するか、端末の動画を解析します。</p>
+        <div class="camera-launch" id="cameraLaunch">
+          <div class="actions" id="cameraActions">
+            <button class="primary" type="button" id="cameraStart" data-i18n="startCamera">カメラを開始</button>
+            <button type="button" id="cameraStop" disabled data-i18n="stopCamera">カメラを閉じる</button>
+          </div>
+        </div>
       </div>
       <details class="file-drop" id="videoSourceBox" hidden open>
         <summary id="videoSourceSummary" data-i18n="videoSourceSettings">動画ファイルと解析方法</summary>
@@ -879,12 +928,6 @@ body.help-scroll-locked{
         <div class="file-status" id="videoFileStatus" aria-live="polite" data-i18n="videoEmpty">動画が未選択です。</div>
       </details>
 
-      <div class="camera-launch" id="cameraLaunch">
-        <div class="actions" id="cameraActions">
-          <button class="primary" type="button" id="cameraStart" data-i18n="startCamera">カメラを開始</button>
-          <button type="button" id="cameraStop" disabled data-i18n="stopCamera">カメラを閉じる</button>
-        </div>
-      </div>
       <div class="camera-stage" id="cameraStage">
         <video id="cameraFeed" autoplay muted playsinline data-i18n-aria-label="videoPreviewAria" aria-label="カメラ・動画のプレビュー"></video>
         <canvas id="overlay" tabindex="0" role="group" data-i18n-aria-label="lineAria" aria-label="判定線：線をドラッグして移動、両端で角度や長さを調整"></canvas>
@@ -938,7 +981,7 @@ body.help-scroll-locked{
         <h2 class="sr-only" id="controlsHeading" data-i18n="measurementActions">計測操作</h2>
         <section id="counterSummary" class="counter-summary" aria-labelledby="counterHeading">
         <div class="section-head measure-heading">
-          <div><span class="workspace-eyebrow" data-i18n="measureEyebrow">計測パネル</span><h2 id="counterHeading" data-i18n="countHeading">通過カウント</h2><span id="summaryState" class="summary-state" hidden></span></div>
+          <div><h2 id="counterHeading" data-i18n="countHeading">通過カウント</h2><span id="summaryState" class="summary-state" hidden></span></div>
           <span class="clock" id="elapsedText">00:00:00</span>
         </div>
         <button id="focusToggle" type="button" aria-pressed="false" data-i18n="focusOn">計測に集中</button>
@@ -1045,7 +1088,7 @@ body.help-scroll-locked{
     <aside class="panel support-panel" aria-labelledby="exportHeading">
       <section class="export-panel" aria-labelledby="exportHeading">
         <div class="support-header">
-          <span class="workspace-eyebrow" data-i18n="exportEyebrow">データ保存</span>
+
           <h2 id="exportHeading" data-i18n="exportHeading">計測記録</h2>
           <p class="helper" data-i18n="exportHint">終了前でもCSVを保存できます。</p>
         </div>
@@ -1088,7 +1131,7 @@ body.help-scroll-locked{
   </section>
 </main>
 <!-- APP:END -->
-<footer><span id="footerName">通過カウンター</span> · MIT License · <span data-i18n="footer">カメラ・動画・計測記録は端末内で処理し、送信しません。</span></footer>
+<footer><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">—</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/htmlapps-passage-counter" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 <nav id="liveDock" class="live-dock" hidden data-i18n-aria-label="measurementActions" aria-label="計測操作">
   <button id="dockStart" type="button" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 4 12 8-12 8Z"/></svg><span id="dockStartLabel">計測を開始</span></button>
   <button id="dockPause" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span data-i18n="pause">一時停止</span></button>
@@ -1142,24 +1185,37 @@ body.help-scroll-locked{
       <summary data-i18n="helpBrowserTitle">カメラや動画を使えないとき</summary>
       <p data-i18n="helpLimitBrowser">カメラの使用許可を確認してください。対応する動画形式や必要な機能はブラウザ・端末によって異なります。新しいブラウザを使っても動かない場合、その環境では利用できないことがあります。</p>
     </details>
-    <details class="embedded-license-notice" id="embeddedLicenseNotice">
-      <summary data-i18n="thirdPartyLicenseTitle">ソフトウェアとモデルのライセンス</summary>
-      <p data-i18n="thirdPartyLicenseNote">MediaPipe Tasks VisionとEfficientDet-Lite0は、上流のモデル向けライセンス説明に基づいてApache 2.0としています。EigenにはMPL 2.0などの第三者条件があります。</p>
-      <h4>MediaPipe Tasks Vision / EfficientDet-Lite0 — Apache 2.0</h4>
-      <pre id="embeddedApacheLicense">__MEDIAPIPE_APACHE_LICENSE_TEXT__</pre>
-      <h4 data-i18n="thirdPartyEigenTitle">Eigen — Mozilla Public License 2.0</h4>
-      <p data-i18n="thirdPartyEigenSource">MediaPipe v0.10.35のソースはEigenのMPL 2.0/BSD部分を参照します。参照ソース: https://gitlab.com/libeigen/eigen/-/tree/4c38131a16803130b66266a912029504f2cf23cd 。npm配布WASMとタグ上のWASMにハッシュ差があり、厳密なビルド対応は引き続き調査対象です。</p>
-      <pre id="embeddedEigenMplLicense">__EIGEN_MPL_LICENSE_TEXT__</pre>
-      <h4 data-i18n="thirdPartyBsdTitle">Eigen — BSD形式の権利表示</h4>
-      <pre id="embeddedEigenBsdNotice">__EIGEN_BSD_NOTICE_TEXT__</pre>
-      <h4 data-i18n="thirdPartyMinpackTitle">Eigenの配布元に含まれるMINPACK関連の権利表示</h4>
-      <pre id="embeddedEigenMinpackNotice">__EIGEN_MINPACK_NOTICE_TEXT__</pre>
-      <h4 data-i18n="thirdPartyEigenReadmeTitle">Eigen — 元のライセンス案内</h4>
-      <pre id="embeddedEigenLicenseReadme">__EIGEN_LICENSE_README_TEXT__</pre>
-      <h4 data-i18n="appLicenseTitle">Passage Counter — MIT License</h4>
-      <pre id="embeddedAppMitLicense">__APP_MIT_LICENSE_TEXT__</pre>
+    <details class="build-details" id="helpAppInfo">
+          <summary>
+            <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
+            <span data-i18n="buildInfo">アプリ情報</span>
+            <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <dl class="about-list">
+            <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="helpVersion">—</dd></div>
+            <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
+            <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="helpBuildUtc">—</dd></div>
+          </dl>
+          <details class="license-details">
+            <summary data-i18n="licenseTextTitle">ライセンス全文</summary>
+            <pre class="license-text" id="embeddedAppMitLicense">__APP_MIT_LICENSE_TEXT__</pre>
+          </details>
+          <details class="license-details embedded-license-notice" id="embeddedLicenseNotice">
+            <summary data-i18n="thirdPartyLicenseTitle">使用ライブラリとモデルのライセンス</summary>
+            <p data-i18n="thirdPartyLicenseNote">MediaPipe Tasks VisionとEfficientDet-Lite0は、上流のモデル向けライセンス説明に基づいてApache 2.0としています。EigenにはMPL 2.0などの第三者条件があります。</p>
+            <h4>MediaPipe Tasks Vision / EfficientDet-Lite0 — Apache 2.0</h4>
+            <pre id="embeddedApacheLicense">__MEDIAPIPE_APACHE_LICENSE_TEXT__</pre>
+            <h4 data-i18n="thirdPartyEigenTitle">Eigen — Mozilla Public License 2.0</h4>
+            <p data-i18n="thirdPartyEigenSource">MediaPipe v0.10.35のソースはEigenのMPL 2.0/BSD部分を参照します。参照ソース: https://gitlab.com/libeigen/eigen/-/tree/4c38131a16803130b66266a912029504f2cf23cd 。npm配布WASMとタグ上のWASMにハッシュ差があり、厳密なビルド対応は引き続き調査対象です。</p>
+            <pre id="embeddedEigenMplLicense">__EIGEN_MPL_LICENSE_TEXT__</pre>
+            <h4 data-i18n="thirdPartyBsdTitle">Eigen — BSD形式の権利表示</h4>
+            <pre id="embeddedEigenBsdNotice">__EIGEN_BSD_NOTICE_TEXT__</pre>
+            <h4 data-i18n="thirdPartyMinpackTitle">Eigenの配布元に含まれるMINPACK関連の権利表示</h4>
+            <pre id="embeddedEigenMinpackNotice">__EIGEN_MINPACK_NOTICE_TEXT__</pre>
+            <h4 data-i18n="thirdPartyEigenReadmeTitle">Eigen — 元のライセンス案内</h4>
+            <pre id="embeddedEigenLicenseReadme">__EIGEN_LICENSE_README_TEXT__</pre>
+          </details>
     </details>
-    <p class="helper" id="helpVersion">v1.1.0</p>
   </div>
 </dialog>
 <!-- APP:HELP:END -->
@@ -1280,6 +1336,8 @@ body.help-scroll-locked{
       const translations = {
         ja: {
           language:'言語',subTitle:'通過カウンター · v1.0.0',help:'使い方',privacyShort:'登録不要 · 端末内処理',
+          buildInfo:'アプリ情報',appVersion:'バージョン',appLicense:'ライセンス',builtAt:'生成日時',licenseTextTitle:'ライセンス全文',
+          cameraUnavailable:'カメラの映像を開けません。接続と、他のアプリで使用中でないかを確認してください。',
           brandMeta:'カメラ・動画で通過を方向別に記録',switchLanguage:'英語に切り替え',localBadge:'完全ローカル処理',
           title:'通過した人を数える',intro:'カメラ・動画で、通過を方向別に記録。',
           videoPreviewAria:'カメラ・動画のプレビュー',aggregationAria:'集計の時間間隔',camera:'カメラ映像',idle:'未接続',loading:'準備中',ready:'計測準備完了',active:'計測中',paused:'一時停止',finished:'計測終了',error:'エラー',interrupted:'中断',
@@ -1316,12 +1374,12 @@ body.help-scroll-locked{
           helpLimitInterrupt:'計測中はこの画面を表示したままにしてください。別のタブへ移る、画面が消える、カメラが切れると計測は中断します。中断した時間は「通過0件」として扱いません。',
           helpLimitStorage:'計測名・件数・履歴は「保存した計測」から見返せます。記録は使ったブラウザ・サイト内だけに残り、ブラウザのデータを消すと失われます。必要な結果はCSVでも保存してください。',
           helpImportant:'安全管理・請求・法的報告など、正確さが必要な用途では、この結果だけで判断せず、別の方法でも確認してください。',
-          thirdPartyLicenseTitle:'ソフトウェアとモデルのライセンス',thirdPartyLicenseNote:'MediaPipeとEfficientDet-Lite0は、上流のモデル向けライセンス説明に基づいてApache 2.0としています。EigenにはMPL 2.0などの第三者条件があります。',
+          thirdPartyLicenseTitle:'使用ライブラリとモデルのライセンス',thirdPartyLicenseNote:'MediaPipeとEfficientDet-Lite0は、上流のモデル向けライセンス説明に基づいてApache 2.0としています。EigenにはMPL 2.0などの第三者条件があります。',
           thirdPartyEigenTitle:'Eigen — Mozilla Public License 2.0',thirdPartyEigenSource:'MediaPipe v0.10.35のソースはEigenのMPL 2.0/BSD部分を参照します。参照ソース: https://gitlab.com/libeigen/eigen/-/tree/4c38131a16803130b66266a912029504f2cf23cd 。npm配布WASMとタグ上のWASMにハッシュ差があり、厳密なビルド対応は引き続き調査対象です。',
           thirdPartyBsdTitle:'Eigen — BSD形式の権利表示',thirdPartyMinpackTitle:'Eigen配布元のMINPACK関連権利表示',thirdPartyEigenReadmeTitle:'Eigen — 元のライセンス案内',appLicenseTitle:'Passage Counter — MIT License',
           stepSetup:'1 · 準備',stepTest:'2 · 設置チェック',stepMeasure:'3 · 本計測',stepMeasureFile:'2 · 本計測',setupProgress:'計測までの手順',
           nextKicker:'次の操作',extrasAria:'カメラと計測の設定',
-          nextStartCamera:'カメラを開始',nextStartCameraDesc:'スマホを固定してから「カメラを開始」を押してください。',
+          nextStartCamera:'カメラを開始',nextStartCameraDesc:'カメラを固定してから「カメラを開始」を押してください。',
           nextChooseFile:'端末の動画を選択',nextChooseFileDesc:'上の「端末から動画を選ぶ」で、解析する動画を開いてください。',
           nextAdjustLine:'判定線を調整',nextAdjustLineDesc:'線の両端を離して、通過する場所に合わせてください。',
           nextTest:'30秒の設置チェック',nextTestDesc:'線をまたいで通過し、A/Bの方向が合うか試します。下のボタンで開始してください。',
@@ -1405,6 +1463,8 @@ body.help-scroll-locked{
         },
         en: {
           language:'Language',subTitle:'People crossing counter · v1.0.0',help:'Help',privacyShort:'No account · On-device processing',
+          buildInfo:'About this app',appVersion:'Version',appLicense:'License',builtAt:'Built at',licenseTextTitle:'Full license text',
+          cameraUnavailable:'Cannot open the camera feed. Check the connection and close other apps using the camera.',
           brandMeta:'Count crossings from camera or video',switchLanguage:'Switch to Japanese',localBadge:'Fully local processing',
           title:'Count crossings',intro:'Use a camera or a video from your device.',
           videoPreviewAria:'Camera or local video preview',aggregationAria:'Aggregation interval',camera:'Camera preview',idle:'Not connected',loading:'Preparing',ready:'Ready to count',active:'Counting',paused:'Paused',finished:'Finished',error:'Error',interrupted:'Interrupted',
@@ -1415,7 +1475,7 @@ body.help-scroll-locked{
           exportHeading:'Record',outputFilename:'Export filename',fileHint:'A file-type suffix and .csv extension are added when exporting.',download:'Events CSV',reset:'Reset counts',reportTitle:'Session result',autoA:'A → B',autoB:'B → A',elapsed:'Elapsed time',
           prototypeNote:'Accuracy and long-duration physical-phone tests remain unverified.',
           footer:'Camera, video and session records are processed on this device and are not uploaded.',
-          helpTitle:'How to use and limitations',
+          helpTitle:'How to use & notes',
           helpBasicsTitle:'Start in four steps',
           helpStep1Title:'Choose a video source',
           helpStep2Title:'Place the counting line',
@@ -1891,7 +1951,7 @@ body.help-scroll-locked{
       const STORAGE_KEY = 'passage-counter-language-v1';
       const line = [{x:0.12,y:0.52},{x:0.88,y:0.52}];
       const state = {
-        phase:'idle', stream:null, detector:null, modelUrls:[],
+        phase:'idle', stream:null, detector:null,
         reverse:false,lastInfer:0,lastFrameTime:0,lastTimestamp:0,
         detections:[],fps:0,frameHandle:0,startTime:0,elapsedMs:0,lastActive:0,wakeLock:null,
         drag:null,clockTimer:null,sessionStart:null,testA:0,testB:0,testStartedAt:0,testEndedAt:0,
@@ -2198,12 +2258,13 @@ body.help-scroll-locked{
         $('#helpButton').setAttribute('aria-label',tr('helpTitle'));
         $('#helpButton').title=tr('helpTitle');
         $('#brandName').textContent=language==='ja'?APP_CONFIG.nameJa:APP_CONFIG.name;
-        $('#footerName').textContent=language==='ja'?APP_CONFIG.nameJa:APP_CONFIG.name;
-        $('#versionBadge').textContent='v'+APP_CONFIG.version;
+        $('#footerVersion').textContent='v'+APP_CONFIG.version;
         document.title=language==='ja'?APP_CONFIG.nameJa:APP_CONFIG.name;
         $('#labelA').placeholder=tr('directionA');
         $('#labelB').placeholder=tr('directionB');
         $('#helpVersion').textContent='v'+APP_CONFIG.version;
+        const built=new Date(BUILD_MANIFEST.generatedAtUtc);
+        $('#helpBuildUtc').textContent=Number.isFinite(built.getTime())?built.toISOString().slice(0,19).replace('T',' ')+' UTC':'—';
         updateStorageNotice();renderSavedSessions();renderTimeline();renderState();draw();
       }
       function toast(message, actionLabel, onAction){
@@ -2927,6 +2988,14 @@ body.help-scroll-locked{
           handle.setAttribute('cy',i===0?y0:y1);
         });
         gesture.toggleAttribute('hidden',['counting','testing','loading','done'].includes(state.phase));
+        // The held line or handle has a visible contact halo on touch as well as mouse.
+        if(state.drag){
+          ctx.strokeStyle='rgba(204,255,223,.48)';ctx.lineWidth=state.drag.kind==='segment'?12:4;
+          ctx.beginPath();
+          if(state.drag.kind==='segment'){ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);}
+          else{ctx.arc(state.drag.index===0?x0:x1,state.drag.index===0?y0:y1,14,0,Math.PI*2);}
+          ctx.stroke();
+        }
         ctx.lineWidth=6;ctx.strokeStyle='#092d22';ctx.shadowColor='#0008';ctx.shadowBlur=5;
         ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
         ctx.strokeStyle='#bcf0d0';ctx.shadowBlur=0;ctx.lineWidth=3;
@@ -2977,7 +3046,7 @@ body.help-scroll-locked{
         state.drag={...hit,pointerId:e.pointerId,start:p,
           initialLine:line.map(pt=>({...pt})),moved:false};
         gesture.dataset.dragging=hit.kind;
-        gesture.setPointerCapture(e.pointerId);
+        gesture.setPointerCapture(e.pointerId);draw();
         // Keep the canvas available to keyboard users through its normal tab stop.
         e.preventDefault();
       });
@@ -3004,8 +3073,9 @@ body.help-scroll-locked{
         if(gesture.hasPointerCapture(e.pointerId))gesture.releasePointerCapture(e.pointerId);
         if(drag.moved){
           saveSetup();if(currentSession)queueSnapshot();
-          draw();renderState();
+          renderState();
         }
+        draw();
       }
       gesture.addEventListener('pointerup',finishDrag);
       gesture.addEventListener('pointercancel',finishDrag);
@@ -3231,7 +3301,10 @@ body.help-scroll-locked{
         renderState(state.startTime?tr('videoReopenRequired'):tr('videoMissing'));
       }
       // VIDEO:END
-      async function initEmbeddedDetector(){
+      // Switching inputs, restoring a session and closing the camera all invalidate
+      // outstanding permission/preview promises, even if the user switches back.
+      let cameraGeneration=0;
+      async function initEmbeddedDetector(isCurrent=()=>true){
         // SIMD-only experiment; model/JS/loader/binary are all embedded in the HTML.
         if(!simdAvailable)throw new Error('WebAssembly SIMD is not available');
         const mp=await window.StandaloneAssets.importModule('mediapipe','module');
@@ -3239,23 +3312,32 @@ body.help-scroll-locked{
           !(await mp.FilesetResolver.isSimdSupported())){
           throw new Error('MediaPipe reports that SIMD is unavailable');
         }
-        const wasmLoaderPath=await window.StandaloneAssets.blobUrlAsync('mediapipe','simd-loader');
-        const wasmBinaryPath=await window.StandaloneAssets.blobUrlAsync('mediapipe','simd-wasm');
-        state.modelUrls.push(wasmLoaderPath,wasmBinaryPath);
-        const modelAssetBuffer=await window.StandaloneAssets.bytesAsync('person-model','tflite');
-        state.detector=await mp.ObjectDetector.createFromOptions({wasmLoaderPath,wasmBinaryPath},{
-          baseOptions:{modelAssetBuffer,delegate:'CPU'},runningMode:'VIDEO',
-          categoryAllowlist:['person'],scoreThreshold:0.45,maxResults:12
-        });
-        // The detector has finished loading model/WASM. The embedded gzip
-        // copies remain in the HTML and can be reinflated on a new session.
-        window.StandaloneAssets.releaseCachedBytes('person-model','tflite');
-        window.StandaloneAssets.releaseCachedBytes('mediapipe','simd-wasm');
-        state.modelUrls.forEach(url=>URL.revokeObjectURL(url));
-        state.modelUrls=[];
-        $('#detectorInfo').textContent='— fps';
+        if(!isCurrent())return;
+        // One initialization owns its URLs. A late result must not revoke the
+        // other input's resources or replace its detector.
+        const urls=[];
+        try{
+          const wasmLoaderPath=await window.StandaloneAssets.blobUrlAsync('mediapipe','simd-loader');
+          urls.push(wasmLoaderPath);
+          const wasmBinaryPath=await window.StandaloneAssets.blobUrlAsync('mediapipe','simd-wasm');
+          urls.push(wasmBinaryPath);
+          const modelAssetBuffer=await window.StandaloneAssets.bytesAsync('person-model','tflite');
+          if(!isCurrent())return;
+          const detector=await mp.ObjectDetector.createFromOptions({wasmLoaderPath,wasmBinaryPath},{
+            baseOptions:{modelAssetBuffer,delegate:'CPU'},runningMode:'VIDEO',
+            categoryAllowlist:['person'],scoreThreshold:0.45,maxResults:12
+          });
+          if(!isCurrent()){detector.close();return;}
+          state.detector=detector;
+          window.StandaloneAssets.releaseCachedBytes('person-model','tflite');
+          window.StandaloneAssets.releaseCachedBytes('mediapipe','simd-wasm');
+          $('#detectorInfo').textContent='— fps';
+        }finally{
+          urls.forEach(url=>URL.revokeObjectURL(url));
+        }
       }
       function closeCamera(){
+        cameraGeneration++;
         cancelSequential();
         if(state.phase==='testing')finishTest(true);
         if(state.videoUrl)releaseLocalVideo();
@@ -3265,22 +3347,26 @@ body.help-scroll-locked{
         if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}
         video.srcObject=null;
         if(state.detector){state.detector.close();state.detector=null;}
-        state.modelUrls.forEach(url=>URL.revokeObjectURL(url));state.modelUrls=[];
         zeroTracks();state.drag=null;
         if(state.phase!=='done'&&state.phase!=='interrupted')state.phase=state.startTime?'paused':'idle';
         draw();renderState();
       }
       async function startCamera(){
-        if(isFileMode())return;
+        if(isFileMode()||state.sourceBusy||state.restoring||state.phase==='loading')return;
         if(!simdAvailable){state.phase='error';state.errorKey='simdUnsupported';renderState();return;}
         if(!navigator.mediaDevices?.getUserMedia){state.phase='error';state.errorKey='unsupported';renderState();return;}
         if(state.stream)return;
+        const generation=++cameraGeneration;
+        const isCurrent=()=>generation===cameraGeneration;
         state.errorKey=null;state.phase='loading';renderState();
+        let initializingDetector=false;
         try{
           const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:$('#cameraFacing').value},width:{ideal:1280},height:{ideal:720}}});
+          if(!isCurrent()){stream.getTracks().forEach(track=>track.stop());return;}
           state.stream=stream;
           const track=stream.getVideoTracks()[0];
           if(track)track.addEventListener('ended',()=>{
+            if(!isCurrent())return;
             const wasCounting=state.phase==='counting';
             if(wasCounting)interrupt(tr('lostCamera'));
             closeCamera();
@@ -3288,13 +3374,18 @@ body.help-scroll-locked{
             renderState(tr('lostCamera'));
           });
           video.srcObject=stream;await video.play();
-          if(!state.detector)await initEmbeddedDetector();
+          if(!isCurrent())return;
+          initializingDetector=true;
+          if(!state.detector)await initEmbeddedDetector(isCurrent);
+          if(!isCurrent())return;
           state.phase='ready';state.errorKey=null;state.lastInfer=0;inferencePacer.reset();zeroTracks();renderState();
           loop();
         }catch(err){
+          if(!isCurrent())return;
           console.error('[Passage Counter] Camera / embedded runtime error',err);
-          const permission=err?.name==='NotAllowedError'||err?.name==='NotFoundError'||err?.name==='NotReadableError'||err?.name==='OverconstrainedError';
-          closeCamera();state.phase='error';state.errorKey=permission?'cameraBlocked':'modelFailed';renderState();
+          const key=initializingDetector?'modelFailed':
+            err?.name==='NotAllowedError'||err?.name==='SecurityError'?'cameraBlocked':'cameraUnavailable';
+          closeCamera();state.phase='error';state.errorKey=key;renderState();
         }
       }
       function loop(now=performance.now()){
