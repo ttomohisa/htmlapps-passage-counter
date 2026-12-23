@@ -117,11 +117,37 @@ async function camera(page,{width,lang,edition}){
  await use('#countViewFinish');await phase(page,'done');
  // Finishing must not unexpectedly display a camera or final decoded frame.
  await active(page,true);assert(await page.locator('#cameraStage').isHidden());await visible(page,'#countViewReveal');
- await page.waitForFunction(()=>document.querySelector('#savedList .saved-session button'),null,{timeout:15000});
+ // A saved row may already exist from the beginning of the session, even
+ // though the finished snapshot is still queued for IndexedDB. Wait for the
+ // actual persisted state and count, not merely a previously rendered button.
+ const expectedCountA=await number(page,'#countA');
+ const finishedStatus=lang==='ja'?'計測終了':'Finished';
+ const waitForFinishedRecord=()=>page.waitForFunction(({status,a,b})=>
+   [...document.querySelectorAll('#savedList .saved-session small')].some(el=>
+     el.textContent.endsWith(' · '+status+' · A→B '+a+' / B→A '+b)),
+   {status:finishedStatus,a:expectedCountA,b:countB},{timeout:15000});
+ await waitForFinishedRecord();
+ const stored=await page.evaluate(async()=>{
+   const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('passage-counter-sessions-v1',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+   try{return await new Promise((resolve,reject)=>{
+     const tx=db.transaction(['sessions','events'],'readonly');
+     const sessions=tx.objectStore('sessions').getAll(),events=tx.objectStore('events').getAll();
+     tx.oncomplete=()=>resolve({sessions:sessions.result,events:events.result});
+     tx.onabort=tx.onerror=()=>reject(tx.error);
+   });}finally{db.close();}
+ });
+ assert.equal(stored.sessions.length,1,'Exactly one durable session in this context');
+ const saved=stored.sessions[0];
+ assert.equal(saved.state,'done','Finished snapshot committed to IndexedDB');
+ assert(Number.isFinite(Date.parse(saved.endedAt)),'Finished snapshot has an end time');
+ assert.equal(saved.counts.a,expectedCountA);
+ assert.equal(saved.counts.b,countB);
+ assert(stored.events.some(e=>e.sessionId===saved.sessionId&&e.kind==='manual_adjustment'&&e.direction==='B_TO_A'),
+   'Correction was committed to the same session');
  await page.reload();await page.locator('#helpButton').waitFor();await active(page,false);
  assert(await page.locator('#countView').isHidden());
  assert.equal(await page.evaluate(()=>window.cameraRequests),0,'Reload must never restart capture');
- await page.waitForFunction(()=>document.querySelector('#savedList .saved-session button'),null,{timeout:15000});
+ await waitForFinishedRecord();
  await page.locator('#savedList .saved-session button').first().click();await phase(page,'done');
  assert.equal(await number(page,'#countB'),countB,'Saved count survives display mode and reload');
  await active(page,false);assert(await page.locator('#countView').isHidden(),'A restored record must not restore display-only mode');
