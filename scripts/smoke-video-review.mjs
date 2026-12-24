@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {chromium} from '../.smoke/node_modules/playwright/index.mjs';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH,headless:true}:{channel:'chrome',headless:true});
 const phase=(p,v)=>p.waitForFunction(x=>document.querySelector('#appMain')?.dataset.phase===x,v,{timeout:60000});
 const shown=(p,s)=>p.locator(s).waitFor({state:'visible',timeout:20000});
@@ -60,6 +60,24 @@ try{
    if(navigator.mediaDevices){navigator.mediaDevices.getUserMedia=()=>{window.cameraRequests++;return Promise.reject(Error('Unexpected camera request'));};}
    const original=Worker.prototype.postMessage;
    Worker.prototype.postMessage=function(m,...args){if(m?.type==='init')window.workerInit++;if(m?.type==='detect')window.workerFrames++;return original.call(this,m,...args);};
+   // Keep the real decoder, bytes and native buffered/seekable ranges. In
+   // an isolated review load only, hide the finite metadata and reject the
+   // high end seek. A buffered prefix is not a verified full duration.
+   const proto=HTMLMediaElement.prototype,duration=Object.getOwnPropertyDescriptor(proto,'duration'),
+     currentTime=Object.getOwnPropertyDescriptor(proto,'currentTime');
+   const unresolved=media=>window.unresolvedReview&&!media.id&&media.tagName==='VIDEO';
+   Object.defineProperty(proto,'duration',{...duration,get(){
+    return unresolved(this)?Infinity:duration.get.call(this);
+   }});
+   Object.defineProperty(proto,'currentTime',{...currentTime,set(value){
+    if(unresolved(this)&&value>=1e6){
+     window.reviewEndFault={nativeDuration:duration.get.call(this),
+       buffered:this.buffered.length?this.buffered.end(this.buffered.length-1):0,
+       seekable:this.seekable.length?this.seekable.end(this.seekable.length-1):0};
+     throw new DOMException('Injected unavailable end seek','InvalidStateError');
+    }
+    return currentTime.set.call(this,value);
+   }});
    // Hold a real review-media loadeddata callback, not the original analysis
    // source. Releasing it after cancellation exercises the discarded generation.
    const add=HTMLMediaElement.prototype.addEventListener;
@@ -74,7 +92,10 @@ try{
    await page.goto(pathToFileURL(resolve('dist',edition)).href);await phase(page,'idle');
    if(await page.locator('html').getAttribute('lang')!==lang)await page.locator('#languageButton').click();
    assert(await page.locator('#videoReview').isHidden());
-   const clip=await makeClip(page,3000),wrong=await makeClip(page,850);
+   // A known four-second, constant fixture makes the unavailable-duration
+   // negative control meaningful: a native range would otherwise match.
+   const clip=width===1280?await readFile(new URL('../tests/fixtures/moving-block.webm',import.meta.url)):await makeClip(page,3000),
+     wrong=await makeClip(page,850);
    await page.locator('#sourceMode').selectOption('file');await page.locator('#analysisMode').selectOption('realtime');
    await upload(page,clip,'#videoFile');await phase(page,'ready');
    await page.locator(mobile?'#dockStart':'#beginCount').click();await phase(page,'counting');
@@ -108,6 +129,20 @@ try{
    assert(await page.locator('#reviewPlayer').isHidden());
    await upload(page,wrong);await page.waitForFunction(()=>/duration differs|長さが異なります/.test(document.querySelector('#reviewStatus')?.textContent));
    assert(await page.locator('#reviewPlayer').isHidden());assert.deepEqual(await dbRead(page),before);
+   if(width===1280){
+    await page.evaluate(()=>{window.unresolvedReview=true;window.reviewEndFault=null;});
+    await upload(page,clip);
+    await page.waitForFunction(()=>window.reviewEndFault!==null);
+    const fault=await page.evaluate(()=>window.reviewEndFault);
+    assert(Math.abs(fault.nativeDuration-4)<.25,'Known real fixture duration');
+    assert(Math.abs(Math.max(fault.buffered,fault.seekable)-4)<.25,'Actual native range would otherwise match');
+    await page.waitForFunction(()=>!document.querySelector('#reviewPlayer').hidden||
+      document.querySelector('#reviewStatus').dataset.kind==='error');
+    assert(await page.locator('#reviewPlayer').isHidden(),'Unresolved EOF must never substitute a native buffered/seekable range');
+    assert.match(await page.locator('#reviewStatus').innerText(),/長さを確認できません|Could not determine the duration/);
+    assert.deepEqual(await dbRead(page),before);
+    await page.evaluate(()=>window.unresolvedReview=false);
+   }
    await page.evaluate(()=>window.holdReview=true);
    await upload(page,clip);
    await page.waitForFunction(()=>typeof window.releaseHeldReview==='function');
