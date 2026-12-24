@@ -69,6 +69,41 @@ try{
   const file='assets/'+filename;await page.screenshot({path:file,fullPage:width===390,animations:'disabled'});
   const image=await readFile(file);records.push({file,lang,width:image.readUInt32BE(16),height:image.readUInt32BE(20),bytes:image.length});
   console.log('[screenshots] '+file+' '+records.at(-1).width+'x'+records.at(-1).height);
+  if(width===1360){
+   // Leave room above and below the cropped panel for the sticky header.
+   await page.setViewportSize({width,height:1100});
+   // Capture the optional report controls separately instead of making the
+   // normal workspace screenshots show a different default state.
+   const review=page.locator('#videoReview');
+   await review.locator('summary').click();
+   await page.waitForFunction(()=>!document.querySelector('#reviewPlayer').hidden,null,{timeout:30000});
+   await page.locator('#reviewEvent').selectOption({index:1});
+   await page.locator('#reviewJump').click();
+   await page.waitForFunction(()=>{
+    const v=document.querySelector('#reviewMedia video');
+    return v&&v.paused&&!v.seeking&&v.readyState>=2;
+   });
+   await page.evaluate(()=>document.activeElement?.blur());
+   const reviewFile='assets/video-review-'+lang+'.png';
+   await review.evaluate(el=>el.scrollIntoView({block:'center'}));
+   assert(await review.evaluate(el=>{const r=el.getBoundingClientRect(),head=document.querySelector('header').getBoundingClientRect();return r.top>=head.bottom&&r.bottom<=innerHeight;}),'review screenshot would overlap viewport header');
+   await review.screenshot({path:reviewFile,animations:'disabled'});
+   const reviewBytes=await readFile(reviewFile);
+   records.push({file:reviewFile,lang,width:reviewBytes.readUInt32BE(16),height:reviewBytes.readUInt32BE(20),bytes:reviewBytes.length});
+   await review.locator('summary').click();
+   await page.locator('#timeBasis').selectOption('media');
+   const timeline=page.locator('#timelineSection');
+   assert.equal(await page.locator('#mediaIntervalsButton').isVisible(),true);
+   await page.evaluate(()=>document.activeElement?.blur());
+   await timeline.evaluate(el=>el.scrollIntoView({block:'center'}));
+   assert(await timeline.evaluate(el=>{const r=el.getBoundingClientRect(),head=document.querySelector('header').getBoundingClientRect();return r.top>=head.bottom&&r.bottom<=innerHeight;}),'timeline screenshot would overlap viewport header');
+   const timelineFile='assets/video-position-'+lang+'.png';
+   await timeline.screenshot({path:timelineFile,animations:'disabled'});
+   const timelineBytes=await readFile(timelineFile);
+   records.push({file:timelineFile,lang,width:timelineBytes.readUInt32BE(16),height:timelineBytes.readUInt32BE(20),bytes:timelineBytes.length});
+   assert.equal((await page.locator('#countA').textContent()).trim(),'1');
+   assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
+  }
   await context.close();
  }
  await writeFile('assets/SCREENSHOTS.md',[
@@ -78,6 +113,7 @@ try{
   'The illustrated input says SAMPLE VIDEO. The +1 is a manual correction made with the app button and recorded in the event ledger.',
   'No counts, detection boxes, model scores or runtime states are injected. Any automatic inference is the embedded model processing the sample.',
   'The counts-only images show a paused local video after the same +1 correction. The result images show that session after resuming and finishing.',
+  'The optional video-review images show the recorded event selected in the read-only player. Video-position images show the separate media-time aggregation of that same event.',
   'These images demonstrate the workflow, not real-person accuracy.',
   'Capture command: node scripts/capture-release-screenshots.mjs','',
   ...records.map(r=>`- ${r.file}: ${r.width}x${r.height}, ${r.lang}, ${r.bytes} bytes`),''

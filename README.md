@@ -29,7 +29,7 @@ The screenshots show a local sample video and an actual +1 manual correction mad
 - **Live camera or local video** — Count with a fixed camera, or select a browser-decodable file from the device. Neither mode requires an upload.
 - **30-second camera setup check** — Verify that crossings are recognized in the expected direction before real measurement. Trial events do not affect totals. Local video does not need this step.
 - **Direct correction and Undo** — Use −1/+1 in the corner of each direction tile. Undo the latest manual change beside the total. The event history distinguishes automatic counts from manual adjustments.
-- **Three CSV exports** — Events, session summary and 5/15/60-minute time buckets, including missing/paused coverage information.
+- **CSV and time buckets** — Events, session summary and 5/15/60-minute analysis-time buckets with coverage, plus an optional CSV grouped by position in the video.
 - **Saved sessions and recovery** — Store session records in browser IndexedDB. Review interrupted sessions without silently restarting the camera or reloading source video.
 - **Self-contained, on-device AI** — Bundled EfficientDet-Lite0 int8 detector, MediaPipe runtime and SIMD WASM. No runtime model/CDN download or remote inference API.
 
@@ -89,18 +89,32 @@ During a session, select **Counts only** above the preview to show the two direc
 - Keep the page visible while counting. A hidden tab, camera interruption or device rotation can interrupt counting. Time that was not observed is recorded as **missing**, not as zero events.
 - If detection fails, the camera or video closes and the counts collected so far remain available. A detection failure during counting produces missing coverage. To continue with the camera, reopen it and repeat the setup check. For video, export any results you need before choosing the file again for a new analysis.
 - Existing session records can be reopened from Saved sessions. Videos and persistent person IDs are not saved, so cameras and original video sources never resume automatically after reload.
-- Video preview allows seeking. When there is a saved analysis, seeking or reanalyzing asks for confirmation before discarding its counts and corrections. Video file bytes are not persisted to IndexedDB.
+- If saving fails temporarily, unsaved events and counts remain together in memory and the app retries while the page stays open. A warning remains until the write succeeds. Export CSV before leaving or switching sessions if saving does not recover. If a previous saved total disagrees with its event history, the record opens with a warning and counts based on surviving events, for review and CSV export only; missing events cannot be reconstructed.
+- Seeking an unfinished analysis or choosing Reanalyze from start requires confirmation before discarding counts and corrections. Finish a video count to inspect it without reanalysis. Video file bytes are not persisted to IndexedDB.
 - Browser and origin storage are separate: a downloaded file, a hosted Preview and GitHub Pages do not automatically share saved records. Export any data you need to preserve.
+
+### Review video and events
+
+After finishing a video count, open **Review video and events** in the report. If you are using Counts only, first select Show preview. The current video is available while it remains open. For a saved finished session, select **Choose original video**. On a phone, **Choose from files** is also available. The app checks the duration when recorded, but matching lengths do not establish that two files are identical. Select the original recording yourself; older records without a saved duration need explicit confirmation. If the chosen video cannot be decoded or its duration is incompatible, the results remain intact.
+
+Play or scrub the separate review player. Select a record in **Recorded event positions** (50 per page), then **Go to event** to pause at that event's recorded position or **3 s earlier** to pause up to three seconds before it. Events without a recorded video position are not listed. Playback is for inspection only: no model or camera is started, no detections or corrections are added, and changing the review position does not change the timestamps of any manual corrections you subsequently make with the existing counter. Close the review to release its video. [Review screen](assets/video-review-en.png)
 
 ### CSV formats
 
 | Export | Contents |
 | --- | --- |
-| Events CSV | Automatic crossings, manual corrections and Undo, with timestamps, direction and deltas; local video includes source-media timestamps |
+| Events CSV | Automatic crossings, manual corrections and Undo, with timestamps, direction, direction label at the time of the event and deltas; local video includes source-media timestamps |
 | Summary CSV | Automatic, manual and final totals by direction, duration, observed/paused/missing coverage |
-| Time buckets CSV | Direction counts for 5/15/60-minute time buckets plus valid observation time and coverage |
+| Time buckets CSV | Direction counts for 5/15/60-minute analysis-time buckets plus valid observation time and coverage |
+| Video position CSV (video sessions only) | Counts grouped by 5/15/60 minutes from the beginning of the recording; a separate row for records whose position is unknown |
 
-CSV uses UTF-8 with BOM. The export filename is configurable. Video files are not included in the CSV files.
+CSV uses UTF-8 with BOM. The export filename is configurable. Video files are not included in the CSV files. Renaming a direction does not rename previously recorded event labels. Each Undo keeps its own recorded label and the reference to the original correction. Earlier records without a stored event label use the literal A → B / B → A rather than guessing the former name.
+
+### Video position and analysis time
+
+For a video session, the timeline's **Time basis** lets you choose **Analysis time** (default) or **Video position**. The latter answers “when in the recording was this passage counted?” It lists only intervals with recorded events, not all intervals that were observed. No coverage or accuracy is inferred from an empty interval. Undo is assigned to the position of its original correction; individual interval totals can be negative. Records with unknown positions appear separately. The screen shows the latest 16 populated rows at most; **Save video position CSV** exports every row.
+
+The separate `-video-intervals.csv` export has its own columns and no coverage-duration fields. The original analysis-time CSV and the three-file ZIP retain their existing format and meaning regardless of the selected time basis. [Video-position timeline](assets/video-position-en.png)
 
 ### Keyboard
 
@@ -148,7 +162,7 @@ The full requirements, testing and design notes are in [APP_SPEC.md](APP_SPEC.md
 
 ## Browser requirements and limitations
 
-Video time buckets use actual analysis time, not media positions. Physical-device endurance and field accuracy evaluation remain incomplete.
+Wall-clock time buckets measure analysis time. Video-position buckets count events by media position and do not measure coverage. Physical-device endurance and field accuracy evaluation remain incomplete.
 
 **v1.0.0 verification:** Browser/CSV/standalone tests and the actual Cloudflare Preview CSP/model startup have passed. **30-minute physical-device tests and accuracy evaluation on 100+ real crossings are explicitly Future Work**, not achieved claims. MediaPipe maintainers' published **Apache 2.0 default covering source and models** provides a strong redistribution basis for the existing EfficientDet-Lite0 int8 (no contrary exception found). The exact npm WASM's corresponding source and full transitive NOTICE mapping remain unverified. On 2026-10-16 the owner approved a **risk-managed GO** for these unchanged binary hashes (not legal clearance). [Release decision](docs/RELEASE_READINESS_v1.0.0.md) · [Future Work](docs/FUTURE_WORK.md) · [Licensing and CSP audit](docs/LICENSING_CSP_AUDIT_2026-10-13.md)
 

@@ -125,4 +125,37 @@ pass('session never stores face, camera frame or persistent person ID',()=>{
  assert.equal(s.schemaVersion,1);assert.equal(s.sourceType,'camera');
  assert(s.runtimeInfo.wasmFlavor==='simd');
 });
+pass('video positions group sparse signed counts, never infer media coverage',()=>{
+ const f=(id,kind,direction,delta,sourceTimeMs,undoOf='')=>({id,kind,direction,delta,sourceTimeMs,undoOf});
+ const events=[f('a','auto','A_TO_B',1,0),f('b','correction','A_TO_B',-1,300000),
+   f('c','correction','B_TO_A',1,600000),f('d','undo','B_TO_A',-1,1500000,'c'),
+   f('e','auto','B_TO_A',1,1500000),f('f','auto','A_TO_B',1,1500001),
+   f('g','correction','A_TO_B',1,null),f('h','undo','A_TO_B',-1,600000,'g')];
+ const snapshot=JSON.stringify(events);
+ for(const minutes of [5,15,60]){
+   const rows=time.mediaAggregation(events,minutes,1500000);
+   assert.equal(rows.reduce((s,r)=>s+r.totalA,0),1);
+   assert.equal(rows.reduce((s,r)=>s+r.totalB,0),1);
+   assert(rows.every(r=>!('coverageStatus' in r)&&!('observedMs' in r)));
+   const unknown=rows.at(-1);assert.equal(unknown.startMs,null);
+   assert.equal(unknown.endMs,null);assert.equal(unknown.autoA,1);assert.equal(unknown.manualA,0);
+ }
+ const rows=time.mediaAggregation(events,5,1500000);
+ assert.equal(rows.map(r=>r.startMs).join(','),'0,300000,600000,1200000,');
+ assert.equal(rows[1].totalA,-1,'Do not clamp bucket net corrections');
+ assert.equal(rows[2].totalB,0,'Undo belongs to original correction');
+ assert.equal(rows[3].endMs,1500000,'EOF is included in the final (not next) bucket');
+ assert.equal(JSON.stringify(events),snapshot,'The original exportable ledger is never mutated');
+});
+pass('video position distinguishes unknown, empty, unknown duration and exact partial tail',()=>{
+ assert.equal(time.mediaAggregation([],5,600000).length,0);
+ const ev=(pos)=>({id:'u',kind:'auto',direction:'B_TO_A',delta:1,sourceTimeMs:pos});
+ const unknown=time.mediaAggregation([ev(null),ev(undefined),ev(-1),ev(Infinity),ev('0'),ev(NaN)],5,600000);
+ assert.equal(unknown.length,1);assert.equal(unknown[0].startMs,null);assert.equal(unknown[0].totalB,6);
+ const [noDuration]=time.mediaAggregation([ev(680000)],5,undefined);
+ assert.equal(noDuration.startMs,600000);assert.equal(noDuration.endMs,900000);
+ const [tail]=time.mediaAggregation([ev(680012)],5,680012);
+ assert.equal(tail.startMs,600000);assert.equal(tail.endMs,680012);
+ assert.throws(()=>time.mediaAggregation([],1,12000),/Invalid interval/);
+});
 console.log('[sessions] '+passes+' scenario tests passed');

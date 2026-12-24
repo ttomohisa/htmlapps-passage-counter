@@ -3,6 +3,8 @@
 Date: 2026-10-11
 Status: Implemented in Draft v0.4.0; real mobile/long-session acceptance pending
 
+**Later implementation (v1.3.0):** Failed writes retain the event batch and matching latest snapshot for an atomic retry; recovered records with a count/history mismatch are read-only for review/export rather than silently rewritten. Event labels retain their recorded values across renames. The existing database and CSV columns are unchanged. See [APP_SPEC.md](../APP_SPEC.md) for the current contract.
+
 ## Storage ownership and data minimization
 
 Only the user device/browser origin is used. The AI model, camera frames and person track points stay in volatile memory. No image, microphone audio, facial feature, device ID or per-person long-lived ID is saved or uploaded.
