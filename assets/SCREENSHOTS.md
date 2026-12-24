@@ -1,13 +1,18 @@
 # Passage Counter screenshot provenance
 
-Captured from the genuine generated v1.1.0 UI using Windows Chrome.
+Captured from the genuine generated v1.2.0 UI using Chromium 159.0.8154.112 (linux).
 These are camera-off screenshots of a local synthetic video encoded with MediaRecorder.
 The illustrated input says SAMPLE VIDEO. The +1 is a manual correction made with the app button and recorded in the event ledger.
 No counts, detection boxes, model scores or runtime states are injected. Any automatic inference is the embedded model processing the sample.
-This demonstrates the video/result workflow and is not evidence of real-person accuracy.
+The counts-only images show a paused local video after the same +1 correction. The result images show that session after resuming and finishing.
+These images demonstrate the workflow, not real-person accuracy.
 Capture command: node scripts/capture-release-screenshots.mjs
 
-- assets/screenshot.png: 1360x900, ja, 82588 bytes
-- assets/screenshot-mobile.png: 390x3147, ja, 180081 bytes
-- assets/screenshot-en.png: 1360x900, en, 64755 bytes
-- assets/screenshot-mobile-en.png: 390x3180, en, 132148 bytes
+- assets/counts-only-ja.png: 1360x900, ja, 49011 bytes
+- assets/screenshot.png: 1360x900, ja, 80804 bytes
+- assets/counts-only-mobile-ja.png: 390x900, ja, 35562 bytes
+- assets/screenshot-mobile.png: 390x3090, ja, 193974 bytes
+- assets/counts-only-en.png: 1360x900, en, 42539 bytes
+- assets/screenshot-en.png: 1360x900, en, 71607 bytes
+- assets/counts-only-mobile-en.png: 390x900, en, 30290 bytes
+- assets/screenshot-mobile-en.png: 390x3177, en, 179942 bytes

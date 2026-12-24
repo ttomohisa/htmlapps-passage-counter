@@ -92,7 +92,7 @@ dialog::backdrop{background:#0a1c1866}dialog h2{margin:0 0 10px}dialog p,dialog 
 .setup-options .option-fields label.wide{grid-column:1/-1}
 .setup-options .toggle{display:flex!important;align-items:center;gap:9px;cursor:pointer;font-size:13px}
 .setup-options .toggle input{width:18px;height:18px;min-height:18px;accent-color:var(--brand)}
-.test-card{border:1px solid var(--border);border-radius:11px;background:var(--background);padding:12px}
+.test-card{padding:12px 0}
 .test-card h2{font-size:15px;margin:0}
 .test-card p{font-size:12px;color:var(--muted);margin:5px 0 10px}
 .test-result{margin-top:10px;font-size:13px;line-height:1.6}
@@ -124,16 +124,16 @@ dialog::backdrop{background:#0a1c1866}dialog h2{margin:0 0 10px}dialog p,dialog 
 
 /* v0.5.0 offline sessions, recovery and time-bucket summaries */
 .session-bar,.saved-session,.coverage-mini{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.storage-notice{margin:12px 0;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;background:#eef7f1;color:var(--brand-dark)}
-.storage-notice[data-kind="error"]{background:#fff4ee;color:#7b3530;border-color:#d9a09b}
+.storage-notice{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted)}
+.storage-notice[data-kind="error"]{font-weight:650;color:var(--danger)}
 .storage-notice[hidden]{display:none}
 .session-title{display:grid;gap:5px;min-width:0;flex:1}
 .session-title input{font-size:14px}
 .export-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .export-actions button{min-width:0;padding:9px;white-space:normal}
 .export-actions #downloadButton{grid-column:1/-1}
-.saved-list{display:grid;gap:8px;margin-top:10px}
-.saved-session{border:1px solid var(--border);border-radius:11px;background:var(--background);padding:10px}
+.saved-list{display:grid;margin-top:10px}
+.saved-session{padding:10px 0}.saved-session+.saved-session{border-top:1px solid var(--border)}
 .saved-session .saved-name{font-weight:750;min-width:0;overflow-wrap:anywhere}
 .saved-session small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
 .saved-session .row{flex-shrink:0}
@@ -142,15 +142,15 @@ dialog::backdrop{background:#0a1c1866}dialog h2{margin:0 0 10px}dialog p,dialog 
 .timeline-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .timeline-head label{display:flex;align-items:center;gap:8px}
 .timeline-head select{width:auto;min-width:112px}
-.timeline-list{display:grid;gap:8px;margin-top:10px}
-.timeline-item{padding:10px;border-radius:11px;border:1px solid var(--border);background:var(--background);font-variant-numeric:tabular-nums;min-width:0}
+.timeline-list{display:grid;margin-top:10px}
+.timeline-item{padding:11px 0;font-variant-numeric:tabular-nums;min-width:0}
+.timeline-item+.timeline-item{border-top:1px solid var(--border)}
 .timeline-item strong{font-size:13px}
 .timeline-item .meta{font-size:12px;color:var(--muted)}
 .timeline-item .bar{height:5px;border-radius:3px;background:#e1e7e2;margin:7px 0 5px;overflow:hidden}
 .timeline-item .bar span{display:block;height:100%;background:var(--brand)}
 .timeline-item .coverage{font-size:12px}
-.timeline-item[data-coverage="missing"]{border-color:#dfaa85;background:#fff7ee}
-.timeline-item[data-coverage="partial"]{border-color:#e2c98f}
+.timeline-item:is([data-coverage="partial"],[data-coverage="missing"]) .coverage{color:#805021;font-weight:650}
 .coverage-mini{margin-top:8px;font-size:12px;color:var(--muted)}
 .saved-empty{font-size:13px;color:var(--muted);padding:10px 0}
 @media(max-width:520px){.saved-session{align-items:flex-start}.saved-session .row{width:100%}.saved-session .row button{flex:1}.timeline-head label{width:100%;justify-content:space-between}}
@@ -159,7 +159,7 @@ dialog::backdrop{background:#0a1c1866}dialog h2{margin:0 0 10px}dialog p,dialog 
 /* v0.5.0 local video input; no upload or persistent file storage */
 .source-switch{display:grid;gap:5px;margin:0 0 12px}
 .source-switch select{max-width:320px}
-.file-drop{border:2px dashed #a3bdb3;background:var(--pale);border-radius:12px;padding:14px;display:grid;gap:7px;margin:0 0 12px}
+.file-drop{border:1px dashed var(--border);background:transparent;border-radius:12px;padding:14px;display:grid;gap:7px;margin:0 0 12px}
 .file-drop[data-active="true"]{border-color:var(--brand);background:#dbf0e3}
 .file-drop input{max-width:100%;background:#fff}
 .file-drop .helper{margin:0;overflow-wrap:anywhere}
@@ -169,7 +169,7 @@ dialog::backdrop{background:#0a1c1866}dialog h2{margin:0 0 10px}dialog p,dialog 
 .file-controls .row{justify-content:space-between;gap:9px}
 .file-controls .row button{flex:1;min-height:44px}
 .file-time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.file-note{border-left:3px solid var(--brand);padding:6px 9px;background:var(--pale);color:var(--brand-dark);font-size:12px}
+.file-note{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
 .file-status{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .camera-stage video{background:#121a18}
 @media(max-width:520px){.source-switch select{max-width:none}.file-drop{padding:12px}.file-controls .row{flex-wrap:wrap}}
@@ -186,10 +186,10 @@ html{min-height:100%;background:var(--background)}
 .brand-copy{min-width:0;overflow:hidden}
 .brand-name{display:flex;align-items:center;gap:7px;min-width:0;margin:0;font-size:17px;font-weight:750;line-height:1.25;letter-spacing:.01em}
 #brandName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.version-badge{flex:0 0 auto;padding:1px 6px;border:1px solid var(--border);border-radius:999px;background:#f0f0ed;color:var(--muted);font-size:11px;font-weight:650}
+
 .brand-meta{font-size:12px;margin:2px 0 0;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .header-actions{margin-left:auto;display:flex;align-items:center;gap:12px;flex:0 0 auto}
-.language-button{min-height:44px;width:42px;padding:5px 1px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.02em}
+.language-button{min-height:44px;width:44px;padding:5px 1px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.02em}
 .language-button:hover{color:var(--text);background:transparent}
 .icon-button{display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;border:1px solid var(--border);border-radius:10px;background:#fff}
 .icon-button svg{width:19px;height:19px;display:block}
@@ -202,15 +202,15 @@ html{min-height:100%;background:var(--background)}
 .header-icon-button:active{transform:none;opacity:.65}
 .shell.main{padding:22px clamp(14px,2.8vw,30px) 54px}
 .page-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:0 2px 18px}
-.page-intro .hero-copy{min-width:0;flex:1 1 auto}
-.page-intro h1{font-size:clamp(21px,3vw,26px);font-weight:750;letter-spacing:-.025em;line-height:1.3;margin:0;overflow-wrap:anywhere}
-.page-intro p{max-width:760px;margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.65}
+
+
+
 .local-badge{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;margin-top:3px;padding:7px 0;border:0;border-radius:0;color:var(--brand);background:transparent;font-size:12px;font-weight:500;white-space:nowrap}
 .local-badge svg{width:15px;height:15px;display:block}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--focus) 60%,transparent);outline-offset:2px}
 @media(max-width:820px){.page-intro{align-items:stretch;flex-direction:column;gap:10px}.local-badge{align-self:flex-start}}
-@media(max-width:520px){.header-inner{gap:10px}.brand-name{font-size:15px}.brand-meta{font-size:11px}.header-actions{gap:7px}.shell.main{padding:18px 14px 36px}.page-intro{padding-bottom:14px}.page-intro h1{font-size:23px}}
-@media(max-width:340px){.brand-meta{max-width:172px}.header-actions{gap:3px}.brand-name{font-size:14px}.version-badge{font-size:9px;padding:1px 4px}}
+@media(max-width:520px){.header-inner{gap:10px}.brand-name{font-size:15px}.brand-meta{font-size:11px}.header-actions{gap:7px}.shell.main{padding:18px 14px 36px}.page-intro{padding-bottom:14px}}
+@media(max-width:340px){.header-actions{gap:3px}.brand-name{font-size:14px}}
 
 
 /* Operational status is human-readable. Model, fps and processing metrics
@@ -229,8 +229,8 @@ html{min-height:100%;background:var(--background)}
 body{background:var(--background);color:var(--text);font-size:14px}
 .shell.main{max-width:1240px;padding-top:24px;padding-bottom:48px}
 .page-intro{padding:0 0 18px;gap:16px}
-.page-intro h1{font-size:clamp(22px,2.8vw,29px);letter-spacing:-.035em}
-.page-intro p{max-width:630px;font-size:13px}
+
+
 
 .setup-flow{margin:0 0 17px;gap:6px;align-items:center}
 .setup-flow span{padding:7px 12px;font-size:11px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px}
@@ -239,7 +239,7 @@ body{background:var(--background);color:var(--text);font-size:14px}
 .video-panel,.panel,.report{border:1px solid var(--border);border-radius:19px;background:var(--surface);box-shadow:0 5px 24px rgba(23,54,38,.035)}
 .video-panel{padding:0;display:flex;flex-direction:column;overflow:hidden}
 .workspace-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:21px 22px 14px}
-.workspace-eyebrow{display:block;text-transform:none;font-size:10px;font-weight:800;letter-spacing:.11em;color:var(--brand);margin-bottom:4px}
+
 .workspace-title{min-width:0}
 .workspace-title h2{font-size:17px;line-height:1.25;letter-spacing:-.025em;margin:0}
 .status-pill{flex:0 0 auto;font-size:11px;padding:6px 11px;border:1px solid transparent;background:#edf1ec;color:#476251;max-width:48%;overflow-wrap:anywhere}
@@ -249,8 +249,8 @@ body{background:var(--background);color:var(--text);font-size:14px}
 .source-switch{margin:0;gap:6px;flex:0 0 220px}
 .source-switch span{font-size:11px;color:var(--muted);font-weight:700}
 .source-switch select{max-width:none;font-size:13px;font-weight:700;padding:10px 13px;background:#fff;min-height:45px;border-color:#cad9d0}
-.source-caption{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 4px;overflow-wrap:anywhere}
-.file-drop{margin:0 22px 17px;border:1px dashed #a8c7b6;background:#f2f8f3;padding:15px}
+
+.file-drop{margin:0 22px 17px;padding:15px}
 .camera-stage{width:auto;margin:0 18px;min-height:205px;aspect-ratio:16/10;border-radius:14px;background:#141d19;box-shadow:inset 0 0 0 1px #fff2;touch-action:pan-y}
 .camera-stage video{object-fit:contain}
 .camera-stage canvas{pointer-events:none;touch-action:pan-y;cursor:default}
@@ -259,13 +259,14 @@ body{background:var(--background);color:var(--text);font-size:14px}
 .camera-stage .gesture-layer{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible;pointer-events:none}
 .gesture-layer[hidden]{display:none!important}
 .gesture-layer .gesture-segment{stroke:transparent;stroke-width:48;pointer-events:stroke;touch-action:none;cursor:grab}
-.gesture-layer .gesture-endpoint{fill:transparent;pointer-events:all;touch-action:none;cursor:crosshair}
-.gesture-layer[data-dragging] .gesture-segment,.gesture-layer[data-dragging] .gesture-endpoint{cursor:grabbing}
+.gesture-layer .gesture-endpoint{fill:transparent;pointer-events:all;touch-action:none;cursor:grab}
+.gesture-layer[data-dragging],.gesture-layer[data-dragging] .gesture-segment,.gesture-layer[data-dragging] .gesture-endpoint{cursor:grabbing}
+#cameraStage:has(.gesture-layer[data-dragging]){cursor:grabbing}
 .line-toolbar{padding:12px 20px 11px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #eff2ef}
 .line-instruction{min-width:0;display:flex;align-items:flex-start;gap:9px;flex:1;color:var(--muted);font-size:12px;line-height:1.55}
 .line-instruction svg{width:19px;height:19px;flex:0 0 19px;margin-top:1px;color:var(--brand)}
 .reverse-action{width:auto;max-width:44%;flex:0 0 auto;border-radius:9px;min-height:40px;font-size:11px;padding:8px 12px}
-.context-message{margin:15px 20px 0;border-left:3px solid #78ad92;background:#f1f7f2;border-radius:0 10px 10px 0;padding:11px 12px;font-size:12px;line-height:1.6;color:#385649;overflow-wrap:anywhere}
+.context-message{margin:15px 20px 0;font-size:13px;line-height:1.6;color:var(--text);overflow-wrap:anywhere}
 .video-footer{padding:8px 20px 4px;margin:0;align-items:center;justify-content:space-between;min-height:42px}
 #recognitionStatus{font-size:11px}
 .diagnostic-details{margin:0}
@@ -285,12 +286,12 @@ body{background:var(--background);color:var(--text);font-size:14px}
 .precount-row .inline-field{gap:6px}
 .precount-row label span{font-size:11px;color:var(--muted)}
 .precount-row input{background:#fff;font-size:13px}
-.test-card{margin:0 20px 16px;padding:14px 16px;background:#f3f7f3;border:1px solid #dce9de;border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 16px}
+.test-card{margin:0 20px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 16px}
 .test-copy{min-width:0}
 .test-card h2{font-size:13px;margin:0 0 3px}
 .test-card p{font-size:11px;margin:0;max-width:380px;line-height:1.55}
 .test-card button{font-size:12px;padding:9px 11px;max-width:180px;min-height:44px}
-.test-result{grid-column:1/-1;padding:8px 10px;background:#e6f1e8;border-radius:9px;margin:0}
+.test-result{grid-column:1/-1;margin:0}
 .measure-console{border-top:1px solid var(--border);background:#f9fbf8;padding:20px 22px 21px}
 .measure-heading{margin-bottom:14px;align-items:end}
 .measure-heading h2{font-size:17px;line-height:1.2;letter-spacing:-.025em;margin:0}
@@ -333,8 +334,6 @@ body{background:var(--background);color:var(--text);font-size:14px}
 .destructive-actions button{min-height:42px;font-size:12px}
 .report{padding:21px 22px;margin-top:18px;border-radius:17px}
 .report h2{font-size:16px}
-.saved-list{gap:10px}
-.saved-session{background:#f8faf8;border-color:#e4ebe5}
 .saved-session .saved-name{font-size:13px}
 footer{max-width:1240px;padding-top:3px}
 @media(max-width:900px){
@@ -370,21 +369,21 @@ footer{max-width:1240px;padding-top:3px}
 @media(max-width:610px){
   footer{display:none}
   .page-intro{padding:0 1px 15px;gap:10px}
-  .page-intro h1{font-size:21px}
-  .page-intro p{font-size:12px}
+
+
   .local-badge{font-size:11px}
   .setup-flow{margin-bottom:13px;gap:6px}
   .setup-flow span{padding:6px 9px;font-size:10px}
   .workspace-topline{padding:15px 14px 12px}
   .source-bar{padding:0 14px 13px;gap:9px}
   .source-switch{flex:1 1 150px}
-  .source-caption{display:none}
+
   .file-drop{margin:0 14px 13px;padding:12px}
   .camera-stage{margin:0 10px;border-radius:11px;min-height:168px}
   .line-toolbar{flex-wrap:wrap;gap:7px;padding:11px 14px 8px}
   .line-instruction{font-size:11px;min-width:100%;line-height:1.5}
   .reverse-action{max-width:none;padding:7px 10px;min-height:40px}
-  .context-message{margin:10px 13px 0;padding:9px 10px}
+  .context-message{margin:10px 13px 0}
   .video-footer{padding:5px 13px 2px}
   .media-controls{padding:0 13px 13px}
   .media-controls .actions{gap:7px}
@@ -444,25 +443,22 @@ footer{max-width:1240px;padding-top:3px}
 .workspace .counter-summary .total strong{font-size:24px}
 .workspace>.measure-console .setup-flow{gap:6px;margin:0 0 11px}
 .workspace>.measure-console .setup-flow span{padding:6px 8px;font-size:10px;flex:1 1 auto;text-align:center;justify-content:center}
-.next-action{border-left:3px solid #accdb9;background:#f4f8f4;border-radius:0 10px 10px 0;padding:11px 12px;margin:0 0 12px;display:grid;gap:2px;min-width:0}
-.next-kicker{font-size:10px;font-weight:800;color:#496a59;letter-spacing:.08em}
-.next-action strong{font-size:13px;font-weight:800;color:var(--brand-dark);line-height:1.4;overflow-wrap:anywhere}
-.next-action p{font-size:11px;color:#53695a;line-height:1.6;margin:2px 0 0;overflow-wrap:anywhere}
-#appMain[data-next="test"] .next-action,
-#appMain[data-next="count"] .next-action{border-color:var(--brand);background:#eaf4ed}
-#appMain[data-next="testing"] .next-action{border-color:#a88148;background:#fff7eb}
-#appMain[data-next="error"] .next-action{border-color:#bb685b;background:#fff2ee}
-.workspace>.measure-console .test-card{margin:0 0 13px;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 13px;background:#fbfdfb;border-radius:11px}
+/* Guidance is part of its work area, not a stack of colored notices. */
+.next-action{margin:0 0 14px;display:grid;gap:3px;min-width:0}
+.next-kicker{font-size:11px;font-weight:600;color:var(--muted)}
+.next-action strong{font-size:15px;font-weight:700;color:var(--text);line-height:1.4;overflow-wrap:anywhere}
+.next-action p{font-size:12px;color:var(--muted);line-height:1.6;margin:0;overflow-wrap:anywhere}
+#appMain[data-next="error"] .next-action strong{color:var(--danger)}
+.workspace>.measure-console .test-card{margin:0 0 13px;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 0 0;border-top:1px solid var(--border)}
 .workspace>.measure-console .test-card[hidden]{display:none!important}
 .workspace>.measure-console .test-card h2{font-size:12px}
 .workspace>.measure-console .test-card p{font-size:11px;line-height:1.55;max-width:none}
 .workspace>.measure-console .test-card button{width:100%;max-width:none;min-height:46px;font-weight:750}
-#appMain[data-next="test"] .test-card{border-color:#aacbb8;background:#f1f8f3}
 #appMain[data-next="test"] #testButton:enabled{color:#fff;background:var(--brand);border-color:var(--brand)}
 #appMain[data-next="testing"] #testButton:enabled{background:#fff;border-color:#caa273;color:#915822}
 #appMain[data-next="count"] #testButton:enabled{color:var(--brand);background:transparent;border-color:#bad4c4}
 #appMain[data-next="count"] .next-action{margin-top:3px}
-.workspace>.measure-console .test-result{background:#edf6ef;font-size:11px}
+.workspace>.measure-console .test-result{font-size:12px}
 .workspace>.measure-console .session-controls{margin:0;gap:8px}
 .workspace>.measure-console .session-controls button{min-height:46px}
 #appMain[data-next="camera"] #beginCount,
@@ -536,9 +532,8 @@ footer{max-width:1240px;padding-top:3px}
   .workspace .counter-summary .counter strong{font-size:39px}
   .workspace .counter-summary .total{padding:9px 0 11px;margin-bottom:12px}
   .workspace>.measure-console .setup-flow span{font-size:10px;padding:6px 5px}
-  .workspace>.measure-console .test-card{display:block;padding:12px;margin-bottom:11px}
+  .workspace>.measure-console .test-card{display:block;margin-bottom:11px}
   .workspace>.measure-console .test-card button{margin-top:10px}
-  .next-action{padding:10px 11px}
   .workspace>.support-panel{display:block}
 }
 
@@ -668,8 +663,8 @@ body.help-scroll-locked{
 }
 #helpDialog .dialog-close{
   display:grid;place-items:center;
-  width:34px;height:34px;min-width:34px;min-height:34px;
-  flex:0 0 34px;margin-left:auto;padding:0;border:0;
+  width:44px;height:44px;min-width:44px;min-height:44px;
+  flex:0 0 44px;margin-left:auto;padding:0;border:0;
   border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;
 }
 #helpDialog .dialog-close:hover{background:var(--pale);color:var(--brand)}
@@ -679,8 +674,14 @@ body.help-scroll-locked{
   border:1px solid var(--border);border-radius:10px;background:#fff;
   color:inherit;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
 }
+/* Match instructional copy to the controls that are actually on screen. */
+#helpDialog [data-help-layout="mobile"],#helpDialog [data-help-fallback]{display:none}
+@media(max-width:820px){
+  #helpDialog [data-help-layout="desktop"]{display:none}
+  #helpDialog [data-help-layout="mobile"]{display:block}
+}
 @media (max-width:767px),(pointer:coarse) and (max-height:600px){
-  .file-fallback-button{display:block}
+  .file-fallback-button,#helpDialog [data-help-fallback]{display:block}
 }
 #helpDialog .help-dialog-body{
   min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;
@@ -708,10 +709,9 @@ body.help-scroll-locked{
 #helpDialog .help-topic[open]{padding-bottom:8px}
 #helpDialog .help-topic p{margin-top:0}
 #helpDialog .help-topic p+p{margin-top:8px}
-#helpDialog .help-dialog-note{
-  margin-top:14px!important;padding:11px 12px;
-  border:1px solid #bdd5c6;border-radius:10px;
-  background:var(--pale);color:var(--text)!important;
+#helpDialog .help-dialog-body .help-dialog-note{
+  margin-top:14px;padding-top:12px;border-top:1px solid var(--border);
+  color:var(--text);font-weight:600;
 }
 @media(max-width:390px){
   #helpDialog{width:calc(100vw - 18px);max-height:calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
@@ -719,8 +719,6 @@ body.help-scroll-locked{
   #helpDialog .help-dialog-body{padding:14px 15px calc(20px + env(safe-area-inset-bottom))}
 }
 
-.embedded-license-notice{margin-top:20px;padding:13px 14px;border:1px solid var(--border);border-radius:10px;background:#fbfdfb}
-.embedded-license-notice summary{cursor:pointer;min-height:44px;font-size:12px;font-weight:700;display:flex;align-items:center;color:var(--brand)}
 .embedded-license-notice p{font-size:11px;line-height:1.6;overflow-wrap:anywhere}
 .embedded-license-notice h4{font-size:12px;line-height:1.55;margin:16px 0 5px;color:var(--brand-dark);overflow-wrap:anywhere}
 .embedded-license-notice pre{font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid var(--border);padding:12px;border-radius:8px;max-height:240px;overflow:auto}
@@ -741,6 +739,8 @@ body.help-scroll-locked{
 #appMain[data-focused="true"] .setup-extras,#appMain[data-focused="true"] .support-panel,#appMain[data-focused="true"] #savedSessions{display:none}
 #appMain[data-focused="true"] .source-bar,#appMain[data-focused="true"] #videoSourceBox,#appMain[data-focused="true"] .camera-launch,#appMain[data-focused="true"] .line-toolbar,#appMain[data-focused="true"] .operation-tools,#appMain[data-focused="true"] .operation-note,#appMain[data-focused="true"] #nextAction,#appMain[data-focused="true"] #setupFlow,#appMain[data-focused="true"] .count-footnote{display:none}
 @media(max-width:820px){
+ /* Keep focused controls clear of the sticky header and fixed live actions. */
+ html:has(body.has-live-dock){scroll-padding-top:70px;scroll-padding-bottom:calc(86px + env(safe-area-inset-bottom))}
  body.has-live-dock{padding-bottom:calc(85px + env(safe-area-inset-bottom))}
  .live-dock:not([hidden]){display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;position:fixed;z-index:80;bottom:0;left:0;right:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--border)}
  .live-dock button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;min-height:54px;padding:6px}.live-dock svg{width:18px;height:18px}
@@ -753,9 +753,9 @@ body.help-scroll-locked{
 
 
 /* Review: one measurement surface and only ordinary processing information. */
-#statusDetails[data-kind="error"]{background:#fff0ed;color:#8a3931;border-left-color:#bd6658}
+#statusDetails[data-kind="error"]{color:var(--danger);font-weight:650}
 .processing-speed{font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap;color:var(--muted)}
-.workspace-eyebrow{display:none}
+
 .counter-summary{min-width:0;scroll-margin-top:80px}
 .workspace{scroll-margin-top:80px}
 .counter-summary .measure-heading{margin-bottom:10px;align-items:center}
@@ -766,15 +766,19 @@ body.help-scroll-locked{
 #appMain[data-phase="counting"] #nextAction,#appMain[data-phase="paused"] #nextAction,#appMain[data-phase="interrupted"] #nextAction,#appMain[data-phase="done"] #nextAction{display:none}
 #appMain[data-phase="done"] #measureWorkflow{display:none}
 #appMain[data-phase="counting"] #setupFlow,#appMain[data-phase="paused"] #setupFlow,#appMain[data-phase="interrupted"] #setupFlow,#appMain[data-phase="done"] #setupFlow{display:none}
-#appMain[data-phase="interrupted"] #statusDetails,#appMain[data-phase="error"] #statusDetails{background:#fff5ed;border-left-color:#bd7655;color:#734b36;font-size:12px;padding:10px 12px}
-#appMain[data-phase="paused"] #statusDetails{background:#f4f6f4;color:var(--muted);font-size:12px;padding:8px 10px}
+#appMain[data-phase="interrupted"] #statusDetails{color:#805021;font-weight:650}
+#appMain[data-phase="error"] #statusDetails{color:var(--danger);font-weight:650}
+#appMain[data-phase="paused"] #statusDetails:not([data-kind="error"]){color:var(--muted)}
 #appMain[data-focused="true"] .media-controls .row,#appMain[data-focused="true"] .file-note{display:none}
 #appMain[data-focused="true"] .media-controls{padding-top:5px}
 #appMain[data-focused="true"] .video-footer{margin-top:5px}
-@media(min-width:821px){.workspace>.measure-console{position:sticky;top:82px}.camera-stage{max-height:62dvh;aspect-ratio:16/9}.video-panel .operation-tools,.video-panel .operation-note,.video-panel .latest-crossing{margin-left:20px;margin-right:20px}}
+/* In the normal workspace the export panel occupies the *next* grid row.
+   Pinning the tally to the entire grid lets it paint over that row on scroll.
+   Focus view has no second row of tools, so pin the tally only there. */
+@media(min-width:821px){#appMain[data-focused="true"] .workspace>.measure-console{position:sticky;top:82px}.camera-stage{max-height:62dvh;aspect-ratio:16/9}.video-panel .operation-tools,.video-panel .operation-note,.video-panel .latest-crossing{margin-left:20px;margin-right:20px}}
 @media(max-width:820px){
  .local-badge{display:none!important}
- .page-intro{gap:0;padding-bottom:14px}.page-intro h1{font-size:22px}
+ .page-intro{gap:0;padding-bottom:14px}
  .workspace>.video-panel{padding-bottom:12px}.workspace-topline{padding:13px 14px 10px}
  .video-panel>.counter-summary{margin:0 12px 10px}
  .workspace .counter-summary .measure-heading{margin:0 0 8px;gap:8px}
@@ -808,6 +812,111 @@ body.help-scroll-locked{
  .setup-extras{scroll-margin-top:80px}
 }
 
+
+/* The shared Browser Kitty shell frames the work, not a second introduction. */
+.source-bar{flex-wrap:wrap}
+.source-bar .camera-launch{padding:0}
+.source-bar .camera-launch #cameraStart{min-height:45px}
+@media(max-width:610px){.source-bar .source-switch{flex:1 1 118px}.source-bar .camera-launch .actions{display:flex}}
+.page-intro{display:flex;justify-content:flex-end;padding:0 0 10px}
+.page-intro .local-badge{margin:0;padding:0}
+#brandName{display:block;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.24}
+.workspace>.video-panel,.workspace>.measure-console,.workspace>.setup-extras,.workspace>.support-panel,.report{
+  border-radius:10px;box-shadow:none;
+}
+.workspace .counter-summary .counter{background:transparent;border:0;border-radius:0}
+.workspace .counter-summary .counter+.counter{border-left:1px solid var(--border)}
+.counter-summary .clock{background:none;border:0;padding-inline:0;font-size:13px}
+.workspace>.support-panel .export-panel{background:var(--surface)}
+.operation-tools{display:inline-flex;align-self:flex-start;gap:0;border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.operation-tools button{background:transparent;border:0;border-radius:0}
+.operation-tools button+button{border-left:1px solid var(--border)}
+.operation-tools button:focus-visible{outline-offset:-3px}
+#appMain[data-has-source="false"] .operation-tools,
+#appMain[data-has-source="false"] .operation-note,
+#appMain[data-has-source="false"] .line-toolbar{display:none}
+#helpDialog .license-details>summary{display:list-item}
+@media(max-width:820px){.page-intro{display:none}}
+@media(max-width:520px){.brand-meta{display:none}.header-inner{min-height:60px}.app-header{min-height:60px}}
+    .build-details { border:0;border-radius:0;background:transparent; margin-top:22px;border-top:1px solid var(--border);border-bottom:1px solid var(--border); }
+    .build-details>summary { display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 2px;cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--text); }
+    .build-details>summary::-webkit-details-marker { display:none; }
+    .build-details>summary:hover { color:var(--brand); }
+    .about-icon { width:19px;height:19px;flex:0 0 auto;color:var(--brand); }
+    .about-chevron { width:16px;height:16px;flex:0 0 auto;margin-left:auto;color:var(--muted); }
+    .build-details[open] .about-chevron { transform:rotate(180deg); }
+    .about-list { margin:0;padding:0 2px 10px; }
+    .about-row { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:baseline;gap:8px 14px;padding:11px 0; }
+    .about-row+.about-row { border-top:1px solid var(--border); }
+    .about-row dt { color:var(--muted);font-size:12px; }
+    .about-row dd { margin:0;min-width:0;overflow-wrap:anywhere;text-align:right;font-size:13px;font-weight:550; }
+    .about-row dd#helpVersion { font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums; }
+    .about-row dd#helpBuildUtc { font-size:12px;font-variant-numeric:tabular-nums; }
+    .license-details { border:0;border-radius:0;background:transparent; border-top:1px solid var(--border); }
+    .license-details>summary { min-height:44px;padding:12px 2px;color:var(--brand);cursor:pointer;font-size:12px;font-weight:600; }
+    .license-text, .dialog-body .license-text { margin:0 0 14px;padding:0 2px;color:var(--muted);font-family:inherit;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
+    .footer-inner { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--border);padding-top:12px; }
+    .footer-meta { display:flex;align-items:center;gap:8px; }
+    .footer-link { display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none; }
+    .footer-link:hover { text-decoration:underline; }
+    .footer-link:focus-visible { outline:3px solid var(--focus);outline-offset:3px; }
+    .footer-link svg { width:15px;height:15px; }
+
+/* Counts-only is a view of the same session, never a new media source. */
+#countViewToggle{margin-inline-start:auto;flex:none;min-height:44px;font-size:12px}
+#appMain[data-count-view="true"] .workspace{display:block}
+#appMain[data-count-view="true"] .workspace>.video-panel{
+  position:absolute;inline-size:min(90%,700px);block-size:1px;min-height:0;overflow:hidden;
+  clip-path:inset(50%);visibility:hidden;pointer-events:none;
+}
+#appMain[data-count-view="true"] .workspace>.measure-console,
+#appMain[data-count-view="true"] .workspace>.setup-extras,
+#appMain[data-count-view="true"] .workspace>.support-panel,
+#appMain[data-count-view="true"]>.report{display:none}
+.count-view{max-width:840px;margin:0 auto;padding:clamp(16px,3vw,32px);background:var(--surface);
+  border:1px solid var(--border);border-radius:10px;scroll-margin-top:76px}
+.count-view-bar{position:sticky;top:66px;z-index:2;background:var(--surface);padding-bottom:6px}
+.count-view-liveness{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.count-view #appToast{position:static;transform:none;max-width:100%;width:fit-content;margin:12px 0 0}
+.count-view-heading,.count-view-status,.count-view-actions{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.count-view-heading{justify-content:space-between}.count-view-heading h2{font-size:20px;margin:0}
+.count-view-status{margin:12px 0 16px;color:var(--muted);font-size:13px}
+#countViewSource[data-live="true"]{color:var(--brand)}
+#countViewSource[data-live="true"]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--brand);margin-inline-end:6px}
+.count-view #focusToggle,.count-view .summary-state{display:none}
+.count-view .measure-heading{margin:12px 0 0}.count-view .measure-heading h2{font-size:14px}
+.workspace .count-view .counter{min-height:145px}#countView .counter strong:not([data-digits]),
+#countView .counter strong[data-digits="1"],#countView .counter strong[data-digits="2"]{font-size:clamp(45px,9vw,94px)}
+.workspace .count-view .counter .label{font-size:15px}
+.count-view .count-view-coverage{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.count-view-actions button{min-height:44px}
+@media(max-width:520px){
+  .count-view{padding:14px 12px}.count-view-heading h2{font-size:17px}
+  .count-view-bar{top:60px}
+  .count-view-status{display:grid;gap:2px;margin:6px 0}
+  .count-view-liveness{margin-top:6px}.count-view-liveness button{flex:none;white-space:nowrap;padding-inline:8px}
+  #countViewSource{word-break:keep-all;overflow-wrap:anywhere}
+  .workspace .count-view .counter{padding:7px;min-height:108px}
+  .workspace .count-view .counter .label{font-size:12px}
+  .count-view-actions{gap:8px}.count-view-actions button{flex:1 1 auto}
+  #countViewToggle{padding:5px 8px}
+}
+@media(max-height:480px){
+  body:has(#appMain[data-count-view="true"]) .app-header{position:static}
+  .count-view-bar{top:0}
+  .count-view :is(button,summary){scroll-margin-top:112px}
+  .count-view-heading h2{font-size:15px}
+}
+/* Inline feedback beside the active source, not a modal or a progress estimate. */
+#sourcePreparation:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;padding:0 22px 12px}
+#sourcePreparation>div{min-width:0;flex:1 1 13rem}
+@media(max-width:820px){#sourcePreparation:not([hidden]){padding-inline:16px}}
+@media(max-width:480px){#sourcePreparation:not([hidden]){padding-inline:14px}}
+#sourcePreparation p{margin:0}
+#preparationStatus{font-weight:650}
+#preparationNote{font-size:.8rem;color:var(--muted)}
+#cancelPreparation{min-height:44px}
+#appMain[data-phase="loading"] #nextAction{display:none}
 </style>
 </head><body>
 
@@ -818,13 +927,13 @@ body.help-scroll-locked{
         <img id="appBrandIcon" src="__APP_ICON_DATA_URI__" alt="">
       </div>
       <div class="brand-copy">
-        <p class="brand-name"><span id="brandName">通過カウンター</span><span class="version-badge" id="versionBadge">v1.1.0</span></p>
+        <h1 class="brand-name" id="brandName">通過カウンター</h1>
         <p class="brand-meta" data-i18n="brandMeta">カメラ・動画で通過を方向別に記録</p>
       </div>
     </div>
     <div class="header-actions">
       <button class="language-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え">EN</button>
-      <button class="icon-button header-icon-button" id="helpButton" type="button" aria-label="使い方と注意事項" title="使い方と注意事項">
+      <button class="icon-button header-icon-button" id="helpButton" aria-haspopup="dialog" aria-controls="helpDialog" type="button" aria-label="使い方と注意事項" title="使い方と注意事項">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/>
         </svg>
@@ -834,27 +943,42 @@ body.help-scroll-locked{
 </header>
 <!-- APP:BEGIN -->
 <main class="shell main" id="appMain" data-phase="idle" data-source="camera">
-  <section class="page-intro" aria-labelledby="pageTitle">
-    <div class="hero-copy">
-      <h1 id="pageTitle" data-i18n="title">通過した人を数える</h1>
-      <p data-i18n="intro">カメラ・動画で、通過を方向別に記録。</p>
-    </div>
+  <div class="page-intro">
     <div class="local-badge">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/>
       </svg>
       <span data-i18n="localBadge">完全ローカル処理</span>
     </div>
-  </section>
+  </div>
 
   <div class="storage-notice" id="storageNotice" data-kind="idle" role="status" aria-live="polite" hidden></div>
   <div class="workspace">
+    <section id="countView" class="count-view" hidden aria-labelledby="countViewHeading">
+      <div class="count-view-bar">
+      <div class="count-view-heading">
+        <h2 id="countViewHeading" data-i18n="countViewName">件数専用表示</h2>
+        <button id="countViewReveal" type="button" data-i18n="countViewReveal">映像に戻る</button>
+      </div>
+      <div class="count-view-liveness"><div class="count-view-status" role="status">
+        <strong id="countViewSource"></strong><span id="countViewPhase"></span>
+      </div>
+      <button id="countViewCameraStop" type="button" data-i18n="countViewStopCamera">カメラ停止</button></div></div>
+      <div id="countViewBody"></div>
+      <p class="count-view-coverage" id="countViewCoverage"></p>
+      <div class="count-view-actions">
+        <button id="countViewPause" type="button" data-i18n="pause">一時停止</button>
+        <button id="countViewResume" type="button" data-i18n="resume">再開</button>
+        <button id="countViewFinish" type="button" data-i18n="finish">終了</button>
+      </div>
+    </section>
     <section class="video-panel" aria-labelledby="cameraHeading">
       <div class="workspace-topline">
         <div class="workspace-title">
-          <span class="workspace-eyebrow" data-i18n="workspaceEyebrow">映像と判定線</span>
+
           <h2 id="cameraHeading" data-i18n="camera">カメラ映像</h2>
         </div>
+        <button type="button" id="countViewToggle" aria-controls="countView" data-i18n="countViewName" hidden>件数専用表示</button>
         <span class="status-pill" id="statusPill" data-kind="idle" role="status" aria-live="polite" data-i18n="idle">未接続</span>
       </div>
 
@@ -866,7 +990,16 @@ body.help-scroll-locked{
             <option value="file" data-i18n="sourceFile">端末の動画</option>
           </select>
         </label>
-        <p class="source-caption" data-i18n="sourceHint">カメラで計測するか、端末の動画を解析します。</p>
+        <div class="camera-launch" id="cameraLaunch">
+          <div class="actions" id="cameraActions">
+            <button class="primary" type="button" id="cameraStart" data-i18n="startCamera">カメラを開始</button>
+            <button type="button" id="cameraStop" disabled data-i18n="stopCamera">カメラを閉じる</button>
+          </div>
+        </div>
+      </div>
+      <div id="sourcePreparation" hidden>
+        <div><p id="preparationStatus" role="status" aria-live="polite"></p><p id="preparationNote"></p></div>
+        <button type="button" id="cancelPreparation" data-i18n="cancelPreparation">準備を中止</button>
       </div>
       <details class="file-drop" id="videoSourceBox" hidden open>
         <summary id="videoSourceSummary" data-i18n="videoSourceSettings">動画ファイルと解析方法</summary>
@@ -879,12 +1012,6 @@ body.help-scroll-locked{
         <div class="file-status" id="videoFileStatus" aria-live="polite" data-i18n="videoEmpty">動画が未選択です。</div>
       </details>
 
-      <div class="camera-launch" id="cameraLaunch">
-        <div class="actions" id="cameraActions">
-          <button class="primary" type="button" id="cameraStart" data-i18n="startCamera">カメラを開始</button>
-          <button type="button" id="cameraStop" disabled data-i18n="stopCamera">カメラを閉じる</button>
-        </div>
-      </div>
       <div class="camera-stage" id="cameraStage">
         <video id="cameraFeed" autoplay muted playsinline data-i18n-aria-label="videoPreviewAria" aria-label="カメラ・動画のプレビュー"></video>
         <canvas id="overlay" tabindex="0" role="group" data-i18n-aria-label="lineAria" aria-label="判定線：線をドラッグして移動、両端で角度や長さを調整"></canvas>
@@ -938,7 +1065,7 @@ body.help-scroll-locked{
         <h2 class="sr-only" id="controlsHeading" data-i18n="measurementActions">計測操作</h2>
         <section id="counterSummary" class="counter-summary" aria-labelledby="counterHeading">
         <div class="section-head measure-heading">
-          <div><span class="workspace-eyebrow" data-i18n="measureEyebrow">計測パネル</span><h2 id="counterHeading" data-i18n="countHeading">通過カウント</h2><span id="summaryState" class="summary-state" hidden></span></div>
+          <div><h2 id="counterHeading" data-i18n="countHeading">通過カウント</h2><span id="summaryState" class="summary-state" hidden></span></div>
           <span class="clock" id="elapsedText">00:00:00</span>
         </div>
         <button id="focusToggle" type="button" aria-pressed="false" data-i18n="focusOn">計測に集中</button>
@@ -1045,7 +1172,7 @@ body.help-scroll-locked{
     <aside class="panel support-panel" aria-labelledby="exportHeading">
       <section class="export-panel" aria-labelledby="exportHeading">
         <div class="support-header">
-          <span class="workspace-eyebrow" data-i18n="exportEyebrow">データ保存</span>
+
           <h2 id="exportHeading" data-i18n="exportHeading">計測記録</h2>
           <p class="helper" data-i18n="exportHint">終了前でもCSVを保存できます。</p>
         </div>
@@ -1088,7 +1215,7 @@ body.help-scroll-locked{
   </section>
 </main>
 <!-- APP:END -->
-<footer><span id="footerName">通過カウンター</span> · MIT License · <span data-i18n="footer">カメラ・動画・計測記録は端末内で処理し、送信しません。</span></footer>
+<footer><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">—</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/htmlapps-passage-counter" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 <nav id="liveDock" class="live-dock" hidden data-i18n-aria-label="measurementActions" aria-label="計測操作">
   <button id="dockStart" type="button" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 4 12 8-12 8Z"/></svg><span id="dockStartLabel">計測を開始</span></button>
   <button id="dockPause" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span data-i18n="pause">一時停止</span></button>
@@ -1105,20 +1232,22 @@ body.help-scroll-locked{
     </button>
   </div>
   <div class="help-dialog-body" id="helpDialogBody">
-    <h3 data-i18n="helpBasicsTitle">まずは4ステップ</h3>
+    <h3 data-i18n="helpBasicsTitle">計測の始め方</h3>
     <ol class="help-steps">
-      <li><strong data-i18n="helpStep1Title">映像を選ぶ</strong><p data-i18n="helpStep1">端末を固定して「カメラを開始」を押し、カメラの使用を許可します。録画済みの動画は「端末の動画」から選べます。</p></li>
-      <li><strong data-i18n="helpStep2Title">数える位置に線を置く</strong><p data-i18n="helpStep2">人の足元が横切る位置へ線をドラッグします。両端の白丸で長さ・角度を調整できます。</p></li>
-      <li><strong data-i18n="helpStep3Title">カメラの映り方を確認する</strong><p data-i18n="helpStep3">30秒の「設置チェック」で、実際に通った回数・方向と表示を比べます。チェックの件数は本計測に入りません。線を動かしたら再チェックしてください。動画では不要です。</p></li>
-      <li><strong data-i18n="helpStep4Title">計測を始める</strong><p data-i18n="helpStep4">「計測を開始」を押します。途中で一時停止・再開・終了できます。動画は先頭から解析し、最後まで進むと終了します。</p></li>
+      <li><strong data-i18n="helpStep1Title">映像を選ぶ</strong><p data-i18n="helpStep1">カメラを固定し、「カメラを開始」で使用を許可します。録画済みの映像を使う場合は「端末の動画」を選びます。</p><p data-help-layout="desktop" data-i18n="helpStep1Desktop">動画を選択欄にドロップするか、ファイルを選んで開きます。</p><p data-help-layout="mobile" data-i18n="helpStep1Mobile">動画の選択欄をタップして、端末にある動画を開きます。</p><p data-i18n="helpPreparation">許可待ちやモデルの準備状況は入力欄に表示されます。「準備を中止」で映像を閉じられます。互換モードでは、起動中に操作が少し遅くなることがあります。</p><p data-help-fallback data-i18n="helpFileFallback">動画が選びにくいときは「ファイルから選択」も使えます。</p></li>
+      <li><strong data-i18n="helpStep2Title">判定線を置く</strong><p data-i18n="helpStep2">人の足元が横切る位置に線を置きます。線の途中をドラッグすると移動し、両端の白丸を動かすと長さと角度が変わります。</p><p data-help-layout="desktop" data-i18n="helpLineKeyboard">キーボードでは、Tabで映像に移動して矢印キーで線を調整します。Shiftを押しながら動かすと移動幅が大きくなります。</p></li>
+      <li><strong data-i18n="helpStep3Title">カメラの設置を確認する</strong><p data-i18n="helpStep3">30秒の「設置チェック」で、実際に横切った回数・方向と表示が合うか確認します。試した分は本計測に含まれません。線を動かしたら再度チェックしてください。動画では不要です。</p></li>
+      <li><strong data-i18n="helpStep4Title">計測を始める</strong><p data-i18n="helpStep4">「計測を開始」を押します。動画は先頭から解析し、最後まで進むと終了します。</p></li>
     </ol>
     <h3 data-i18n="helpResultsTitle">件数の修正と保存</h3>
     <ul>
       <li data-i18n="helpStep5">数え間違いは各方向の「−1」「＋1」で直せます。「元に戻す」で直前の補正を取り消せます。どちらもCSVの履歴に残ります。</li>
       <li data-i18n="helpStep6">「CSVをまとめて保存（ZIP）」でイベント・概要・時間帯別の3種類を保存できます。「結果をコピー」も使えます。ZIPに映像は入りません。</li>
     </ul>
-    <p data-i18n="helpFocus">計測中に設定や記録を見るときは「設定・記録」を押します。スマホでは画面下のボタンを使います。</p>
-    <h3 data-i18n="helpNotesTitle">知っておきたいこと</h3>
+    <p data-i18n="helpCountView">計測を始めたあと、「件数専用表示」で映像を隠して件数を確認できます。映像を隠してもカメラや計測は止まりません。カメラを止めるには「カメラ停止」か「終了」を、判定線を見直すには「映像に戻る」を押します。</p>
+    <p data-help-layout="desktop" data-i18n="helpFocusDesktop">映像の右側で件数の補正、一時停止・再開・終了ができます。計測中にCSVを書き出したり設定を見直したりするときは、件数のそばの「設定・記録」を開きます。</p>
+    <p data-help-layout="mobile" data-i18n="helpFocusMobile">映像を表示しているときは、その上で件数を確認・補正できます。一時停止・再開・終了は画面下のボタンを使います。CSVを書き出すには、画面下の「設定・記録」を開きます。</p>
+    <h3 data-i18n="helpNotesTitle">計測値の見方と注意点</h3>
     <ul>
       <li data-i18n="helpLimitCounts">数えるのは「通過した回数」です。同じ人が行って戻ると2回になります。人数の重複は取り除きません。</li>
       <li data-i18n="helpLimitAccuracy">人が重なる、暗い、逆光、カメラが揺れる、速く通り過ぎるときは、数え間違いが起こります。実際の映像での精度は保証できません。</li>
@@ -1142,24 +1271,37 @@ body.help-scroll-locked{
       <summary data-i18n="helpBrowserTitle">カメラや動画を使えないとき</summary>
       <p data-i18n="helpLimitBrowser">カメラの使用許可を確認してください。対応する動画形式や必要な機能はブラウザ・端末によって異なります。新しいブラウザを使っても動かない場合、その環境では利用できないことがあります。</p>
     </details>
-    <details class="embedded-license-notice" id="embeddedLicenseNotice">
-      <summary data-i18n="thirdPartyLicenseTitle">ソフトウェアとモデルのライセンス</summary>
-      <p data-i18n="thirdPartyLicenseNote">MediaPipe Tasks VisionとEfficientDet-Lite0は、上流のモデル向けライセンス説明に基づいてApache 2.0としています。EigenにはMPL 2.0などの第三者条件があります。</p>
-      <h4>MediaPipe Tasks Vision / EfficientDet-Lite0 — Apache 2.0</h4>
-      <pre id="embeddedApacheLicense">__MEDIAPIPE_APACHE_LICENSE_TEXT__</pre>
-      <h4 data-i18n="thirdPartyEigenTitle">Eigen — Mozilla Public License 2.0</h4>
-      <p data-i18n="thirdPartyEigenSource">MediaPipe v0.10.35のソースはEigenのMPL 2.0/BSD部分を参照します。参照ソース: https://gitlab.com/libeigen/eigen/-/tree/4c38131a16803130b66266a912029504f2cf23cd 。npm配布WASMとタグ上のWASMにハッシュ差があり、厳密なビルド対応は引き続き調査対象です。</p>
-      <pre id="embeddedEigenMplLicense">__EIGEN_MPL_LICENSE_TEXT__</pre>
-      <h4 data-i18n="thirdPartyBsdTitle">Eigen — BSD形式の権利表示</h4>
-      <pre id="embeddedEigenBsdNotice">__EIGEN_BSD_NOTICE_TEXT__</pre>
-      <h4 data-i18n="thirdPartyMinpackTitle">Eigenの配布元に含まれるMINPACK関連の権利表示</h4>
-      <pre id="embeddedEigenMinpackNotice">__EIGEN_MINPACK_NOTICE_TEXT__</pre>
-      <h4 data-i18n="thirdPartyEigenReadmeTitle">Eigen — 元のライセンス案内</h4>
-      <pre id="embeddedEigenLicenseReadme">__EIGEN_LICENSE_README_TEXT__</pre>
-      <h4 data-i18n="appLicenseTitle">Passage Counter — MIT License</h4>
-      <pre id="embeddedAppMitLicense">__APP_MIT_LICENSE_TEXT__</pre>
+    <details class="build-details" id="helpAppInfo">
+          <summary>
+            <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
+            <span data-i18n="buildInfo">アプリ情報</span>
+            <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <dl class="about-list">
+            <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="helpVersion">—</dd></div>
+            <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
+            <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="helpBuildUtc"><time>—</time></dd></div>
+          </dl>
+          <details class="license-details">
+            <summary data-i18n="licenseTextTitle">ライセンス全文</summary>
+            <pre class="license-text" id="embeddedAppMitLicense">__APP_MIT_LICENSE_TEXT__</pre>
+          </details>
+          <details class="license-details embedded-license-notice" id="embeddedLicenseNotice">
+            <summary data-i18n="thirdPartyLicenseTitle">使用ライブラリとモデルのライセンス</summary>
+            <p data-i18n="thirdPartyLicenseNote">MediaPipe Tasks VisionとEfficientDet-Lite0は、上流のモデル向けライセンス説明に基づいてApache 2.0としています。EigenにはMPL 2.0などの第三者条件があります。</p>
+            <h4>MediaPipe Tasks Vision / EfficientDet-Lite0 — Apache 2.0</h4>
+            <pre id="embeddedApacheLicense">__MEDIAPIPE_APACHE_LICENSE_TEXT__</pre>
+            <h4 data-i18n="thirdPartyEigenTitle">Eigen — Mozilla Public License 2.0</h4>
+            <p data-i18n="thirdPartyEigenSource">MediaPipe v0.10.35のソースはEigenのMPL 2.0/BSD部分を参照します。参照ソース: https://gitlab.com/libeigen/eigen/-/tree/4c38131a16803130b66266a912029504f2cf23cd 。npm配布WASMとタグ上のWASMにハッシュ差があり、厳密なビルド対応は引き続き調査対象です。</p>
+            <pre id="embeddedEigenMplLicense">__EIGEN_MPL_LICENSE_TEXT__</pre>
+            <h4 data-i18n="thirdPartyBsdTitle">Eigen — BSD形式の権利表示</h4>
+            <pre id="embeddedEigenBsdNotice">__EIGEN_BSD_NOTICE_TEXT__</pre>
+            <h4 data-i18n="thirdPartyMinpackTitle">Eigenの配布元に含まれるMINPACK関連の権利表示</h4>
+            <pre id="embeddedEigenMinpackNotice">__EIGEN_MINPACK_NOTICE_TEXT__</pre>
+            <h4 data-i18n="thirdPartyEigenReadmeTitle">Eigen — 元のライセンス案内</h4>
+            <pre id="embeddedEigenLicenseReadme">__EIGEN_LICENSE_README_TEXT__</pre>
+          </details>
     </details>
-    <p class="helper" id="helpVersion">v1.1.0</p>
   </div>
 </dialog>
 <!-- APP:HELP:END -->
@@ -1177,6 +1319,7 @@ body.help-scroll-locked{
       const assetByteCache = new Map();
 
       function decodeBase64Bytes(base64) {
+        if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(base64);
         const binary = atob(base64);
         const bytes = new Uint8Array(binary.length);
         for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
@@ -1220,7 +1363,11 @@ body.help-scroll-locked{
         },
         async bytesAsync(dependencyId, assetKey) {
           const cacheKey = `${dependencyId}/${assetKey}`;
-          if (!assetByteCache.has(cacheKey)) assetByteCache.set(cacheKey, inflateAsset(getAsset(dependencyId, assetKey)));
+          if (!assetByteCache.has(cacheKey)) {
+            const pending = inflateAsset(getAsset(dependencyId, assetKey));
+            assetByteCache.set(cacheKey, pending);
+            pending.catch(() => { if (assetByteCache.get(cacheKey) === pending) assetByteCache.delete(cacheKey); });
+          }
           return new Uint8Array(await assetByteCache.get(cacheKey));
         },
         releaseCachedBytes(dependencyId, assetKey) {
@@ -1280,6 +1427,10 @@ body.help-scroll-locked{
       const translations = {
         ja: {
           language:'言語',subTitle:'通過カウンター · v1.0.0',help:'使い方',privacyShort:'登録不要 · 端末内処理',
+          buildInfo:'アプリ情報',appVersion:'バージョン',appLicense:'ライセンス',builtAt:'生成日時',licenseTextTitle:'ライセンス全文',
+          countViewStopCamera:'カメラ停止',countViewClosePip:'別ウィンドウの映像を閉じてから、件数専用表示に切り替えてください。',countViewName:'件数専用表示',countViewReveal:'映像に戻る',countCameraLive:'カメラ使用中 · 映像非表示',countCameraStopped:'カメラ停止 · 映像非表示',countFile:'端末の動画 · 映像非表示',countFileDone:'端末の動画 · 解析終了',countInterrupted:'計測中断 · 欠測',countPaused:'計測一時停止',countStopped:'計測終了',countRunning:'計測中',
+          helpCountView:'計測開始後に「件数専用表示」を選ぶと、映像の代わりに方向別件数を大きく表示します。計測を一時停止しても、接続中のカメラは止まりません。「カメラ停止」か「終了」でカメラを停止します。「映像に戻る」で映像と設定に戻れます。画面を非表示にすると通常どおり計測を中断し、欠測として記録します。',
+          cameraUnavailable:'カメラの映像を開けません。接続と、他のアプリで使用中でないかを確認してください。',
           brandMeta:'カメラ・動画で通過を方向別に記録',switchLanguage:'英語に切り替え',localBadge:'完全ローカル処理',
           title:'通過した人を数える',intro:'カメラ・動画で、通過を方向別に記録。',
           videoPreviewAria:'カメラ・動画のプレビュー',aggregationAria:'集計の時間間隔',camera:'カメラ映像',idle:'未接続',loading:'準備中',ready:'計測準備完了',active:'計測中',paused:'一時停止',finished:'計測終了',error:'エラー',interrupted:'中断',
@@ -1291,37 +1442,37 @@ body.help-scroll-locked{
           prototypeNote:'実映像での精度評価とスマートフォン実機での長時間試験は未完了です。',
           footer:'カメラ・動画・計測記録は端末内で処理し、送信しません。',
           helpTitle:'使い方と注意事項',
-          helpBasicsTitle:'まずは4ステップ',
-          helpStep1Title:'映像を選ぶ',
-          helpStep2Title:'数える位置に線を置く',
-          helpStep3Title:'カメラの映り方を確認する',
+          helpBasicsTitle:'計測の始め方',
+          helpStep1Title:'映像を選ぶ',helpPreparation:'許可待ちやモデルの準備状況は入力欄に表示されます。「準備を中止」で映像を閉じられます。互換モードでは、起動中に操作が少し遅くなることがあります。',
+          helpStep2Title:'判定線を置く',
+          helpStep3Title:'カメラの設置を確認する',
           helpStep4Title:'計測を始める',
           helpResultsTitle:'件数の修正と保存',
           helpPlacementTitle:'線の位置や方向を調整するには',
           helpVideoTitle:'動画の解析で気をつけること',
           helpBrowserTitle:'カメラや動画を使えないとき',
 
-          helpStep1:'端末を固定して「カメラを開始」を押し、カメラの使用を許可します。録画済みの動画は「端末の動画」から選べます。',
-          helpStep2:'人の足元が横切る位置へ線をドラッグします。両端の白丸で長さ・角度を調整できます。',
-          helpStep3:'30秒の「設置チェック」で、実際に通った回数・方向と表示を比べます。チェックの件数は本計測に入りません。線を動かしたら再チェックしてください。動画では不要です。',
-          helpStep4:'「計測を開始」を押します。途中で一時停止・再開・終了できます。動画は先頭から解析し、最後まで進むと終了します。',
+          helpStep1:'カメラを固定し、「カメラを開始」で使用を許可します。録画済みの映像を使う場合は「端末の動画」を選びます。',
+          helpStep2:'人の足元が横切る位置に線を置きます。線の途中をドラッグすると移動し、両端の白丸を動かすと長さと角度が変わります。',
+          helpStep3:'30秒の「設置チェック」で、実際に横切った回数・方向と表示が合うか確認します。試した分は本計測に含まれません。線を動かしたら再度チェックしてください。動画では不要です。',
+          helpStep4:'「計測を開始」を押します。動画は先頭から解析し、最後まで進むと終了します。',
           helpStep5:'数え間違いは各方向の「−1」「＋1」で直せます。「元に戻す」で直前の補正を取り消せます。どちらもCSVの履歴に残ります。',
           helpStep6:'「CSVをまとめて保存（ZIP）」でイベント・概要・時間帯別の3種類を保存できます。「結果をコピー」も使えます。ZIPに映像は入りません。',
           helpPrivacyTitle:'映像と記録はどこに保存される？',
           helpPrivacyBody:'映像・動画ファイル・顔画像・音声は外部へ送りません。認識に必要なものはHTMLに含まれ、処理は端末内で行います。映像そのものは保存しません。Web版を開くときは、ページを読み込むための通信が発生します。',
-          helpNotesTitle:'知っておきたいこと',
+          helpNotesTitle:'計測値の見方と注意点',
           helpLimitCounts:'数えるのは「通過した回数」です。同じ人が行って戻ると2回になります。人数の重複は取り除きません。',
           helpLimitAccuracy:'人が重なる、暗い、逆光、カメラが揺れる、速く通り過ぎるときは、数え間違いが起こります。実際の映像での精度は保証できません。',
           helpLimitBrowser:'カメラの使用許可を確認してください。対応する動画形式や必要な機能はブラウザ・端末によって異なります。新しいブラウザを使っても動かない場合、その環境では利用できないことがあります。',
           helpLimitInterrupt:'計測中はこの画面を表示したままにしてください。別のタブへ移る、画面が消える、カメラが切れると計測は中断します。中断した時間は「通過0件」として扱いません。',
           helpLimitStorage:'計測名・件数・履歴は「保存した計測」から見返せます。記録は使ったブラウザ・サイト内だけに残り、ブラウザのデータを消すと失われます。必要な結果はCSVでも保存してください。',
           helpImportant:'安全管理・請求・法的報告など、正確さが必要な用途では、この結果だけで判断せず、別の方法でも確認してください。',
-          thirdPartyLicenseTitle:'ソフトウェアとモデルのライセンス',thirdPartyLicenseNote:'MediaPipeとEfficientDet-Lite0は、上流のモデル向けライセンス説明に基づいてApache 2.0としています。EigenにはMPL 2.0などの第三者条件があります。',
+          thirdPartyLicenseTitle:'使用ライブラリとモデルのライセンス',thirdPartyLicenseNote:'MediaPipeとEfficientDet-Lite0は、上流のモデル向けライセンス説明に基づいてApache 2.0としています。EigenにはMPL 2.0などの第三者条件があります。',
           thirdPartyEigenTitle:'Eigen — Mozilla Public License 2.0',thirdPartyEigenSource:'MediaPipe v0.10.35のソースはEigenのMPL 2.0/BSD部分を参照します。参照ソース: https://gitlab.com/libeigen/eigen/-/tree/4c38131a16803130b66266a912029504f2cf23cd 。npm配布WASMとタグ上のWASMにハッシュ差があり、厳密なビルド対応は引き続き調査対象です。',
           thirdPartyBsdTitle:'Eigen — BSD形式の権利表示',thirdPartyMinpackTitle:'Eigen配布元のMINPACK関連権利表示',thirdPartyEigenReadmeTitle:'Eigen — 元のライセンス案内',appLicenseTitle:'Passage Counter — MIT License',
           stepSetup:'1 · 準備',stepTest:'2 · 設置チェック',stepMeasure:'3 · 本計測',stepMeasureFile:'2 · 本計測',setupProgress:'計測までの手順',
           nextKicker:'次の操作',extrasAria:'カメラと計測の設定',
-          nextStartCamera:'カメラを開始',nextStartCameraDesc:'スマホを固定してから「カメラを開始」を押してください。',
+          nextStartCamera:'カメラを開始',nextStartCameraDesc:'カメラを固定してから「カメラを開始」を押してください。',
           nextChooseFile:'端末の動画を選択',nextChooseFileDesc:'上の「端末から動画を選ぶ」で、解析する動画を開いてください。',
           nextAdjustLine:'判定線を調整',nextAdjustLineDesc:'線の両端を離して、通過する場所に合わせてください。',
           nextTest:'30秒の設置チェック',nextTestDesc:'線をまたいで通過し、A/Bの方向が合うか試します。下のボタンで開始してください。',
@@ -1330,8 +1481,14 @@ body.help-scroll-locked{
           nextCountNoTrial:'テストの通過件数は0でした。位置を見直して再テストするか、確認できていれば計測を開始してください。',
           nextCounting:'計測中',nextCountingDesc:'方向別の通過件数を確認できます。必要に応じて一時停止・終了してください。',
           nextDone:'計測終了',nextDoneDesc:'記録は下の「データ保存」からCSVに書き出せます。',
-          nextError:'映像の準備に失敗しました',nextErrorDesc:'左側のエラー内容を確認し、カメラやファイルを再設定してください。',
-          nextLoading:'映像を準備中',nextLoadingDesc:'準備が完了すると次の操作を案内します。',
+          nextError:'映像の準備に失敗しました',nextErrorDesc:'表示されたエラーを確認して、カメラや動画を選び直してください。',
+          runtimeCameraFailed:'認識が止まったため、カメラを停止しました。続ける場合は、カメラを開いて設置チェックをやり直してください。',
+          runtimeFileFailed:'認識が止まったため、動画を閉じました。必要な結果を書き出してから、動画を選び直してください。',
+          prepPermission:'カメラの許可を待っています',prepPreview:'カメラの映像を開いています',prepVideo:'動画の長さと映像を確認しています',
+          prepUnpack:'内蔵の認識モデルを展開しています',prepDetector:'認識モデルを起動しています',prepCompatibility:'互換モードで認識モデルを準備しています',
+          prepPermissionNote:'ブラウザの許可画面を確認してください。',prepCameraNote:'カメラは使用中です。準備を中止すると停止します。',prepFileNote:'計測はまだ始まっていません。',
+          prepCompatibilityCamera:'カメラは使用中です。この環境では起動中に操作が一時的に遅くなることがあります。',prepCompatibilityFile:'この環境では起動中に操作が一時的に遅くなることがあります。',
+          cancelPreparation:'準備を中止',nextLoading:'映像を準備中',nextLoadingDesc:'準備が完了すると次の操作を案内します。',
           nextUnsupported:'このブラウザでは利用できません',nextUnsupportedDesc:'処理に必要な機能がありません。対応ブラウザで開いてください。',
 
           settingsSummary:'カメラ・表示の設定',cameraSelection:'カメラの向き',rearCamera:'背面カメラ',frontCamera:'前面カメラ',
@@ -1401,10 +1558,14 @@ body.help-scroll-locked{
           fileSeekBusy:'ファイルを読み込み中です。',fileSourceSwitch:'入力を切り替えます。',
           close:'閉じる',cancel:'キャンセル',resetTitle:'件数をリセットしますか？',resetMessage:'開いている計測の通過件数・イベント・保存済み履歴を削除します。この操作は取り消せません。',
           cameraBlocked:'カメラを使用できません。ブラウザの権限とHTTPS環境を確認してください。',unsupported:'この環境ではカメラを利用できません。HTTPS、localhost、または対応するファイル直開きが必要です。',
-          modelFailed:'内包AIの初期化に失敗しました。再読み込みしてお試しください。',settingLine:'判定線を調整し、設置テストをしてください。',counting:'計測中です。画面を表示したままにしてください。',pausedText:'一時停止中です。再開すると追跡を初期化します。',hiddenStop:'画面が非表示になったため計測を中断しました。非表示中の通過件数は不明です。',lostCamera:'カメラが停止しました。計測を再開するには接続し直してください。',notReady:'カメラとAIがまだ準備できていません。',noEvents:'まだ通過イベントがありません。',wakeWarning:'画面のスリープを防止できません。画面が消えると計測が止まることがあります。'
+          modelFailed:'認識モデルを準備できませんでした。カメラを開始するか、動画をもう一度選んでください。',settingLine:'判定線を調整し、設置テストをしてください。',counting:'計測中です。画面を表示したままにしてください。',pausedText:'一時停止中です。再開すると追跡を初期化します。',hiddenStop:'画面が非表示になったため計測を中断しました。非表示中の通過件数は不明です。',lostCamera:'カメラが停止しました。計測を再開するには接続し直してください。',notReady:'カメラとAIがまだ準備できていません。',noEvents:'まだ通過イベントがありません。',wakeWarning:'画面のスリープを防止できません。画面が消えると計測が止まることがあります。'
         },
         en: {
           language:'Language',subTitle:'People crossing counter · v1.0.0',help:'Help',privacyShort:'No account · On-device processing',
+          buildInfo:'About this app',appVersion:'Version',appLicense:'License',builtAt:'Built at',licenseTextTitle:'Full license text',
+          countViewStopCamera:'Stop camera',countViewClosePip:'Close the picture-in-picture video before switching to Counts only.',countViewName:'Counts only',countViewReveal:'Show preview',countCameraLive:'Camera on · preview hidden',countCameraStopped:'Camera off · preview hidden',countFile:'Local video · preview hidden',countFileDone:'Local video · analysis finished',countInterrupted:'Counting interrupted · missing coverage',countPaused:'Counting paused',countStopped:'Counting finished',countRunning:'Counting',
+          helpCountView:'After starting a session, select Counts only to show direction totals instead of the preview. Pausing counts does not switch off a connected camera. Stop camera or Finish stops the camera. Show preview returns to the video and setup. Leaving the tab still interrupts counting and records the gap as missing coverage.',
+          cameraUnavailable:'Cannot open the camera feed. Check the connection and close other apps using the camera.',
           brandMeta:'Count crossings from camera or video',switchLanguage:'Switch to Japanese',localBadge:'Fully local processing',
           title:'Count crossings',intro:'Use a camera or a video from your device.',
           videoPreviewAria:'Camera or local video preview',aggregationAria:'Aggregation interval',camera:'Camera preview',idle:'Not connected',loading:'Preparing',ready:'Ready to count',active:'Counting',paused:'Paused',finished:'Finished',error:'Error',interrupted:'Interrupted',
@@ -1415,26 +1576,26 @@ body.help-scroll-locked{
           exportHeading:'Record',outputFilename:'Export filename',fileHint:'A file-type suffix and .csv extension are added when exporting.',download:'Events CSV',reset:'Reset counts',reportTitle:'Session result',autoA:'A → B',autoB:'B → A',elapsed:'Elapsed time',
           prototypeNote:'Accuracy and long-duration physical-phone tests remain unverified.',
           footer:'Camera, video and session records are processed on this device and are not uploaded.',
-          helpTitle:'How to use and limitations',
-          helpBasicsTitle:'Start in four steps',
-          helpStep1Title:'Choose a video source',
+          helpTitle:'How to use & notes',
+          helpBasicsTitle:'Start a count',
+          helpStep1Title:'Choose the source',helpPreparation:'The source controls show whether the app is waiting for permission, opening a video or starting the model. Choose Cancel setup to stop. In compatibility mode, controls may briefly respond slowly during startup.',
           helpStep2Title:'Place the counting line',
-          helpStep3Title:'Check your camera setup',
+          helpStep3Title:'Check the camera position',
           helpStep4Title:'Start counting',
           helpResultsTitle:'Correct and save counts',
           helpPlacementTitle:'Adjust the line and directions',
           helpVideoTitle:'About video analysis',
           helpBrowserTitle:'If a camera or video will not work',
 
-          helpStep1:'Keep the device still, select Start camera and allow camera access. For a recorded video, choose Local video.',
-          helpStep2:'Drag the line to where people’s feet will cross it. Drag the white endpoints to change its length or angle.',
-          helpStep3:'Run the 30-second setup check and compare the counts and directions with what you see. Trial counts stay out of your session. Check again after moving the line. Local video skips this step.',
-          helpStep4:'Select Start counting. You can pause, resume or finish. Video analysis starts at the beginning and finishes at the end of the file.',
+          helpStep1:'Fix the camera in place, select Start camera and allow access. For a recorded clip, choose Local video.',
+          helpStep2:'Place the line where people’s feet will cross it. Drag the line to move it, or drag a white endpoint to change its length and angle.',
+          helpStep3:'During the 30-second setup check, compare the counts and directions with crossings you can see. Trial counts are not saved in the session. Check again if you move the line. Local videos do not need a setup check.',
+          helpStep4:'Select Start counting. A local video is analyzed from the beginning and the session ends at the end of the clip.',
           helpStep5:'Use −1 or +1 in either direction tile to correct a count. Undo reverses the last manual correction. Both actions are recorded in the CSV history.',
           helpStep6:'Save all CSVs (ZIP) downloads Events, Summary and Time buckets files together. You can also Copy results. Video is never included in the ZIP.',
           helpPrivacyTitle:'Where are video and records stored?',
           helpPrivacyBody:'Camera footage, local video files, face images and audio are not sent to a server. Recognition runs on your device using resources included in the HTML. Video itself is not saved. Opening the web version downloads the page.',
-          helpNotesTitle:'Before you rely on the counts',
+          helpNotesTitle:'Reading the counts',
           helpLimitCounts:'These are crossing events, not unique visitors. Someone who crosses and comes back counts twice.',
           helpLimitAccuracy:'People overlapping, darkness, backlighting, camera shake and fast movement can cause missed or extra counts. Real-world accuracy is not guaranteed.',
           helpLimitBrowser:'Check that camera access is allowed. Video formats and the required browser features vary by device and browser. Some environments may remain unsupported even with an up-to-date browser.',
@@ -1456,7 +1617,13 @@ body.help-scroll-locked{
           nextCounting:'Counting in progress',nextCountingDesc:'Review directional crossings here. Pause or finish when needed.',
           nextDone:'Counting finished',nextDoneDesc:'Export your records as CSV under Save your data below.',
           nextError:'Video source could not be prepared',nextErrorDesc:'Review the displayed error and try your camera or file again.',
-          nextLoading:'Preparing the video source',nextLoadingDesc:'The next step will appear when preparation finishes.',
+          runtimeCameraFailed:'Detection stopped, so the camera was turned off. To continue, start the camera and repeat the setup check.',
+          runtimeFileFailed:'Detection stopped and the video was closed. Export any results you need before choosing the video again.',
+          prepPermission:'Waiting for camera permission',prepPreview:'Opening the camera preview',prepVideo:'Checking the video and its duration',
+          prepUnpack:'Unpacking the built-in model',prepDetector:'Starting the detection model',prepCompatibility:'Preparing the model in compatibility mode',
+          prepPermissionNote:'Check the permission prompt in your browser.',prepCameraNote:'Camera on. Cancel to stop it.',prepFileNote:'Counting hasn’t started.',
+          prepCompatibilityCamera:'Camera on. Controls may respond slowly on this browser during startup.',prepCompatibilityFile:'Controls may respond slowly on this browser during startup.',
+          cancelPreparation:'Cancel setup',nextLoading:'Preparing the video source',nextLoadingDesc:'The next step will appear when preparation finishes.',
           nextUnsupported:'This browser is not supported',nextUnsupportedDesc:'Required processing features are unavailable. Try a supported browser.',
 
           settingsSummary:'Camera and display settings',cameraSelection:'Camera facing',rearCamera:'Rear camera',frontCamera:'Front camera',
@@ -1525,7 +1692,7 @@ body.help-scroll-locked{
           previewOnly:'Preview playback. Crossings are not counted.',fileReadyState:'Video ready',
           fileSeekBusy:'Loading a video file.',fileSourceSwitch:'Switching source.',
           close:'Close',cancel:'Cancel',resetTitle:'Reset all counts?',resetMessage:'Delete current counts, events and the saved session from this device? This cannot be undone.',
-          cameraBlocked:'Cannot use camera. Check browser permissions and use a secure context.',unsupported:'This environment cannot access cameras. Use HTTPS, localhost, or a supported local file.',modelFailed:'Failed to initialize the embedded AI. Reload and try again.',
+          cameraBlocked:'Cannot use camera. Check browser permissions and use a secure context.',unsupported:'This environment cannot access cameras. Use HTTPS, localhost, or a supported local file.',modelFailed:'The detection model could not start. Start the camera or select the video again.',
           settingLine:'Adjust the line and run a setup test.',counting:'Counting. Keep this tab visible.',pausedText:'Paused. Tracking will reset when you resume.',hiddenStop:'The tab became hidden, so counting stopped. Crossings while hidden are unknown.',lostCamera:'Camera stopped. Reconnect before continuing.',notReady:'Camera and AI are not ready yet.',noEvents:'No crossings have been recorded.',wakeWarning:'Screen wake lock is unavailable. Counting may stop if the screen turns off.'
         }
       };
@@ -1891,7 +2058,7 @@ body.help-scroll-locked{
       const STORAGE_KEY = 'passage-counter-language-v1';
       const line = [{x:0.12,y:0.52},{x:0.88,y:0.52}];
       const state = {
-        phase:'idle', stream:null, detector:null, modelUrls:[],
+        phase:'idle', stream:null, detector:null, countView:false,frameEpoch:0,frameInFlight:null,frameStartedAt:null,runtimeFailure:null,
         reverse:false,lastInfer:0,lastFrameTime:0,lastTimestamp:0,
         detections:[],fps:0,frameHandle:0,startTime:0,elapsedMs:0,lastActive:0,wakeLock:null,
         drag:null,clockTimer:null,sessionStart:null,testA:0,testB:0,testStartedAt:0,testEndedAt:0,
@@ -1922,7 +2089,12 @@ body.help-scroll-locked{
         correctionCount:'補正操作',measurementActions:'計測操作',sampleProgress:'動画の解析：{percent}% · 0.1秒間隔',
         helpImprovements:'線の途中をつかむと全体を移動できます。「横線」「縦線」「中央に戻す」でも配置できます。AとBの位置が逆なら「A/B方向を反転」を使います。範囲を絞るときは設定内の左右上下の割合を指定し、線の両側に余裕を残してください。',
         helpSampling:'動画は通常、0.1秒間隔で順番に調べます。すべてのコマを見るわけではなく、短い通過を見落とすことがあります。動画の長さより時間がかかる場合があります。再生しながら解析する方法も選べます。時間帯別の集計は、動画に映っている時刻ではなく、このアプリで解析した実際の時刻です。',
-        helpFocus:'計測中に設定や記録を見るときは「設定・記録」を押します。スマホでは画面下のボタンを使います。'
+        helpStep1Desktop:'動画を選択欄にドロップするか、ファイルを選んで開きます。',
+        helpStep1Mobile:'動画の選択欄をタップして、端末にある動画を開きます。',
+        helpFileFallback:'動画が選びにくいときは「ファイルから選択」も使えます。',
+        helpLineKeyboard:'キーボードでは、Tabで映像に移動して矢印キーで線を調整します。Shiftを押しながら動かすと移動幅が大きくなります。',
+        helpFocusDesktop:'映像の右側で件数の補正、一時停止・再開・終了ができます。計測中にCSVを書き出したり設定を見直したりするときは、件数のそばの「設定・記録」を開きます。',
+        helpFocusMobile:'映像を表示しているときは、その上で件数を確認・補正できます。一時停止・再開・終了は画面下のボタンを使います。CSVを書き出すには、画面下の「設定・記録」を開きます。'
       });
       Object.assign(translations.en, {
         automaticCount:'Automatic',manualCount:'Manual adjustments',finalCount:'After corrections',videoSourceSettings:'Video file and analysis method',analysisMode:'Analysis method',sequentialMode:'Sequential samples (every 0.1 s)',realtimeMode:'Analyze during playback',
@@ -1940,7 +2112,12 @@ body.help-scroll-locked{
         correctionCount:'Correction actions',measurementActions:'Measurement actions',sampleProgress:'Video analysis: {percent}% · 0.1 s samples',
         helpImprovements:'Drag the middle of the line to move it as a whole, or use Horizontal, Vertical or Center line. Use Reverse A/B directions to swap the A and B sides. Set area boundaries as percentages in settings if needed, leaving room on both sides of the line.',
         helpSampling:'By default, video is analyzed at 0.1-second intervals in order. Not every frame is checked, so brief crossings may be missed. Analysis may take longer than the video. You can also choose analysis during playback. Time buckets use the actual time of analysis, not positions in the video.',
-        helpFocus:'While counting, open Settings & records to view settings and records. On phones, use the bottom bar.'
+        helpStep1Desktop:'Drop the video on the file field or open it with the file picker.',
+        helpStep1Mobile:'Tap the file field and choose a video on your device.',
+        helpFileFallback:'If the picker does not show your video, try Choose from files.',
+        helpLineKeyboard:'With a keyboard, Tab to the preview and use the arrow keys to move the line. Hold Shift for a larger move.',
+        helpFocusDesktop:'With the preview visible, use the panel on the right to correct totals, pause, resume or finish. Open Settings & records there to export CSVs or adjust settings.',
+        helpFocusMobile:'With the preview visible, totals and corrections sit above it. Use the bottom bar to pause, resume or finish. To export CSVs, open Settings & records in the bottom bar.'
       });
       function tr(key){return translations[language][key]||translations.en[key]||key;}
       // PERSIST:BEGIN
@@ -1997,9 +2174,9 @@ body.help-scroll-locked{
             error=>warnStorage(error));
         return writeTail;
       }
-      function transitionSession(phase,reason=''){
+      function transitionSession(phase,reason='',at=Date.now()){
         if(!currentSession)return;
-        timeline.transition(currentSession,phase,Date.now(),reason);
+        timeline.transition(currentSession,phase,at,reason);
         queueSnapshot();
       }
       async function refreshSavedSessions(){
@@ -2035,6 +2212,7 @@ body.help-scroll-locked{
         }
       }
       function resetActiveView({keepStream=false}={}){
+        state.countView=false;state.runtimeFailure=null;
         if(state.phase==='testing')finishTest(true);
         if(state.phase==='counting')pauseCount();
         if(!keepStream)closeCamera();
@@ -2198,12 +2376,22 @@ body.help-scroll-locked{
         $('#helpButton').setAttribute('aria-label',tr('helpTitle'));
         $('#helpButton').title=tr('helpTitle');
         $('#brandName').textContent=language==='ja'?APP_CONFIG.nameJa:APP_CONFIG.name;
-        $('#footerName').textContent=language==='ja'?APP_CONFIG.nameJa:APP_CONFIG.name;
-        $('#versionBadge').textContent='v'+APP_CONFIG.version;
+        $('#footerVersion').textContent='v'+APP_CONFIG.version;
         document.title=language==='ja'?APP_CONFIG.nameJa:APP_CONFIG.name;
         $('#labelA').placeholder=tr('directionA');
         $('#labelB').placeholder=tr('directionB');
-        $('#helpVersion').textContent='v'+APP_CONFIG.version;
+        $('#helpVersion').textContent=APP_CONFIG.version;
+        const built=new Date(BUILD_MANIFEST.generatedAtUtc);
+        const shownTime=$('#helpBuildUtc time');
+        if(Number.isFinite(built.getTime())){
+          // HTML datetime accepts millisecond precision; the title retains the
+          // full build stamp (PowerShell supplies seven fractional digits).
+          shownTime.dateTime=built.toISOString();
+          shownTime.title=BUILD_MANIFEST.generatedAtUtc;
+          shownTime.textContent=shownTime.dateTime.slice(0,16).replace('T',' ')+' UTC';
+        }else{
+          shownTime.removeAttribute('datetime');shownTime.removeAttribute('title');shownTime.textContent='—';
+        }
         updateStorageNotice();renderSavedSessions();renderTimeline();renderState();draw();
       }
       function toast(message, actionLabel, onAction){
@@ -2379,10 +2567,10 @@ body.help-scroll-locked{
       }
       function placeMeasurementSummary(){
         const summary=$('#counterSummary'),phone=matchMedia('(max-width:820px)').matches;
-        const parent=phone?$('#cameraStage').parentElement:$('.measure-console');
+        const parent=state.countView?$('#countViewBody'):phone?$('#cameraStage').parentElement:$('.measure-console');
         if(summary.parentElement===parent)return;
         const focused=summary.contains(document.activeElement)?document.activeElement:null;
-        parent.insertBefore(summary,phone?$('#cameraStage'):$('#measureWorkflow'));
+        parent.insertBefore(summary,state.countView?null:phone?$('#cameraStage'):$('#measureWorkflow'));
         focused?.focus({preventScroll:true});
       }
       function showMeasurement(){
@@ -2397,6 +2585,49 @@ body.help-scroll-locked{
           else{$('#setupOptions').open=true;$('.setup-extras').scrollIntoView({block:'start'});}
         }
       }
+      function renderCountView(live){
+        const selected=state.countView;
+        if($('#appMain').dataset.countView!==String(selected)){
+          $('#appMain').dataset.countView=String(selected);
+          $('#countView').hidden=!selected;
+          placeMeasurementSummary();
+          // Keep the original video connected (decoding/analysis continue); remove
+          // the masked surface from pointer, focus and accessibility navigation.
+          $('.video-panel').inert=selected;
+          if('disablePictureInPicture' in video)video.disablePictureInPicture=selected;
+          (selected?$('#countView'):document.body).append($('#appToast'));
+        }
+        $('#countViewToggle').hidden=!live;
+        if(!selected)return;
+        const file=isFileMode(),phase=state.phase;
+        const source=file?(phase==='done'?'countFileDone':'countFile'):
+          state.stream?.getVideoTracks().some(t=>t.readyState==='live')?'countCameraLive':'countCameraStopped';
+        const description=phase==='done'?'countStopped':phase==='counting'?'countRunning':
+          phase==='paused'?'countPaused':'countInterrupted';
+        const set=(id,str)=>{const el=$(id);if(el.textContent!==str)el.textContent=str;};
+        set('#countViewSource',tr(source));set('#countViewPhase',tr(description)+(state.runtimeFailure?' · '+tr(state.runtimeFailure):''));
+        $('#countViewSource').dataset.live=String(source==='countCameraLive');
+        const duration=currentSession?timeline.durations(currentSession):{pausedMs:0,missingMs:0};
+        set('#countViewCoverage',tr('pausedCoverage')+' '+formatElapsed(duration.pausedMs)+' · '+tr('missingCoverage')+' '+formatElapsed(duration.missingMs));
+        $('#countViewPause').hidden=phase!=='counting';
+        $('#countViewResume').hidden=!['paused','interrupted'].includes(phase);
+        $('#countViewResume').disabled=$('#dockResume').disabled;
+        $('#countViewFinish').hidden=!live;
+        $('#countViewCameraStop').hidden=file||!state.stream;
+      }
+      function setCountView(selected){
+        if(selected&&(!state.startTime||!['counting','paused','interrupted'].includes(state.phase)))return;
+        if(selected&&(document.pictureInPictureElement===video||video.webkitPresentationMode==='picture-in-picture')){
+          toast(tr('countViewClosePip'));return;
+        }
+        if(selected&&$('#appToastMessage').textContent===tr('countViewClosePip'))$('#appToast').hidden=true;
+        state.countView=selected;
+        renderState();
+        const target=selected?$('#countViewReveal'):$('#countViewToggle').hidden?$('#cameraHeading'):$('#countViewToggle');
+        if(target.id==='cameraHeading')target.tabIndex=-1;
+        target.focus({preventScroll:true});
+        (selected?$('#countView'):$('.video-panel')).scrollIntoView({block:'start'});
+      }
       function renderOperations(){
         const live=['counting','paused','interrupted'].includes(state.phase)&&Boolean(state.startTime);
         $('#appMain').dataset.focused=String(state.focused&&live);
@@ -2406,7 +2637,7 @@ body.help-scroll-locked{
         const preparing=hasActiveSource()&&Boolean(state.detector)&&
           (['ready','testing'].includes(state.phase)||(['paused','interrupted'].includes(state.phase)&&needsTest))&&
           (!state.startTime||needsTest||state.phase==='testing');
-        const dockVisible=live||preparing;
+        const dockVisible=(live||preparing)&&!state.countView;
         $('#liveDock').hidden=!dockVisible;$('#liveDock').dataset.preparing=String(preparing&&!live);
         document.body.classList.toggle('has-live-dock',dockVisible);
         $('#dockStart').hidden=!preparing;
@@ -2420,6 +2651,7 @@ body.help-scroll-locked{
         $('#dockPause').disabled=state.phase!=='counting';
         $('#dockResume').disabled=!['paused','interrupted'].includes(state.phase)||!hasActiveSource()||!state.detector||!state.areaValid||(!isFileMode()&&!state.testCompleted)||state.fileNeedsReanalysis;
         $('#dockFinish').disabled=!live;
+        renderCountView(live);
         $('#latestCrossing').hidden=!state.lastCrossing;
         const latest=state.lastCrossing;
         $('#latestCrossing').textContent=latest?tr('latestPassage').replace('{name}',countName(latest.direction))
@@ -2468,7 +2700,9 @@ body.help-scroll-locked{
             if(generation!==state.analysisGeneration||state.phase!=='counting')return;
             await seekSample(ms,generation);
             if(generation!==state.analysisGeneration||state.phase!=='counting'||document.visibilityState!=='visible')return;
-            analyzeFrame(performance.now(),ms,true);state.sampleCursorMs=ms;
+            if(await analyzeFrame(performance.now(),ms,true)===false)return;
+            if(generation!==state.analysisGeneration||state.phase!=='counting')return;
+            state.sampleCursorMs=ms;
             draw();renderVideoTime();
             $('#recognitionStatus').textContent=tr('sampleProgress').replace('{percent}',String(Math.min(100,Math.round(100*(ms+1)/state.videoDurationMs))));
             // Let controls, paint, and visibility events run between samples.
@@ -2481,9 +2715,30 @@ body.help-scroll-locked{
           }
         }finally{if(generation===state.analysisGeneration)state.sequentialRunning=false;}
       }
-      function analyzeFrame(now,sourceMs,sequential=false){
+      async function analyzeFrame(now,sourceMs,sequential=false){
+        const detector=state.detector,epoch=state.frameEpoch;
+        const current=()=>state.detector===detector&&epoch===state.frameEpoch&&document.visibilityState==='visible';
+        // A sequential sample waits at its exact video position. Live input drops
+        // frames instead of queuing them. Never apply a result across a track reset.
+        while(state.frameInFlight){
+          if(!sequential)return false;
+          await state.frameInFlight.catch(()=>{});
+          if(!current())return false;
+        }
+        if(!detector||!current())return false;
         const timestamp=Math.max(now,state.lastTimestamp+0.1);state.lastTimestamp=timestamp;
-        const started=performance.now(),result=state.detector.detectForVideo(video,timestamp);
+        const started=performance.now();state.frameStartedAt=started;
+        let pending,result;
+        try{
+          pending=Promise.resolve(detector.detectForVideo(video,timestamp,current));
+          state.frameInFlight=pending;result=await pending;
+        }catch(error){
+          if(state.detector===detector)failDetector(detector,error,started);
+          return false;
+        }finally{
+          if(state.frameInFlight===pending){state.frameInFlight=null;state.frameStartedAt=null;}
+        }
+        if(!result||!current())return false;
         inferencePacer.record(now,performance.now()-started);
         const quality=inferencePacer.snapshot(now);
         const detections=(result.detections||[]).filter(d=>d.boundingBox&&d.categories?.some(c=>c.categoryName==='person')).map(d=>d.boundingBox);
@@ -2491,7 +2746,7 @@ body.help-scroll-locked{
         $('#detectorInfo').textContent=quality.fps+' fps';
         if(!sequential&&quality.mustInterrupt&&state.phase==='counting')interrupt(tr('recognitionAutoStopped'));
         else if(!isFileMode()||(state.phase==='counting'&&!state.fileNeedsReanalysis))trackPeople(detections,isFileMode()?sourceMs:now);
-        updateRecognitionStatus();
+        updateRecognitionStatus();return true;
       }
 
       function renderState(message){
@@ -2511,12 +2766,12 @@ body.help-scroll-locked{
           paused:'pausedText',done:'finished',error:(fileMode?state.videoErrorKey:state.errorKey)||'modelFailed',interrupted:'hiddenStop'
         }[phase]||'instruction';
         const validLine=state.areaValid&&Math.hypot(line[1].x-line[0].x,line[1].y-line[0].y)>=0.08;
-        $('#statusDetails').dataset.explicit=String(Boolean(message)&&message!==tr('videoReady'));
-        $('#statusDetails').dataset.kind=message===tr('videoPlaybackFailed')?'error':'normal';
+        $('#statusDetails').dataset.explicit=String(Boolean(state.runtimeFailure)||(Boolean(message)&&message!==tr('videoReady')));
+        $('#statusDetails').dataset.kind=state.runtimeFailure||message===tr('videoPlaybackFailed')?'error':'normal';
         $('#statusDetails').textContent=!simdAvailable?tr('simdUnsupported'):
-          message||(!state.areaValid?tr('areaInvalid'):!validLine&&sourceAvailable?tr('lineTooShort'):
+          message||(state.runtimeFailure?tr(state.runtimeFailure):'')||(!state.areaValid?tr('areaInvalid'):!validLine&&sourceAvailable?tr('lineTooShort'):
             fileMode&&phase==='ready'?tr('videoReady'):
-            fileMode&&!sourceAvailable&&!state.startTime?tr('videoMissing'):tr(defaultMessage));
+            fileMode&&!sourceAvailable&&!state.startTime&&phase==='idle'?tr('videoMissing'):tr(defaultMessage));
         const totals=ledger.summary(),nameA=countName('A_TO_B'),nameB=countName('B_TO_A');
         $('#displayLabelA').textContent=nameA;$('#displayLabelB').textContent=nameB;
         $('#correctLabelA').textContent=nameA;$('#correctLabelB').textContent=nameB;
@@ -2547,6 +2802,8 @@ body.help-scroll-locked{
         $('#sourceMode').value=state.sourceMode;
         $('#sourceMode').disabled=state.sourceBusy||state.restoring;
         $('#videoFile').disabled=state.sourceBusy||state.restoring;
+        $('#fileFallbackButton').disabled=$('#fileFallbackInput').disabled=$('#videoFile').disabled;
+        renderPreparation();
         $('#cameraActions').hidden=fileMode;
         $('#videoSourceBox').hidden=!fileMode;
         if(!state.videoReady)$('#videoSourceBox').open=true;
@@ -2650,7 +2907,7 @@ body.help-scroll-locked{
       }
       // PERF:END
       const inferencePacer=createInferencePacer();
-      function zeroTracks(){tracker.reset();state.detections=[];}
+      function zeroTracks(){state.frameEpoch++;tracker.reset();state.detections=[];}
       // TRACKER:BEGIN
       // Pure short-term tracker (introduced v0.2.0, unchanged in v0.5.0). Coordinates use the intrinsic frame, normalized
       // to 0..1. Only transient rectangles and short-lived IDs are retained.
@@ -2816,7 +3073,7 @@ body.help-scroll-locked{
           x:d.originX/width,y:d.originY/height,w:d.width/width,h:d.height/height
         })).filter(b=>inCountingArea({x:b.x+b.w/2,y:b.y+b.h},state.area));
         const events=tracker.update(boxes,now,line,state.reverse);
-        if(state.phase==='counting'||state.phase==='testing') for(const event of events){showCrossing(event);recordCrossing(event.direction);}
+        if(state.phase==='counting'||state.phase==='testing') for(const event of events){showCrossing(event);recordCrossing(event.direction,isFileMode()?now:null);}
       }
       function refreshTimelineIfDue(){
         const now=Date.now();
@@ -2824,13 +3081,13 @@ body.help-scroll-locked{
         state.lastTimelineTick=now;
         renderTimeline();
       }
-      function recordCrossing(direction){
+      function recordCrossing(direction,sourceMs){
         if(state.phase==='testing'){
           if(direction==='A_TO_B')state.testA++;else state.testB++;
           renderState();return;
         }
         if(state.phase!=='counting')return;
-        const entry=ledger.auto(direction,effectiveElapsed(),fileMediaTimeMs());
+        const entry=ledger.auto(direction,effectiveElapsed(),sourceMs);
         if(entry)queueSnapshot(entry);
         renderState();refreshTimelineIfDue();
       }
@@ -2927,6 +3184,14 @@ body.help-scroll-locked{
           handle.setAttribute('cy',i===0?y0:y1);
         });
         gesture.toggleAttribute('hidden',['counting','testing','loading','done'].includes(state.phase));
+        // The held line or handle has a visible contact halo on touch as well as mouse.
+        if(state.drag){
+          ctx.strokeStyle='rgba(204,255,223,.48)';ctx.lineWidth=state.drag.kind==='segment'?12:4;
+          ctx.beginPath();
+          if(state.drag.kind==='segment'){ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);}
+          else{ctx.arc(state.drag.index===0?x0:x1,state.drag.index===0?y0:y1,14,0,Math.PI*2);}
+          ctx.stroke();
+        }
         ctx.lineWidth=6;ctx.strokeStyle='#092d22';ctx.shadowColor='#0008';ctx.shadowBlur=5;
         ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
         ctx.strokeStyle='#bcf0d0';ctx.shadowBlur=0;ctx.lineWidth=3;
@@ -2977,7 +3242,7 @@ body.help-scroll-locked{
         state.drag={...hit,pointerId:e.pointerId,start:p,
           initialLine:line.map(pt=>({...pt})),moved:false};
         gesture.dataset.dragging=hit.kind;
-        gesture.setPointerCapture(e.pointerId);
+        gesture.setPointerCapture(e.pointerId);draw();
         // Keep the canvas available to keyboard users through its normal tab stop.
         e.preventDefault();
       });
@@ -3004,8 +3269,9 @@ body.help-scroll-locked{
         if(gesture.hasPointerCapture(e.pointerId))gesture.releasePointerCapture(e.pointerId);
         if(drag.moved){
           saveSetup();if(currentSession)queueSnapshot();
-          draw();renderState();
+          renderState();
         }
+        draw();
       }
       gesture.addEventListener('pointerup',finishDrag);
       gesture.addEventListener('pointercancel',finishDrag);
@@ -3069,7 +3335,7 @@ body.help-scroll-locked{
           state.sourceBusy=false;renderState();
         }
       }
-      async function getFiniteVideoDuration(){
+      async function getFiniteVideoDuration(signal){
         if(Number.isFinite(video.duration)&&video.duration>0)return video.duration;
         // Some browser-playable, locally recorded WebM files omit duration
         // metadata. A high seek resolves to the actual last decodable position
@@ -3077,14 +3343,17 @@ body.help-scroll-locked{
         const seek=target=>new Promise((resolve,reject)=>{
           let settled=false;
           const stop=(err)=>{
-            if(settled)return;settled=true;clearTimeout(timer);
+            if(settled)return;settled=true;clearTimeout(timer);signal.removeEventListener('abort',abort);
             video.removeEventListener('seeked',onSeek);
             video.removeEventListener('error',onError);
             if(err)reject(err);else resolve();
           };
+          const abort=()=>stop(abortPreparationError());
           const onSeek=()=>stop();
           const onError=()=>stop(Error('Seek failed'));
           const timer=setTimeout(()=>stop(Error('Seek timeout')),4500);
+          if(signal.aborted)return abort();
+          signal.addEventListener('abort',abort,{once:true});
           video.addEventListener('seeked',onSeek);
           video.addEventListener('error',onError);
           try{video.currentTime=target;}
@@ -3092,12 +3361,15 @@ body.help-scroll-locked{
         });
         try{
           await seek(1e7);
+          checkPreparation(signal);
           const last=video.currentTime;
           if(video.currentTime!==0)await seek(0);
           if(Number.isFinite(last)&&last>0&&last<1e7)return last;
         }catch{
+          checkPreparation(signal);
           try{if(video.currentTime>0)await seek(0);}catch{}
         }
+        checkPreparation(signal);
         for(const range of [video.seekable,video.buffered]){
           try{
             if(!range.length)continue;
@@ -3108,14 +3380,14 @@ body.help-scroll-locked{
         return 0; // still allow playback and counting, but disable seeking UI
       }
       async function readVideoFile(file){
-        if(!isFileMode()||state.sourceBusy||!file)return;
+        if(!isFileMode()||state.sourceBusy||state.restoring||!file)return;
         if(!simdAvailable){state.videoErrorKey='simdUnsupported';renderState();return;}
         if(!(String(file.type).startsWith('video/')||/\.(mp4|webm|mov|m4v|ogv)$/i.test(file.name))){
           state.videoErrorKey='videoBadFormat';renderState();return;
         }
         state.sourceBusy=true;
         renderState();
-        let newUrl=null;
+        let newUrl=null,preparation=null,modelStage=false;
         try{
           if(!(await prepareToSwitch()))return;
           resetActiveView();
@@ -3123,19 +3395,23 @@ body.help-scroll-locked{
           video.removeAttribute('autoplay');
           video.muted=true;
           video.preload='auto';
-          state.phase='loading';renderState();
+          state.videoErrorKey=null;
+          preparation=beginPreparation('video');
+          const signal=preparation.signal;
           newUrl=URL.createObjectURL(file);
           state.videoUrl=newUrl;
           state.videoFilename=String(file.name).slice(0,220);
           await new Promise((resolve,reject)=>{
             let complete=false;
             const end=(error)=>{
-              if(complete)return;complete=true;
+              if(complete)return;complete=true;signal.removeEventListener('abort',abort);
               video.removeEventListener('loadeddata',onLoaded);
               video.removeEventListener('error',onError);
               clearTimeout(timeout);
               if(error)reject(error);else resolve();
             };
+            const abort=()=>end(abortPreparationError());
+            signal.addEventListener('abort',abort,{once:true});
             const onLoaded=()=>end();
             const onError=()=>end(new Error('Video decode error'));
             const timeout=setTimeout(()=>end(new Error('Video metadata timeout')),16000);
@@ -3144,8 +3420,10 @@ body.help-scroll-locked{
             video.src=newUrl;
             video.load();
           });
+          checkPreparation(signal);
           if(!video.videoWidth||!video.videoHeight)throw Error('Video dimensions unavailable');
-          const duration=await getFiniteVideoDuration();
+          const duration=await getFiniteVideoDuration(signal);
+          checkPreparation(signal);
           state.videoDurationMs=Math.max(0,Math.round(duration*1000));
           $('#analysisMode').querySelector('[value=sequential]').disabled=!state.videoDurationMs;
           if(!state.videoDurationMs){$('#analysisMode').value='realtime';toast(tr('videoUnknownDuration'));}
@@ -3153,21 +3431,27 @@ body.help-scroll-locked{
           state.fileNeedsReanalysis=false;
           state.filePreviewing=false;
           state.lastProcessedSourceMs=-1;
-          await initEmbeddedDetector();
+          modelStage=true;renderState();
+          await initEmbeddedDetector(preparation);
+          checkPreparation(signal);
           state.phase='ready';$('#videoSourceBox').open=false;
           state.videoErrorKey=null;inferencePacer.reset();
           zeroTracks();renderState(tr('videoReady'));draw();
           loop();
         }catch(error){
-          console.warn('[Passage Counter] Local video is unsupported',error);
+          if(preparation?.signal.aborted)return;
+          console.warn('[Passage Counter] Local video setup failed',error);
           if(newUrl&&state.videoUrl===newUrl)releaseLocalVideo();
           if(state.detector){state.detector.close();state.detector=null;}
           state.phase='error';
-          state.videoErrorKey=error?.message==='Invalid or unknown video duration'?'videoInvalidDuration':'videoLoadFailed';
+          state.videoErrorKey=modelStage?'modelFailed':error?.message==='Invalid or unknown video duration'?'videoInvalidDuration':'videoLoadFailed';
           renderState();
         }finally{
-          state.sourceBusy=false;renderState();
-          $('#videoFile').value='';
+          // A cancelled setup may be superseded before its last await unwinds.
+          if(!preparation||activePreparation===preparation){
+            endPreparation(preparation);state.sourceBusy=false;renderState();
+            $('#videoFile').value='';
+          }
         }
       }
       async function toggleFilePreview(){
@@ -3231,31 +3515,206 @@ body.help-scroll-locked{
         renderState(state.startTime?tr('videoReopenRequired'):tr('videoMissing'));
       }
       // VIDEO:END
-      async function initEmbeddedDetector(){
-        // SIMD-only experiment; model/JS/loader/binary are all embedded in the HTML.
-        if(!simdAvailable)throw new Error('WebAssembly SIMD is not available');
-        const mp=await window.StandaloneAssets.importModule('mediapipe','module');
-        if(typeof mp.FilesetResolver.isSimdSupported==='function' &&
-          !(await mp.FilesetResolver.isSimdSupported())){
-          throw new Error('MediaPipe reports that SIMD is unavailable');
+      // Switching inputs, restoring a session and closing the camera all invalidate
+      // outstanding permission/preview promises, even if the user switches back.
+      let cameraGeneration=0,activePreparation=null;
+      const abortPreparationError=()=>new DOMException('Source setup cancelled','AbortError');
+      function checkPreparation(signal){if(signal.aborted)throw abortPreparationError();}
+      function beginPreparation(stage){
+        const controller=new AbortController();
+        state.runtimeFailure=null;
+        activePreparation={controller,signal:controller.signal,stage,source:state.sourceMode};
+        state.phase='loading';renderState();
+        return activePreparation;
+      }
+      function setPreparationStage(preparation,stage){
+        if(activePreparation!==preparation)return;
+        preparation.stage=stage;renderPreparation();
+      }
+      function endPreparation(preparation){
+        if(activePreparation===preparation)activePreparation=null;
+      }
+      function abortPreparation(){
+        const p=activePreparation;if(!p)return;
+        activePreparation=null;p.controller.abort();
+        if(p.source==='file'){state.sourceBusy=false;$('#videoFile').value='';}
+      }
+      function renderPreparation(){
+        const p=activePreparation,el=$('#sourcePreparation');
+        el.hidden=!p;
+        if(!p){delete el.dataset.stage;return;}
+        el.dataset.stage=p.stage;
+        const key=({permission:'prepPermission','camera-preview':'prepPreview',video:'prepVideo',unpack:'prepUnpack',detector:'prepDetector',compatibility:'prepCompatibility'})[p.stage];
+        const note=p.stage==='permission'?'prepPermissionNote':p.stage==='compatibility'?
+          (isFileMode()?'prepCompatibilityFile':'prepCompatibilityCamera'):(isFileMode()?'prepFileNote':'prepCameraNote');
+        const status=$('#preparationStatus'),label=tr(key);
+        if(status.textContent!==label)status.textContent=label;
+        $('#preparationNote').textContent=tr(note);
+      }
+
+      // Shared by the worker and compatibility paths. Unpack on the owning
+      // thread and create Blob URLs in that realm (file: has an opaque origin).
+      async function buildEmbeddedDetector(assets,step,check,canvas){
+        const urls=[];
+        try{
+          async function unpack(key){
+            check();
+            const bytes=await inflateAsset(assets[key]);
+            check();return bytes;
+          }
+          async function url(key){
+            const item=assets[key],blob=new Blob([await unpack(key)],{type:item.mime});
+            const value=URL.createObjectURL(blob);urls.push(value);return value;
+          }
+          const moduleUrl=await url('module');
+          const mp=await import(moduleUrl);
+          check();
+          if(typeof mp.FilesetResolver.isSimdSupported==='function'&&!await mp.FilesetResolver.isSimdSupported())
+            throw Error('MediaPipe requires SIMD');
+          const wasmLoaderPath=await url('loader'),wasmBinaryPath=await url('wasm'),modelAssetBuffer=await unpack('model');
+          await step('detector');check();
+          const detector=await mp.ObjectDetector.createFromOptions({wasmLoaderPath,wasmBinaryPath},{
+            ...(canvas?{canvas}:{}),baseOptions:{modelAssetBuffer,delegate:'CPU'},runningMode:'VIDEO',
+            categoryAllowlist:['person'],scoreThreshold:0.45,maxResults:12
+          });
+          try{check();return detector;}catch(error){detector.close();throw error;}
+        }finally{urls.forEach(value=>URL.revokeObjectURL(value));}
+      }
+
+      // This function runs only inside the bundled classic worker. It receives
+      // one local frame at a time, never media tracks or a continuous stream.
+      function runDetectorWorker(){
+        let detector=null;
+        self.onmessage=async({data})=>{
+          if(data.type==='init'){
+            let compatible=false;
+            try{
+              if(typeof OffscreenCanvas==='undefined')throw Error('No worker canvas');
+              const canvas=new OffscreenCanvas(1,1);
+              if(!canvas.getContext('webgl2'))throw Error('No worker graphics context');
+              compatible=true;
+              detector=await buildEmbeddedDetector(data.assets,stage=>postMessage({type:'stage',stage}),()=>{},canvas);
+              // Pay the first native pass here, before reporting ready. This
+              // frame is discarded and never enters tracking or a session.
+              detector.detectForVideo(data.frame,0);
+              postMessage({type:'ready'});
+            }catch(error){
+              const message=String(error?.message||error);
+              // Only known worker/browser limitations merit a second attempt.
+              // In particular, corrupt compressed bytes or a bad model do not.
+              const capability=!compatible||/document is not defined|HTML(Video|Image|Canvas)Element is not defined|importScripts.*not supported|failed to fetch dynamically imported module/i.test(message);
+              postMessage({type:capability?'unsupported':'error',message});
+            }finally{data.frame.close();}
+            return;
+          }
+          try{postMessage({type:'frame',result:detector.detectForVideo(data.frame,data.timestamp)});}
+          catch(error){postMessage({type:'error',message:String(error?.message||error)});}
+          finally{data.frame.close();}
+        };
+      }
+      class WorkerUnavailable extends Error{}
+      async function openWorkerDetector(assets,preparation){
+        if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap!=='function')
+          throw new WorkerUnavailable('No transferable worker frames');
+        const signal=preparation.signal,source=[decodeBase64Bytes,inflateAsset,buildEmbeddedDetector]
+          .map(fn=>fn.toString()).join('\n')+'\n('+runDetectorWorker.toString()+')();';
+        const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+        let worker;
+        try{worker=new Worker(url,{name:'passage-counter-detector'});}
+        catch(error){throw new WorkerUnavailable(String(error.message||error));}
+        finally{URL.revokeObjectURL(url);}
+        let pending=null,closed=false,boot=true,closeReason,adapter;
+        const lifetime=new AbortController();
+        const bootTimeout=setTimeout(()=>close(Error('Detector startup timed out')),120000);
+        const abort=()=>close(abortPreparationError());
+        function close(error=abortPreparationError()){
+          if(closed)return;
+          closed=true;closeReason=error;lifetime.abort();clearTimeout(bootTimeout);worker.terminate();signal.removeEventListener('abort',abort);
+          if(pending){pending.reject(error);pending=null;}
         }
-        const wasmLoaderPath=await window.StandaloneAssets.blobUrlAsync('mediapipe','simd-loader');
-        const wasmBinaryPath=await window.StandaloneAssets.blobUrlAsync('mediapipe','simd-wasm');
-        state.modelUrls.push(wasmLoaderPath,wasmBinaryPath);
-        const modelAssetBuffer=await window.StandaloneAssets.bytesAsync('person-model','tflite');
-        state.detector=await mp.ObjectDetector.createFromOptions({wasmLoaderPath,wasmBinaryPath},{
-          baseOptions:{modelAssetBuffer,delegate:'CPU'},runningMode:'VIDEO',
-          categoryAllowlist:['person'],scoreThreshold:0.45,maxResults:12
-        });
-        // The detector has finished loading model/WASM. The embedded gzip
-        // copies remain in the HTML and can be reinflated on a new session.
-        window.StandaloneAssets.releaseCachedBytes('person-model','tflite');
-        window.StandaloneAssets.releaseCachedBytes('mediapipe','simd-wasm');
-        state.modelUrls.forEach(url=>URL.revokeObjectURL(url));
-        state.modelUrls=[];
-        $('#detectorInfo').textContent='— fps';
+        function fail(error){
+          close(error);
+          if(!boot&&adapter&&state.detector===adapter)failDetector(adapter,error,state.frameStartedAt??performance.now());
+        }
+        function captureFrame(source){
+          if(closed)return Promise.reject(closeReason);
+          return new Promise((resolve,reject)=>{
+            const onClose=()=>reject(closeReason),signal=lifetime.signal;
+            signal.addEventListener('abort',onClose,{once:true});
+            const settled=()=>signal.removeEventListener('abort',onClose);
+            let capture;
+            try{capture=createImageBitmap(source);}
+            catch(error){settled();reject(error);return;}
+            capture.then(frame=>{
+              settled();if(closed){frame.close();reject(closeReason);}else resolve(frame);
+            },error=>{settled();reject(error);});
+          });
+        }
+        function request(message,frame){
+          if(closed){frame.close();return Promise.reject(closeReason);}
+          return new Promise((resolve,reject)=>{
+            pending={resolve,reject};
+            try{worker.postMessage({...message,frame},[frame]);}
+            catch(error){frame.close();pending=null;reject(boot?new WorkerUnavailable(String(error)):error);}
+          });
+        }
+        worker.onmessage=({data})=>{
+          if(data.type==='stage'){setPreparationStage(preparation,data.stage);return;}
+          const req=pending;if(!req)return;
+          pending=null;
+          if(data.type==='error'||data.type==='unsupported')req.reject(data.type==='unsupported'?new WorkerUnavailable(data.message):Error(data.message));
+          else req.resolve(data.result);
+        };
+        worker.onerror=event=>{
+          // If the script itself cannot run, retry on the supported local path.
+          event.preventDefault();fail(boot?new WorkerUnavailable(event.message):Error(event.message));
+        };
+        worker.onmessageerror=()=>fail(Error('Invalid worker reply'));
+        signal.addEventListener('abort',abort,{once:true});
+        try{
+          let firstFrame;
+          try{firstFrame=await captureFrame(video);}
+          catch(error){if(closed)throw closeReason;throw new WorkerUnavailable(String(error.message||error));}
+          await request({type:'init',assets},firstFrame);
+          checkPreparation(signal);boot=false;clearTimeout(bootTimeout);
+          signal.removeEventListener('abort',abort);
+          adapter={close,async detectForVideo(source,timestamp,current){
+            // An unresponsive worker (or native bitmap capture) must not leave
+            // the session silently reporting observed time with no detections.
+            const timeout=setTimeout(()=>fail(Error('Detector frame timed out')),12000);
+            try{
+              const frame=await captureFrame(source);
+              if(!current()){frame.close();return null;}
+              return await request({type:'detect',timestamp},frame);
+            }finally{clearTimeout(timeout);}
+          }};
+          return adapter;
+        }catch(error){close();throw error;}
+      }
+      async function initEmbeddedDetector(preparation){
+        const signal=preparation.signal,assets={
+          module:getAsset('mediapipe','module'),loader:getAsset('mediapipe','simd-loader'),
+          wasm:getAsset('mediapipe','simd-wasm'),model:getAsset('person-model','tflite')
+        };
+        checkPreparation(signal);setPreparationStage(preparation,'unpack');
+        let detector;
+        try{detector=await openWorkerDetector(assets,preparation);}
+        catch(error){
+          checkPreparation(signal);if(!(error instanceof WorkerUnavailable))throw error;
+          setPreparationStage(preparation,'compatibility');
+          // The existing synchronous detector is retained for browsers without
+          // usable worker graphics. Paint the explicit notice before native work.
+          const paint=()=>new Promise(resolve=>setTimeout(resolve,32));
+          await paint();checkPreparation(signal);
+          const local=await buildEmbeddedDetector(assets,paint,()=>checkPreparation(signal));
+          detector={close:()=>local.close(),detectForVideo:(source,time)=>local.detectForVideo(source,time)};
+        }
+        if(signal.aborted){detector.close();throw abortPreparationError();}
+        state.detector=detector;$('#detectorInfo').textContent='— fps';
       }
       function closeCamera(){
+        abortPreparation();
+        cameraGeneration++;
         cancelSequential();
         if(state.phase==='testing')finishTest(true);
         if(state.videoUrl)releaseLocalVideo();
@@ -3265,39 +3724,70 @@ body.help-scroll-locked{
         if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}
         video.srcObject=null;
         if(state.detector){state.detector.close();state.detector=null;}
-        state.modelUrls.forEach(url=>URL.revokeObjectURL(url));state.modelUrls=[];
+        // A native frame capture is not itself cancellable. Its eventual
+        // resolution belongs to the closed detector, never to the next source.
+        state.frameInFlight=null;state.frameStartedAt=null;
         zeroTracks();state.drag=null;
         if(state.phase!=='done'&&state.phase!=='interrupted')state.phase=state.startTime?'paused':'idle';
         draw();renderState();
       }
+      function failDetector(detector,error,started){
+        if(detector!==state.detector)return;
+        console.warn('[Passage Counter] Detection stopped',error);
+        const key=isFileMode()?'runtimeFileFailed':'runtimeCameraFailed';
+        // Count the nonresponding frame as unobserved from its request, not from
+        // the timeout notification. Never resume with a dead worker or stream.
+        if(state.phase==='counting')interrupt(tr(key),started,'detector-failed');
+        closeCamera();invalidateTest();state.focused=false;state.runtimeFailure=key;
+        if(!state.startTime)state.phase='error';
+        if(isFileMode())state.videoErrorKey=key;else state.errorKey=key;
+        renderState(tr(key));renderTimeline();
+      }
       async function startCamera(){
-        if(isFileMode())return;
+        if(isFileMode()||state.sourceBusy||state.restoring||state.phase==='loading')return;
         if(!simdAvailable){state.phase='error';state.errorKey='simdUnsupported';renderState();return;}
         if(!navigator.mediaDevices?.getUserMedia){state.phase='error';state.errorKey='unsupported';renderState();return;}
         if(state.stream)return;
-        state.errorKey=null;state.phase='loading';renderState();
+        const generation=++cameraGeneration;
+        const isCurrent=()=>generation===cameraGeneration;
+        state.errorKey=null;
+        const preparation=beginPreparation('permission');
+        let initializingDetector=false;
         try{
           const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:$('#cameraFacing').value},width:{ideal:1280},height:{ideal:720}}});
+          if(!isCurrent()){stream.getTracks().forEach(track=>track.stop());return;}
           state.stream=stream;
           const track=stream.getVideoTracks()[0];
           if(track)track.addEventListener('ended',()=>{
+            if(!isCurrent())return;
             const wasCounting=state.phase==='counting';
             if(wasCounting)interrupt(tr('lostCamera'));
             closeCamera();
             state.phase=wasCounting?'interrupted':'error';
             renderState(tr('lostCamera'));
           });
+          setPreparationStage(preparation,'camera-preview');renderState();
           video.srcObject=stream;await video.play();
-          if(!state.detector)await initEmbeddedDetector();
+          if(!isCurrent())return;
+          initializingDetector=true;
+          if(!state.detector)await initEmbeddedDetector(preparation);
+          if(!isCurrent())return;
+          endPreparation(preparation);
           state.phase='ready';state.errorKey=null;state.lastInfer=0;inferencePacer.reset();zeroTracks();renderState();
+          // Camera readiness enables line editing before the first asynchronous
+          // detection result. Set the canvas/SVG to their new layout immediately.
+          draw();
           loop();
         }catch(err){
+          if(!isCurrent())return;
           console.error('[Passage Counter] Camera / embedded runtime error',err);
-          const permission=err?.name==='NotAllowedError'||err?.name==='NotFoundError'||err?.name==='NotReadableError'||err?.name==='OverconstrainedError';
-          closeCamera();state.phase='error';state.errorKey=permission?'cameraBlocked':'modelFailed';renderState();
+          const key=initializingDetector?'modelFailed':
+            err?.name==='NotAllowedError'||err?.name==='SecurityError'?'cameraBlocked':'cameraUnavailable';
+          closeCamera();state.phase='error';state.errorKey=key;renderState();
         }
       }
-      function loop(now=performance.now()){
+      async function loop(now=performance.now()){
+        const detector=state.detector;
         if(!hasActiveSource()||state.sequentialRunning)return;
         const fileMode=isFileMode();
         if(fileMode&&video.paused){state.frameHandle=0;return;}
@@ -3306,8 +3796,7 @@ body.help-scroll-locked{
           state.videoReady&&!video.seeking&&
           Number.isFinite(sourceMs)&&sourceMs>state.lastProcessedSourceMs+8);
         let analyzed=false;
-        // This callback keeps no frame queue: detect only the latest decoded
-        // video element frame when the synchronous CPU detector is available.
+        // No frame queue: take the latest video frame when the detector is free.
         const slowPreview=state.phase==='paused'||state.phase==='interrupted'||state.phase==='done';
         if(state.detector&&video.readyState>=2&&document.visibilityState==='visible'&&
            freshFrame&&(!slowPreview||now-state.lastInfer>=500)&&inferencePacer.shouldInfer(now)){
@@ -3323,14 +3812,15 @@ body.help-scroll-locked{
               }
               state.lastProcessedSourceMs=sourceMs;
             }
-            analyzeFrame(now,sourceMs);
-            analyzed=true;
+            analyzed=await analyzeFrame(now,sourceMs);
           }catch(err){
             console.error('[Passage Counter] Inference failed',err);
             interrupt(tr('modelFailed'));return;
           }
         }
+        if(detector!==state.detector||state.sequentialRunning||!hasActiveSource())return;
         if(analyzed)draw();
+        cancelAnimationFrame(state.frameHandle);
         state.frameHandle=requestAnimationFrame(loop);
       }
       async function lockScreen(){
@@ -3428,18 +3918,22 @@ body.help-scroll-locked{
         if(isFileMode())video.pause();
         unlockScreen();zeroTracks();renderState();renderTimeline();
       }
-      function interrupt(msg){
+      function interrupt(msg,lastObserved=performance.now(),reason='visibility-camera-or-inference'){
         cancelSequential();
         if(state.phase==='testing')finishTest(true);
-        if(state.phase==='counting'){state.elapsedMs+=performance.now()-state.lastActive;}
-        state.phase='interrupted';transitionSession('interrupted','visibility-camera-or-inference');
+        let at=Date.now();
+        if(state.phase==='counting'){
+          const now=performance.now(),end=Math.min(now,Math.max(state.lastActive,lastObserved));
+          state.elapsedMs+=end-state.lastActive;at-=Math.round(now-end);
+        }
+        state.phase='interrupted';transitionSession('interrupted',reason,at);
         if(isFileMode())video.pause();
         unlockScreen();zeroTracks();renderState(msg);renderTimeline();
       }
       function finishCount(){
         if(state.phase==='counting')state.elapsedMs+=performance.now()-state.lastActive;
         if(!['counting','paused','interrupted'].includes(state.phase))return;
-        cancelSequential();state.focused=false;
+        cancelSequential();state.frameEpoch++;state.focused=false;
         state.phase='done';transitionSession('done','finished');
         if(isFileMode()){video.pause();state.filePreviewing=false;}
         else closeCamera();
@@ -3579,13 +4073,44 @@ body.help-scroll-locked{
         catch(error){unlockHelpBackgroundScroll();throw error;}
       });
       $('#helpClose').addEventListener('click',()=>helpDialog.close());
-      helpDialog.addEventListener('close',unlockHelpBackgroundScroll);
-      helpDialog.addEventListener('click',event=>{
-        if(event.target!==helpDialog)return;
-        const bounds=helpDialog.getBoundingClientRect();
-        if(event.clientX<bounds.left||event.clientX>bounds.right||
-           event.clientY<bounds.top||event.clientY>bounds.bottom)helpDialog.close();
+      // A native dialog retargets backdrop events to the dialog itself. A click
+      // after selecting text or dragging across its edge is not a dismissal.
+      let backdropPress=null,backdropClick=null;
+      function onHelpBackdrop(event){
+        if(event.target!==helpDialog)return false;
+        const r=helpDialog.getBoundingClientRect();
+        return event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom;
+      }
+      helpDialog.addEventListener('pointerdown',event=>{
+        backdropClick=null;
+        backdropPress=event.isTrusted&&event.isPrimary&&event.button===0&&onHelpBackdrop(event)?
+          {id:event.pointerId,x:event.clientX,y:event.clientY}:null;
       });
+      helpDialog.addEventListener('pointermove',event=>{
+        if(backdropPress?.id===event.pointerId&&
+          (!onHelpBackdrop(event)||Math.hypot(event.clientX-backdropPress.x,event.clientY-backdropPress.y)>10))backdropPress=null;
+      });
+      helpDialog.addEventListener('pointerup',event=>{
+        backdropClick=event.isTrusted&&backdropPress?.id===event.pointerId&&event.isPrimary&&event.button===0&&onHelpBackdrop(event)&&
+          Math.hypot(event.clientX-backdropPress.x,event.clientY-backdropPress.y)<=10?
+          {x:event.clientX,y:event.clientY,time:event.timeStamp}:null;
+        backdropPress=null;
+      });
+      helpDialog.addEventListener('pointercancel',()=>{backdropPress=null;backdropClick=null;});
+      helpDialog.addEventListener('click',event=>{
+        // WebKit may convert a trusted touch up to a compatibility mouse click
+        // with a different pointerId. The down/up pair already verified identity.
+        const end=backdropClick;backdropClick=null;
+        if(end&&event.isTrusted&&event.detail>0&&onHelpBackdrop(event)&&
+          event.timeStamp-end.time<=1200&&Math.hypot(event.clientX-end.x,event.clientY-end.y)<=10)helpDialog.close();
+      });
+      helpDialog.addEventListener('close',()=>{if(!helpDialog.open){backdropPress=null;backdropClick=null;unlockHelpBackgroundScroll();}});
+      $('#countViewToggle').addEventListener('click',()=>setCountView(true));
+      $('#countViewReveal').addEventListener('click',()=>setCountView(false));
+      $('#countViewPause').addEventListener('click',()=>{pauseCount();($('#countViewResume').disabled?$('#countViewReveal'):$('#countViewResume')).focus();});
+      $('#countViewResume').addEventListener('click',()=>{beginCount();if(!$('#countViewPause').hidden)$('#countViewPause').focus();});
+      $('#countViewFinish').addEventListener('click',()=>{finishCount();$('#countViewReveal').focus();});
+      $('#countViewCameraStop').addEventListener('click',()=>{closeCamera();$('#countViewReveal').focus();});
       $('#focusToggle').addEventListener('click',toggleWorkspace);
       $('#dockSettings').addEventListener('click',toggleWorkspace);
       $('#dockStart').addEventListener('click',()=>{
@@ -3600,6 +4125,12 @@ body.help-scroll-locked{
       for(const id of ['roiEnabled','roiLeft','roiRight','roiTop','roiBottom'])$('#'+id).addEventListener('change',updateArea);
       $('#analysisMode').addEventListener('change',()=>{if(!['counting','testing'].includes(state.phase))saveSetup();});
       $('#cameraStart').addEventListener('click',startCamera);
+      $('#cancelPreparation').addEventListener('click',()=>{
+        if(!activePreparation)return;
+        const restore=document.activeElement===$('#cancelPreparation');
+        closeCamera();
+        if(restore)$(isFileMode()?'#videoFile':'#cameraStart').focus({preventScroll:true});
+      });
       $('#sourceMode').addEventListener('change',event=>switchVideoSource(event.target.value));
       $('#videoFile').addEventListener('change',event=>{
         if(event.target.files?.[0])void readVideoFile(event.target.files[0]);
@@ -3653,10 +4184,16 @@ body.help-scroll-locked{
         if(!state.sequentialRunning){state.lastProcessedSourceMs=-1;zeroTracks();}
         renderVideoTime();draw();
       });
-      video.addEventListener('ended',()=>{
+      video.addEventListener('ended',async()=>{
         if(!isFileMode())return;
         state.filePreviewing=false;
-        if(state.phase==='counting'&&!state.sequentialRunning)finishCount();
+        if(state.phase==='counting'&&!state.sequentialRunning){
+          // Playback can reach its natural end while the final sampled frame
+          // is in the worker. Let that frame finish, unless the operator acts.
+          const epoch=state.frameEpoch;
+          if(state.frameInFlight)await state.frameInFlight.catch(()=>{});
+          if(state.frameEpoch===epoch&&state.phase==='counting'&&video.ended)finishCount();
+        }
         renderState();
       });
       video.addEventListener('pause',()=>{
@@ -3717,10 +4254,7 @@ body.help-scroll-locked{
       window.addEventListener('pagehide',()=>{
         if(state.phase==='testing')finishTest(true);
         if(state.phase==='counting')interrupt(tr('hiddenStop'));
-        unlockScreen();if(state.stream)state.stream.getTracks().forEach(t=>t.stop());
-        if(state.videoUrl){
-          video.pause();URL.revokeObjectURL(state.videoUrl);state.videoUrl=null;
-        }
+        unlockScreen();closeCamera();
       });
       let previousViewportOrientation=innerWidth>=innerHeight?'landscape':'portrait';
       window.addEventListener('resize',()=>{
@@ -3750,8 +4284,13 @@ body.help-scroll-locked{
           }
         }
       },500);
-      $('#outputFilename').value='passage-counter-'+new Date().toISOString().slice(0,10);
-      $('#sessionName').value='Passage Counter '+new Date().toLocaleDateString('ja-JP');
+      // Label the suggested download with the operator's calendar day.
+      // Session/event timestamps and the build manifest remain UTC.
+      const today=new Date();
+      const localDay=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),
+        String(today.getDate()).padStart(2,'0')].join('-');
+      $('#outputFilename').value='passage-counter-'+localDay;
+      $('#sessionName').value='Passage Counter '+today.toLocaleDateString('ja-JP');
       placeMeasurementSummary();restoreSetup();localize();void initializeSavedSessions();
 
   })();

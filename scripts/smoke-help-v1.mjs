@@ -5,6 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {chromium} from '../.smoke/node_modules/playwright/index.mjs';
 
+const expectedVersion=JSON.parse(await readFile('app.config.json','utf8')).version;
 const html=await readFile('dist/index.html');
 const errors=[],network=[];
 const server=createServer((req,res)=>{
@@ -34,7 +35,7 @@ try{
     const page=await context.newPage();
     page.on('pageerror',e=>errors.push(width+': '+e.message));
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
-    assert.equal(await page.locator('#versionBadge').textContent(),'v1.1.0');
+    assert.equal(await page.locator('#helpVersion').textContent(),expectedVersion);
     const initial=await page.evaluate(()=>{
       const h=document.querySelector('.header-inner'),m=document.querySelector('.shell.main');
       const rect=e=>e.getBoundingClientRect();
@@ -57,9 +58,8 @@ try{
       const actual=await page.locator('html').getAttribute('lang');
       if(actual!==lang)await page.locator('#languageButton').click();
       assert.equal(await page.locator('html').getAttribute('lang'),lang);
-      const hero=await page.locator('.hero-copy').evaluate(el=>({title:el.querySelector('h1').textContent,intro:el.querySelector('p').textContent,overflow:el.scrollWidth>el.clientWidth+1}));
-      assert(!hero.overflow,'Short hero stays within the page at '+width);
-      assert(hero.title.length<=15&&hero.intro.length<=45,'Hero stays concise in '+lang);
+      assert.equal(await page.getByRole('heading',{level:1}).textContent(),lang==='ja'?'通過カウンター':'Passage Counter');
+      assert.equal(await page.locator('.hero-copy').count(),0,'No duplicate hero before source selection');
       const initialY=await page.evaluate(()=>window.scrollY);
       await page.locator('#helpButton').click();
       await page.locator('#helpDialog').waitFor({state:'visible'});
@@ -91,8 +91,8 @@ try{
       assert(state.dialog.left>=-1&&state.dialog.right<=width+1&&
         state.dialog.top>=-1&&state.dialog.bottom<=height+1,
         'Help dialog is clipped at '+width);
-      assert(state.close.width===34&&state.close.height===34&&state.closeIcon&&state.closeLabel,
-        'Help close button needs a working 34px localized X at '+width);
+      assert(state.close.width>=44&&state.close.height>=44&&state.closeIcon&&state.closeLabel,
+        'Help close button needs a working 44px localized X at '+width);
       assert(state.close.left>=state.dialog.left&&state.close.right<=state.dialog.right+1,
         'Help close X extends beyond the dialog');
       assert.equal(state.buttonCount,1,'Help needs one close control in its header');
@@ -110,8 +110,7 @@ try{
       await page.mouse.wheel(0,400);
       assert.equal(await page.evaluate(()=>document.body.style.top),beforeWheel,
         'Scrolling within help shifted the background');
-      const required=lang==='ja'?/まずは4ステップ|知っておきたいこと/:/Start in four steps|Before you rely on the counts/;
-      assert(state.headings.some(h=>required.test(h)),'Localized help headings are wrong');
+      assert.equal(state.headings[0],lang==='ja'?'計測の始め方':'Start a count','Localized starting guidance');
       for(const key of ['helpStep5','helpStep6','helpImportant','helpLimitInterrupt']){
         assert(await page.locator('[data-i18n="'+key+'"]').isVisible(),'Essential guidance stays expanded: '+key);
       }
@@ -121,14 +120,24 @@ try{
         assert(await topic.locator('p').first().isVisible(),'Optional guidance opens');
         await topic.locator('summary').click();
       }
-      const license=page.locator('#embeddedLicenseNotice');
-      await license.locator('summary').click();
-      for(const id of ['embeddedApacheLicense','embeddedEigenMplLicense','embeddedEigenBsdNotice','embeddedEigenMinpackNotice','embeddedEigenLicenseReadme','embeddedAppMitLicense']){
-        assert((await page.locator('#'+id).textContent()).length>100,'Full license/notice retained: '+id);
-        await page.locator('#'+id).scrollIntoViewIfNeeded();
-        assert(await page.locator('#'+id).isVisible(),'License text remains reachable: '+id);
+      const about=page.locator('#helpAppInfo');
+      await about.locator(':scope > summary').click();
+      assert.equal(await page.locator('#helpVersion').innerText(),expectedVersion);
+      const exactUtc=await page.evaluate(()=>window.StandaloneAssets.manifest.generatedAtUtc);
+      const buildTime=page.locator('#helpBuildUtc time');
+      assert.equal(await buildTime.getAttribute('datetime'),new Date(exactUtc).toISOString());
+      assert.equal(await buildTime.innerText(),new Date(exactUtc).toISOString().slice(0,16).replace('T',' ')+' UTC');
+      for(const [id,selector] of [
+        ['embeddedAppMitLicense','#helpAppInfo > details:first-of-type'],
+        ...['embeddedApacheLicense','embeddedEigenMplLicense','embeddedEigenBsdNotice','embeddedEigenMinpackNotice','embeddedEigenLicenseReadme'].map(id=>[id,'#embeddedLicenseNotice'])
+      ]){
+        const license=page.locator(selector);if(await license.getAttribute('open')===null)await license.locator(':scope > summary').click();
+        const notice=page.locator('#'+id);
+        assert((await notice.textContent()).length>100,'Full license/notice retained: '+id);
+        await notice.scrollIntoViewIfNeeded();assert(await notice.isVisible(),'License text remains reachable: '+id);
       }
-      await license.locator('summary').click();
+      for(const details of await about.locator('details').all())await details.locator(':scope > summary').click();
+      await about.locator(':scope > summary').click();
 
       if(lang==='ja'){
         // ESC uses native cancel->close event and must restore scroll and focus.

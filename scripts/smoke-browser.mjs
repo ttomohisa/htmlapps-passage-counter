@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { chromium } from '../.smoke/node_modules/playwright/index.mjs';
 
+const expectedVersion=JSON.parse(await readFile('app.config.json','utf8')).version;
 const html = await readFile('dist/index.html');
 const server = createServer((req, res) => {
   if (req.url === '/' || req.url === '/index.html') {
@@ -120,7 +121,7 @@ try {
     return /計測準備完了|Ready to count/.test(document.querySelector('#statusPill')?.textContent ?? '');
   }, null, { timeout: 90_000 });
   assert(await page.locator('#cameraFeed').evaluate(video => video.videoWidth > 0), 'Camera should provide frames');
-  await page.waitForFunction(() => /\bfps\b/.test(document.querySelector('#detectorInfo')?.textContent ?? ''), null, { timeout: 30_000 });
+  await page.waitForFunction(() => /^\d+(\.\d+)? fps$/.test(document.querySelector('#detectorInfo')?.textContent ?? ''), null, { timeout: 30_000 });
   assert.match(await page.locator('#detectorInfo').textContent(), /^\d+(\.\d+)? fps$/);
   console.log('[perf] Synthetic Chrome camera and bundled model ready after '+(Date.now()-cameraStartMs)+'ms; not a mobile benchmark.');
   assert(await page.locator('#recognitionStatus').isVisible(),'Plain-language recognition status not shown');
@@ -348,9 +349,8 @@ try {
   console.log('[persistence] IndexedDB-disabled client retains memory counts and exports CSV.');
 
   if((await page.locator('html').getAttribute('lang'))!=='en')await page.locator('#languageButton').click();
-  assert.equal(await page.locator('#pageTitle').textContent(), 'Count crossings');
-  assert.equal(await page.locator('#brandName').textContent(),'Passage Counter');
-  assert.equal(await page.locator('#versionBadge').textContent(),'v1.1.0');
+  assert.equal(await page.getByRole('heading',{level:1}).textContent(),'Passage Counter');
+  assert.equal(await page.locator('#helpVersion').textContent(),expectedVersion);
   assert.equal(await page.locator('#languageButton').textContent(),'JA');
   assert.match(await page.locator('#languageButton').getAttribute('aria-label'),/Japanese/);
   assert.match(await page.locator('.local-badge').textContent(),/local processing/i);
@@ -385,7 +385,7 @@ try {
       null, {timeout:90_000});
     assert(await localPage.locator('#cameraFeed').evaluate(video=>video.videoWidth>0),
       filename+': local-file camera has no video');
-    await localPage.waitForFunction(() => /\bfps\b/.test(document.querySelector('#detectorInfo')?.textContent ?? ''),null,{timeout:30_000});
+    await localPage.waitForFunction(() => /^\d+(\.\d+)? fps$/.test(document.querySelector('#detectorInfo')?.textContent ?? ''),null,{timeout:30_000});
     console.log('[smoke] Direct local '+filename+' launched embedded AI and camera.');
     await localPage.close();
   }

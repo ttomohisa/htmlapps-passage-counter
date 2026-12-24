@@ -1,6 +1,4 @@
-// Browser Kitty header/hero contract, grounded in the current PDF Fill & Sign
-// and Wi-Fi Share pages: compact sticky header, brand/version, language toggle,
-// SVG help, single local badge and a responsive intro.
+// Browser Kitty header, visible workspace entry, responsive typography and desktop privacy badge.
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {createServer} from 'node:http';
@@ -46,8 +44,7 @@ try{
           iconWidth:icon.getBoundingClientRect().width,buttonWidth:rect.width,
           buttonHeight:rect.height};
       })(),
-      version:document.querySelector('#versionBadge').textContent,
-      text:document.querySelector('#pageTitle').textContent
+      singleHeading:document.querySelectorAll('h1').length===1&&brand.matches('h1#brandName')
     };
   });
   assert.equal(design.sticky,'sticky','Non-sticky BK header at '+width);
@@ -59,21 +56,38 @@ try{
   assert.equal(design.helpStyle.background,'rgba(0, 0, 0, 0)','Header Help needs transparent background');
   assert.equal(design.helpStyle.iconWidth,20,'Header Help must use the Wi-Fi Share 20px SVG');
   assert(design.helpStyle.buttonWidth>=44&&design.helpStyle.buttonHeight>=44,'Header Help tap target must be 44px');
-  assert.equal(design.version,'v1.1.0');
+  assert(design.singleHeading,'One primary heading names the app');
+  assert.equal(await page.locator('.app-header #versionBadge').count(),0);
   assert(design.scrollWidth<=width+1,'Horizontal overflow at '+width+'px');
   assert(design.brand.right<=design.actions.left+2,'Header action overlaps app name at '+width);
   assert.equal(await page.locator('.local-badge').isVisible(),width>820,'Local badge hidden on phones');
   if(width>820)assert(design.badge.top>=design.hero.top-1 &&
-    design.badge.right<=design.hero.right+1 &&
+    Math.abs(design.badge.right-design.hero.right)<=2 &&
     design.badge.bottom<=design.hero.bottom+1,
     'Local processing badge escapes the introductory block at '+width);
+  let headingStyle;
   for(const lang of ['en','ja']){
     if((await page.locator('html').getAttribute('lang'))!==lang)await page.locator('#languageButton').click();
     assert.equal(await page.locator('html').getAttribute('lang'),lang);
     assert.equal(await page.locator('#brandName').textContent(),lang==='en'?'Passage Counter':'通過カウンター');
     assert.equal(await page.locator('#languageButton').textContent(),lang==='en'?'JA':'EN');
     assert.match(await page.locator('.local-badge').textContent(),lang==='en'?/local processing/i:/完全ローカル処理/);
-    assert((await page.locator('#pageTitle').textContent()).trim().length>8);
+    const title=await page.locator('h1#brandName').evaluate(el=>{
+      const text=document.createRange();text.selectNodeContents(el);
+      const box=el.getBoundingClientRect(),actions=document.querySelector('.header-actions').getBoundingClientRect();
+      return {type:[getComputedStyle(el).fontFamily,getComputedStyle(el).fontSize],
+        visible:[...text.getClientRects()].every(r=>r.left>=box.left-1&&r.right<=box.right+1&&r.right<=actions.left+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1)};
+    });
+    assert(title.visible,'Clipped header title at '+width+' / '+lang);
+    if(headingStyle)assert.deepEqual(title.type,headingStyle,'JA and EN heading typography must match');else headingStyle=title.type;
+    for(const id of ['#helpButton','#languageButton']){
+      const box=await page.locator(id).boundingBox();assert(box&&box.width>=44&&box.height>=44,'Header action tap target: '+id);
+    }
+    // Source selection and the first action belong on the first screen in either language.
+    for(const id of ['#sourceMode','#cameraStart']){
+      const b=await page.locator(id).boundingBox();
+      assert(b&&b.y>=design.header.bottom-1&&b.y+b.height<=750&&b.x>=0&&b.x+b.width<=width+1,'Initial '+id+' unreachable at '+width+' / '+lang);
+    }
     assert(await page.locator('#helpButton').getAttribute('aria-label'));
     assert(await page.locator('#languageButton').getAttribute('aria-label'));
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),
@@ -82,11 +96,11 @@ try{
       await page.screenshot({path:'dist/screenshots/'+lang+'-'+width+'.png',fullPage:true});
   }
   assert.deepEqual(errors,[],'Browser errors at width '+width);
-  console.log('[header] '+width+'px bilingual/brand/help/hero/overflow passed');
+  console.log('[header] '+width+'px bilingual/brand/help/badge/overflow passed');
   await context.close();
  }
 }finally{
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));
 }
-console.log('[header] PASS: Browser Kitty header and hero responsive visual geometry');
+console.log('[header] PASS: Browser Kitty header and local badge responsive visual geometry');

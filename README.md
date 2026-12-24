@@ -8,25 +8,11 @@
 
 Passage Counter is a Browser Kitty tool for counting **person-crossing events in two directions (A→B and B→A)**, using a live fixed camera or a video already on the device. It is delivered as one HTML file and does not require an account, installation or video uploads.
 
-**v1.0.0 verification:** Browser/CSV/standalone tests and the actual Cloudflare Preview CSP/model startup have passed. **30-minute physical-device tests and accuracy evaluation on 100+ real crossings are explicitly Future Work**, not achieved claims. MediaPipe maintainers' published **Apache 2.0 default covering source and models** provides a strong redistribution basis for the existing EfficientDet-Lite0 int8 (no contrary exception found). The exact npm WASM's corresponding source and full transitive NOTICE mapping remain unverified. On 2026-10-16 the owner approved a **risk-managed GO** for these unchanged binary hashes (not legal clearance). [Release decision](docs/RELEASE_READINESS_v1.0.0.md) · [Future Work](docs/FUTURE_WORK.md) · [Licensing and CSP audit](docs/LICENSING_CSP_AUDIT_2026-10-13.md)
-
-## Changes in v1.1.0
-
-- Phone counts, correction buttons and preview are grouped together. The bottom dock shows pause or resume, finish and settings; desktop keeps counts beside the preview.
-- Only A/B side markers remain over the image. Processing speed is shown in fps, and the local-processing header badge is hidden on phones.
-- Crossing-position +1 feedback, latest direction and foot-point placement guidance.
-- Calibration reports measured samples, speed and counts for comparison with observed traffic.
-- Video defaults to sequential samples every 0.1 seconds. This does not analyze every frame, may miss brief crossings and may take longer than playback. The existing playback analysis mode remains available.
-- Horizontal, vertical and center line presets. Percentage-based counting-area boundaries filter tracked foot points while the model still processes the full image.
-- Separate directional bars, hatched missing periods, a ZIP containing all three CSVs and copyable results.
-
-Video time buckets use actual analysis time, not media positions. Physical-device endurance and field accuracy evaluation remain incomplete.
-
 ## Live demo
 
 ### [Open Passage Counter on GitHub Pages](https://ttomohisa.github.io/htmlapps-passage-counter/)
 
-GitHub Pages deploys from `main`. Verify the displayed version and current deployment status when checking a specific release.
+GitHub Pages deploys from `main`. Check the version under **About this app** and current deployment status when checking a specific release.
 
 Opening the hosted page downloads its HTML. Once loaded, person detection, camera frames and selected videos are processed locally on the device, not uploaded to a server.
 
@@ -73,6 +59,14 @@ Both are self-contained HTML files. The build also creates **passage-counter.htm
 
 ## How to use
 
+Choose **Camera** or **Local video** at the top. On a phone, the same file can also be selected with **Choose from files**. Drag the line or either endpoint to place it; a highlight shows which part you are holding. With the preview focused, the arrow keys move the entire line (hold Shift for a larger step).
+
+The source controls show whether the app is waiting for camera permission, opening a video or preparing the built-in model. No crossings are counted yet. **Cancel setup** also stops an open camera. To try again, start the camera or select the video again. In compatibility mode, controls may respond slowly for a moment while the model starts.
+
+On desktop, the tally scrolls with the page when settings and exports are open, so it never covers the records below. During a focused live session the tally stays beside the preview. On a narrow screen, use the bottom bar for counting controls. Help follows the same layout: it points to the file picker or drop area, the correction controls and the way to open records that you see on screen.
+
+**How to use & notes → About this app** lists the version, MIT license and actual UTC build time, including offline. Close Help with ×, Escape or a click outside it.
+
 1. **Choose a source.** Fix your camera in position and select Start camera, or select Local video and choose a file from your device.
 2. **Position the counting line.** Drag the line itself to translate it; adjust length and angle with the end circles. Reverse A/B if necessary.
 3. **Verify the setup (camera mode only).** Run the 30-second check to confirm that detection and direction make sense. Trial events are excluded from the actual count. Moving the line requires another check.
@@ -80,9 +74,20 @@ Both are self-contained HTML files. The build also creates **passage-counter.htm
 5. **Correct mistakes.** Use the tile's −1/+1 controls for missed or extra events, and Undo beside the total for the last manual correction.
 6. **Pause, finish and export.** Save Events CSV, Summary CSV and Time buckets CSV when needed.
 
+### Counts only
+
+During a session, select **Counts only** above the preview to show the two direction totals without displaying the footage. The source and counting state remain visible. A live camera stays on when counts are paused; **Stop camera** or **Finish** stops it. Corrections, Undo, duration and missing coverage use the same session.
+
+**Show preview** returns to the video and setup without starting, resuming or resetting anything. Completing a local video does not reveal its last frame automatically. Reloads and restored sessions start in the usual workspace without automatic camera access. Leaving the tab still interrupts counting. If the preview is playing in picture-in-picture, close the floating video before entering Counts only.
+
+![Counts only: paused local video with an Entry correction](assets/counts-only-en.png)
+
+[Phone layout](assets/counts-only-mobile-en.png)
+
 ### Measurement and recovery
 
 - Keep the page visible while counting. A hidden tab, camera interruption or device rotation can interrupt counting. Time that was not observed is recorded as **missing**, not as zero events.
+- If detection fails, the camera or video closes and the counts collected so far remain available. A detection failure during counting produces missing coverage. To continue with the camera, reopen it and repeat the setup check. For video, export any results you need before choosing the file again for a new analysis.
 - Existing session records can be reopened from Saved sessions. Videos and persistent person IDs are not saved, so cameras and original video sources never resume automatically after reload.
 - Video preview allows seeking. When there is a saved analysis, seeking or reanalyzing asks for confirmation before discarding its counts and corrections. Video file bytes are not persisted to IndexedDB.
 - Browser and origin storage are separate: a downloaded file, a hosted Preview and GitHub Pages do not automatically share saved records. Export any data you need to preserve.
@@ -127,6 +132,8 @@ This repository follows Browser Kitty's [htmlapps-template](https://github.com/t
     dist/index.html                  # generated by build
     dist/index.self-extract.html     # generated by build
 
+The [release workflow](.github/workflows/release.yml) publishes when a push to `main` increases `app.config.json`’s version. It tags the version-changing commit, rather than the tip of `main` at job completion. An existing tag is never moved; a published release is not replaced. If publication fails after the build, resolve its reported cause and rerun **only the failed publish job from the original run**. This reuses the same verified artifacts. A full rebuild has a different UTC timestamp and digest; it must not overwrite an existing asset.
+
 The [GitHub Pages workflow](.github/workflows/deploy-pages.yml) is configured to build and publish from main when Pages is enabled. Draft PRs use separate Cloudflare Preview deployments; only the user merges pull requests.
 
 The full requirements, testing and design notes are in [APP_SPEC.md](APP_SPEC.md), the [development plan](DEVELOPMENT_PLAN.md), the [offline verification guide](VERIFY_OFFLINE.md) and the [accuracy evaluation protocol](docs/ADR-007-ACCURACY-EVALUATION.md).
@@ -141,6 +148,10 @@ The full requirements, testing and design notes are in [APP_SPEC.md](APP_SPEC.md
 
 ## Browser requirements and limitations
 
+Video time buckets use actual analysis time, not media positions. Physical-device endurance and field accuracy evaluation remain incomplete.
+
+**v1.0.0 verification:** Browser/CSV/standalone tests and the actual Cloudflare Preview CSP/model startup have passed. **30-minute physical-device tests and accuracy evaluation on 100+ real crossings are explicitly Future Work**, not achieved claims. MediaPipe maintainers' published **Apache 2.0 default covering source and models** provides a strong redistribution basis for the existing EfficientDet-Lite0 int8 (no contrary exception found). The exact npm WASM's corresponding source and full transitive NOTICE mapping remain unverified. On 2026-10-16 the owner approved a **risk-managed GO** for these unchanged binary hashes (not legal clearance). [Release decision](docs/RELEASE_READINESS_v1.0.0.md) · [Future Work](docs/FUTURE_WORK.md) · [Licensing and CSP audit](docs/LICENSING_CSP_AUDIT_2026-10-13.md)
+
 - **WebAssembly SIMD and compressed-data decompression support are required.** The app explains missing capabilities before trying to open the camera.
 - The embedded model is exercised on Windows Chrome and Edge with simulated cameras. Real Windows physical cameras, Android Chrome, iPhone Safari and sustained phone operation require separate validation.
 - Local videos use native browser decoders. Selecting a file does not guarantee that the browser can decode its format.
@@ -148,7 +159,7 @@ The full requirements, testing and design notes are in [APP_SPEC.md](APP_SPEC.md
 - A person crossing both directions produces two crossing events. This is **not unique visitor identification**.
 - Do not use the counts as the sole evidence for safety-critical monitoring, billing or legal reporting.
 - **Future Work:** Actual 100+ independently annotated real crossings, the 95% per-direction precision/recall goal, physical Android/iPhone/Windows tests and 30-minute endurance remain unverified. [Deferred validation plan](docs/FUTURE_WORK.md).
-- **Still blocking release:** Additional compiled JS/WASM third-party NOTICE/covered-source obligations. The model's Apache 2.0 basis is documented by upstream maintainer replies. [Model-license evidence](docs/EFFICIENTDET_MODEL_LICENSE_2026-10-13.md).
+- **Accepted residual risk for the pinned runtime:** The complete compiled JS/WASM third-party NOTICE and corresponding-source mapping remains unverified. This is not a general clearance for other binaries. The model's Apache 2.0 basis is documented by upstream maintainer replies. [Model-license evidence](docs/EFFICIENTDET_MODEL_LICENSE_2026-10-13.md).
 
 The single-file Help dialog includes MediaPipe's full Apache 2.0 text, Eigen's MPL-2.0/BSD notice material, and the application's MIT license. The precise WASM-to-source build mapping remains unverified, especially for MPL source-availability obligations. The owner's documented risk acceptance does not certify legal compliance. [Decision](docs/WASM_GO_RISK_DECISION_2026-10-16.md) · [Compiled runtime audit](docs/MEDIAPIPE_RUNTIME_LICENSE_2026-10-13.md).
 

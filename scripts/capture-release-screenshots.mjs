@@ -9,7 +9,7 @@ const config=JSON.parse(await readFile('app.config.json','utf8'));
 const server=createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'});res.end(html);});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
-const browser=await chromium.launch({channel:'chrome',headless:true});
+const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH,headless:true}:{channel:'chrome',headless:true});
 const records=[];
 try{
  await mkdir('assets',{recursive:true});
@@ -31,7 +31,7 @@ try{
     ctx.fillStyle='#536b5e';ctx.font='14px system-ui';ctx.fillText('SAMPLE VIDEO',16,28);
    }
    draw();recorder.start();const timer=setInterval(draw,83);
-   await new Promise(r=>setTimeout(r,1300));clearInterval(timer);recorder.stop();await done;stream.getTracks().forEach(t=>t.stop());
+   await new Promise(r=>setTimeout(r,3200));clearInterval(timer);recorder.stop();await done;stream.getTracks().forEach(t=>t.stop());
    return Array.from(new Uint8Array(await new Blob(chunks).arrayBuffer()));
   });
   await page.locator('#sourceMode').selectOption('file');
@@ -44,11 +44,23 @@ try{
   await page.locator('#sessionName').fill(lang==='ja'?'サンプル動画・手動補正 +1':'Sample video · manual correction +1');
   await page.locator('#setupOptions').evaluate(e=>e.open=false);
   await page.locator('#beginCount').click();
-  await page.waitForFunction(()=>!document.querySelector('#report').hidden,null,{timeout:25000});
+  await page.locator('#countViewToggle').click();await page.locator('#countViewPause').click();
   await page.locator('#plusA').click();await page.waitForFunction(()=>document.querySelector('#appToast').hidden);
+  const pausedFile='assets/counts-only-'+(width===390?'mobile-':'')+lang+'.png';
+  await page.evaluate(()=>{document.activeElement?.blur();scrollTo(0,0);});
+  assert.equal(await page.locator('#appMain').getAttribute('data-count-view'),'true');
+  assert.equal(await page.locator('#appMain').getAttribute('data-phase'),'paused');
+  assert.equal((await page.locator('#countA').textContent()).trim(),'1');
+  await page.screenshot({path:pausedFile,animations:'disabled'});
+  const pausedImage=await readFile(pausedFile);
+  records.push({file:pausedFile,width,height:900,lang,bytes:pausedImage.length});
+  await page.locator('#countViewResume').click();await page.locator('#countViewReveal').click();
+  await page.waitForFunction(()=>!document.querySelector('#report').hidden,null,{timeout:25000});
   await page.waitForFunction(()=>document.querySelector('#savedList .saved-session small')?.textContent.includes('A→B 1'));
   await page.locator('#outputFilename').fill('passage-counter-sample');
   await page.locator('#outputFilename').press('Tab');
+  // End-of-session notices (for example an unavailable wake lock) are transient.
+  await page.waitForFunction(()=>document.querySelector('#appToast').hidden);
   await page.evaluate(()=>document.activeElement?.blur());
   await page.evaluate(()=>scrollTo(0,0));
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -61,11 +73,12 @@ try{
  }
  await writeFile('assets/SCREENSHOTS.md',[
   '# Passage Counter screenshot provenance','',
-  `Captured from the genuine generated v${config.version} UI using Windows Chrome.`,
+  `Captured from the genuine generated v${config.version} UI using Chromium ${browser.version()} (${process.platform}).`,
   'These are camera-off screenshots of a local synthetic video encoded with MediaRecorder.',
   'The illustrated input says SAMPLE VIDEO. The +1 is a manual correction made with the app button and recorded in the event ledger.',
   'No counts, detection boxes, model scores or runtime states are injected. Any automatic inference is the embedded model processing the sample.',
-  'This demonstrates the video/result workflow and is not evidence of real-person accuracy.',
+  'The counts-only images show a paused local video after the same +1 correction. The result images show that session after resuming and finishing.',
+  'These images demonstrate the workflow, not real-person accuracy.',
   'Capture command: node scripts/capture-release-screenshots.mjs','',
   ...records.map(r=>`- ${r.file}: ${r.width}x${r.height}, ${r.lang}, ${r.bytes} bytes`),''
  ].join('\n'));

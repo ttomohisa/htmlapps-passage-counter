@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.2.0] - 2026-12-23
+
+- Add an optional Counts only view for active sessions. Read/change both direction totals without displaying camera or local-video frames. The source, counting state, gaps, camera stop and return-to-preview controls remain explicit. No change to recording, tracking, storage or export formats.
+
+- Replace colored callout panels with plain instructions and ruled rows in setup, status messages, Help and results. Interruptions, errors and missing coverage keep their text labels.
+- Remove the duplicate introduction; keep the source picker, camera action and phone file-picker fallback up front. Keep the PC privacy indicator in its original upper-right position.
+- Use the local calendar day for the suggested CSV filename as well as the session name. Exported event timestamps are unchanged.
+- Keep the desktop tally in its own grid row while scrolling through settings and exports. Pin it only during focused measurement, where there is no export panel underneath. Keep keyboard focus clear of the fixed phone actions in short viewports.
+- Match Help’s file selection, line control and records directions to the visible workspace. Dragging out of Help while selecting text no longer dismisses it; a click or tap on the backdrop still does.
+- Bring the shared header, desktop footer and Help’s final app-information disclosure in line with Large Print Tiler and PDF Organizer. Version, MIT text, dependency notices and the real UTC build time are available offline.
+- Show which part of camera or video setup is running. Cancel setup stops any acquired camera; a late permission grant cannot reopen it. Model-start errors are separate from media errors, and the source can be tried again without reloading the page.
+- Prepare the detector and process frames in an embedded worker where supported. Keep the local compatibility path and warn when its startup may temporarily slow the controls. No model download, simulated progress percentage or change to the stored session format.
+- Stop the source on detector failure or an unresponsive worker frame, preserve collected counts and mark counting time since the failed frame request as missing. Require source setup again rather than resuming a failed detector; keep CSV export available.
+- Distinguish the line or endpoint being held without changing its hit area, keyboard movement, counting or storage. Reduce decoration around the counters and group line presets together.
+- Publish a release for a version-increasing main push, with a tag fixed to the release commit.
+
 ## [1.1.0] - 2026-11-07
 
 - Add measurement focus view, safe-area phone controls, crossing feedback and foot-point guidance.
@@ -12,9 +28,9 @@
 - Allow another camera setup test after editing the counting line during an interrupted session.
 - Preserve embedded assets, correction audit records and all existing field-verification limitations.
 
-## Unreleased
+### Earlier shared-shell changes (superseded in 1.2.0)
 
-- Hide only the informational page footer at the existing 610px compact-phone breakpoint. Move its existing literal v1.0.0 to the final Help paragraph after all embedded license notices. Keep live detector diagnostics beside the video and preserve header version and detailed privacy text. Standardize the exact local-processing badge to “Fully local processing”.
+- The earlier shell hid its informational footer on compact phones and put a version paragraph after the offline notices. Version 1.2.0 replaces that paragraph and the header version badge with the expandable app-information section.
 
 ## 2026-10-16 — v1.0.0 licensing disposition (no runtime change)
 
