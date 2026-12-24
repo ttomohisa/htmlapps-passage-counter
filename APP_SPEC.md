@@ -71,7 +71,7 @@
 - 製品名「Passage Counter / 通過カウンター」。
 - 説明: 「カメラを固定し、線を横切った人数を方向別に数えます。映像は保存・送信しません。」（通信監査完了後の製品文言）。
 - 主ボタン「カメラを開始」。副ボタン「前回の記録を見る」、動画入力搭載時のみ「動画から計測」。
-- 内包モデル展開と推論初期化時は「準備中」と表示。ダウンロード中という誤解を招かない。
+- 入力欄のそばに、カメラ許可待ち／映像の開始、動画の確認、内蔵モデルの展開・起動のうち、実際に進行中の処理を表示する。ダウンロードや架空の進捗率・残り時間を表示しない。「準備を中止」で計測せずに戻り、取得済みのカメラを解放する。ブラウザの許可画面自体をアプリが閉じるとは限らない。中止後に届いた許可は破棄し、そのストリームも停止する。
 - カメラ未許可、カメラなし、WASMロード失敗等では原因・次の操作を提示。
 
 ### 3.2 設定画面
@@ -109,8 +109,11 @@
 ### 3.5 UI/処理状態
 
 ```text
-initial → loading_local_assets → ready → camera_request → configuring
-  → testing（任意）→ counting ↔ paused → finished → reviewed
+initial → camera_permission → camera_preview ─┐
+        → local_video_metadata ──────────────┴→ embedded_model_setup → ready / configuring
+  → camera_setup_check（カメラのみ）→ counting ↔ paused → finished → reviewed
+
+入力準備中 → 中止 → 入力を選び直せる状態
 
 exception: unsupported / camera_denied / runtime_error / interrupted / storage_error
 ```
@@ -123,7 +126,7 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 
 ## 4. 人物検出・追跡・通過判定
 
-**v0.6.0 Draft運用基準:** AI推論は端末内で1件ずつ実行し、過去のフレームをキューに溜めない。実行時間に応じて推論間隔を105〜225msの範囲で動的調整し、fps・処理時間などの技術数値は詳細表示へ移す。長時間の極端な処理低下はカウント精度を保証できないため、中断・欠測として残す。見た目はBrowser Kitty共通ヘッダー、言語ワンタップ切替、ローカル処理の事実表示に合わせる。Worker/OffscreenCanvasは未検証の別案として扱い、実装済みと称さない。スマホ実機30分・8fps・人物精度は正式採用前に確認する。[ADR-005](docs/ADR-005-PERFORMANCE-AND-UI.md) に詳細を記録。
+**v0.6.0 Draft運用基準:** AI推論は端末内で1件ずつ実行し、過去のフレームをキューに溜めない。実行時間に応じて推論間隔を105〜225msの範囲で動的調整し、fps・処理時間などの技術数値は詳細表示へ移す。長時間の極端な処理低下はカウント精度を保証できないため、中断・欠測として残す。見た目はBrowser Kitty共通ヘッダー、言語ワンタップ切替、ローカル処理の事実表示に合わせる。v0.6.0時点ではWorker/OffscreenCanvasを採用しなかった。v1.2.0の実行経路は下記「入力とモデルの準備」を参照。スマホ実機30分・8fps・人物精度は正式採用前に確認する。[ADR-005](docs/ADR-005-PERFORMANCE-AND-UI.md) に詳細を記録。
 
 
 ### 4.1 検出器
@@ -237,7 +240,7 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 
 ### 6.2 エンジン選定の関門
 
-1. 第一候補のMediaPipe Tasks Visionは`ObjectDetector.createFromModelBuffer()`を使い、モデルバッファで初期化する。ローダー/WASMの指定には`WasmFileset`を使用する。
+1. MediaPipe Tasks Visionは`ObjectDetector.createFromOptions()`に内包したモデルバッファ（`baseOptions.modelAssetBuffer`）とWASM・ローダーのローカルURLを渡して初期化する。
 2. `wasmLoaderPath` / `wasmBinaryPath`にHTML内生成URL等を指定できるか、実際のライブラリ版・CSP・`file://`・HTTPS環境で検証。
 3. MediaPipeの公式Privacy Noticeは性能/利用指標の送信を説明している。**Web版が実際に何を通信するかは計測して確認**し、送信を止められない版は採用禁止。
 4. 内包・通信ゼロ・CSP・主要スマホで成立しない場合は、ONNX Runtime Web等の代替推論基盤へ切り替える。その際も**モデルとWASMを完全内包**する。ONNX Runtime Webには`wasmBinary`でWASMバイナリを指定する選択肢があるが、選定モデルとの互換性・実行性能は別途検証する。
@@ -373,6 +376,13 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 
 **固定の決定:** 単一HTML内包・外部通信0は、どのバージョンでも延期・緩和不可。実装時のPR作成は可能だが、マージはユーザー本人が行う。
 
+## 入力とモデルの準備 (v1.2.0)
+
+- カメラは明示的に開始した後、端末の動画はファイル選択後に準備する。対応環境ではHTML内蔵のWorkerでモデルとWASMを展開し、検出器の起動・推論を行う。Workerを起動しただけで準備完了とはしない。初期化用の映像は件数や履歴に含めない。Workerの起動応答を待つ上限は120秒。カメラの許可を待つ時間や、互換経路の同期処理に対する応答時間保証ではない。
+- Workerで映像処理できない環境には、同じ内蔵モデルを使う主スレッドの互換経路を残す。その場合は画面操作が一時的に遅くなり得ることを表示する。どの端末でも応答時間が一定、または起動が速くなるという保証はしない。
+- 準備の中止や入力切り替え後に、古い処理が新しい入力の表示・カメラ・件数を変更してはならない。モデル準備の失敗と権限拒否・動画読み込みエラーを区別し、失敗後は入力を選び直して再試行できる。
+- Workerによる1フレームの取得・推論は12秒を超えて応答待ちを続けない。検出器の実行に失敗したときは映像とWorkerを解放し、設置チェックを無効にする。計測中なら失敗したフレームの処理開始時点から欠測として記録し、現在の計測件数・CSV出力を保持する。カメラは再起動・設置チェック後に手動再開できる。動画は必要結果の書き出しを案内し、ファイル選択・新規解析が必要。互換経路の同期処理の応答時間は保証しない。
+
 ## Counts-only session view (v1.2.0)
 
 - Opt in only after starting a session. Replace the rendered preview, overlay and setup controls with the two existing totals, correction/Undo actions, elapsed time, source and measurement status, pause/missing duration and immediate reveal, pause/resume, finish and camera stop controls. Source status is independent of the counting state: a paused live camera is still on.
@@ -382,6 +392,7 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 ## Workspace, Help and release metadata (v1.2.0)
 
 - Start directly at the video source. Use one localized app title in the shared sticky header, with the canonical app icon, language button and Help. Do not put a version in the header. At 320px both language titles must fit, without clipping the controls.
+- In the next-action area, setup check, file notes, storage notices and Help, use headings, text and spacing rather than tinted panels with a colored edge. Separate adjacent history rows with a rule. Keep the cause of an interruption and the partial/missing coverage label in text, not just a change in color.
 - Before a source is available the desktop local-processing indicator stays at the upper right of the workspace; keep the existing ≤820px phone badge cutoff. The desktop footer shows version, MIT and a GitHub link; hide the footer at ≤610px. Live diagnostics belong beside the preview.
 - Outside focused measurement, let both rows scroll together on desktop: the tally must never paint over the export panel or intercept its controls. Only focused measurement may pin the tally, with the settings/export row hidden. While the phone action dock is visible, reserve space for the dock and sticky header when scrolling keyboard focus into view.
 - Choose wide versus narrow Help text at the same 820px workspace breakpoint. Mention the extra file picker only at its own breakpoint (≤767px, or a coarse pointer in a viewport ≤600px tall). Privacy, count limitations, both capture-stop actions and the final app information remain available in both layouts.

@@ -28,6 +28,14 @@ This SIMD-only experimental HTML includes the complete AI model, JavaScript modu
 17. v1.0.0 final UI/Help: run node scripts/smoke-help-v1.mjs after the generated standalone build. It checks the real HTML's help header X, Japanese/English content, internal scrolling, locked/restored background and focus, Escape and backdrop at 320x568 through 1280px. It also compares the header container/body edges and horizontal gutters across viewport widths. The full CI repeats camera, local video, crash recovery, CSV and outbound HTTP zero.
 18. Stable v1.0.0 must not be published solely because automatic checks pass. Review the independent real crossing, physical 30-minute device and exact model license gates in docs/RELEASE_READINESS_v1.0.0.md. No factual field evidence has been supplied in this candidate.
 
+## Source and model setup (v1.2.0)
+
+Test both generated HTML files offline. Start a camera, cancel before granting permission, then grant the pending request: no live track should remain and counting must not start. In a fresh run, cancel after the track opens. Select a local video, cancel its preparation and reselect the **same file** without a page reload. Also retry after a model-start failure. Check the source, model and compatibility messages in Japanese and English, including at 320px. No request should leave the device.
+
+On a browser with the worker path, check that Help and Cancel can be used while the detector starts. Test the compatibility path separately: the notice should appear before the synchronous work, but it does not promise the UI stays responsive throughout that work. Neither a simulated camera nor CPU throttling establishes performance on a physical phone.
+
+Inject a detector error or withhold a worker frame reply during counting, including Counts only. Confirm that the source stops, the current counts and exports remain accessible, and the gap begins at the failed frame request, not only at the timeout. Check the localized recovery instructions, and ensure the old detector cannot resume. Camera counting requires fresh setup and a new setup check; video requires file selection and a new analysis. A fixture-induced runtime failure tests recovery, not field reliability.
+
 ## Counts-only check (v1.2.0)
 
 Open each generated HTML directly from disk, with the browser offline and network logging enabled. Start a local video session. Select **Counts only**, pause, make one correction, then Undo. Verify the two totals, elapsed time and missing/paused duration agree with the normal workspace when **Show preview** returns to it. Toggling the view must not reset or resume the session; finishing a masked video must not reveal its last frame. A reload or saved-session restore must open the usual workspace without starting a camera.

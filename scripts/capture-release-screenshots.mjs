@@ -59,6 +59,8 @@ try{
   await page.waitForFunction(()=>document.querySelector('#savedList .saved-session small')?.textContent.includes('A→B 1'));
   await page.locator('#outputFilename').fill('passage-counter-sample');
   await page.locator('#outputFilename').press('Tab');
+  // End-of-session notices (for example an unavailable wake lock) are transient.
+  await page.waitForFunction(()=>document.querySelector('#appToast').hidden);
   await page.evaluate(()=>document.activeElement?.blur());
   await page.evaluate(()=>scrollTo(0,0));
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

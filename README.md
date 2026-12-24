@@ -61,6 +61,8 @@ Both are self-contained HTML files. The build also creates **passage-counter.htm
 
 Choose **Camera** or **Local video** at the top. On a phone, the same file can also be selected with **Choose from files**. Drag the line or either endpoint to place it; a highlight shows which part you are holding. With the preview focused, the arrow keys move the entire line (hold Shift for a larger step).
 
+The source controls show whether the app is waiting for camera permission, opening a video or preparing the built-in model. No crossings are counted yet. **Cancel setup** also stops an open camera. To try again, start the camera or select the video again. In compatibility mode, controls may respond slowly for a moment while the model starts.
+
 On desktop, the tally scrolls with the page when settings and exports are open, so it never covers the records below. During a focused live session the tally stays beside the preview. On a narrow screen, use the bottom bar for counting controls. Help follows the same layout: it points to the file picker or drop area, the correction controls and the way to open records that you see on screen.
 
 **How to use & notes → About this app** lists the version, MIT license and actual UTC build time, including offline. Close Help with ×, Escape or a click outside it.
@@ -85,6 +87,7 @@ During a session, select **Counts only** above the preview to show the two direc
 ### Measurement and recovery
 
 - Keep the page visible while counting. A hidden tab, camera interruption or device rotation can interrupt counting. Time that was not observed is recorded as **missing**, not as zero events.
+- If detection fails, the camera or video closes and the counts collected so far remain available. A detection failure during counting produces missing coverage. To continue with the camera, reopen it and repeat the setup check. For video, export any results you need before choosing the file again for a new analysis.
 - Existing session records can be reopened from Saved sessions. Videos and persistent person IDs are not saved, so cameras and original video sources never resume automatically after reload.
 - Video preview allows seeking. When there is a saved analysis, seeking or reanalyzing asks for confirmation before discarding its counts and corrections. Video file bytes are not persisted to IndexedDB.
 - Browser and origin storage are separate: a downloaded file, a hosted Preview and GitHub Pages do not automatically share saved records. Export any data you need to preserve.

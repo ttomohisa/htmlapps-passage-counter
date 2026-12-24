@@ -121,7 +121,7 @@ try {
     return /計測準備完了|Ready to count/.test(document.querySelector('#statusPill')?.textContent ?? '');
   }, null, { timeout: 90_000 });
   assert(await page.locator('#cameraFeed').evaluate(video => video.videoWidth > 0), 'Camera should provide frames');
-  await page.waitForFunction(() => /\bfps\b/.test(document.querySelector('#detectorInfo')?.textContent ?? ''), null, { timeout: 30_000 });
+  await page.waitForFunction(() => /^\d+(\.\d+)? fps$/.test(document.querySelector('#detectorInfo')?.textContent ?? ''), null, { timeout: 30_000 });
   assert.match(await page.locator('#detectorInfo').textContent(), /^\d+(\.\d+)? fps$/);
   console.log('[perf] Synthetic Chrome camera and bundled model ready after '+(Date.now()-cameraStartMs)+'ms; not a mobile benchmark.');
   assert(await page.locator('#recognitionStatus').isVisible(),'Plain-language recognition status not shown');
@@ -385,7 +385,7 @@ try {
       null, {timeout:90_000});
     assert(await localPage.locator('#cameraFeed').evaluate(video=>video.videoWidth>0),
       filename+': local-file camera has no video');
-    await localPage.waitForFunction(() => /\bfps\b/.test(document.querySelector('#detectorInfo')?.textContent ?? ''),null,{timeout:30_000});
+    await localPage.waitForFunction(() => /^\d+(\.\d+)? fps$/.test(document.querySelector('#detectorInfo')?.textContent ?? ''),null,{timeout:30_000});
     console.log('[smoke] Direct local '+filename+' launched embedded AI and camera.');
     await localPage.close();
   }

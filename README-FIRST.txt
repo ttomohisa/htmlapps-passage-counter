@@ -18,6 +18,7 @@ This repository implements Browser Kitty's Passage Counter, not the starter samp
 - v0.9.0 release-preparation audit and unresolved blockers: docs/RELEASE_READINESS_v0.9.0.md
 - v0.10.0 camera-first UI and drag-the-line interaction: docs/ADR-008-LINE-DRAG-AND-UX.md
 - v1.0.0 candidate help, width, bilingual README and outstanding release gates: docs/RELEASE_READINESS_v1.0.0.md
+- v1.2.0 source/model setup, cancel/retry and Counts only: current README and APP_SPEC.md; see VERIFY_OFFLINE.md for both HTML variants.
 
 Canonical editable source: src/index.template.html
 Build using: scripts/check-powershell-syntax.ps1, then scripts/check-repository.ps1
