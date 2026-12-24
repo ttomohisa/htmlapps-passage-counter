@@ -3774,6 +3774,9 @@ body.help-scroll-locked{
           if(!isCurrent())return;
           endPreparation(preparation);
           state.phase='ready';state.errorKey=null;state.lastInfer=0;inferencePacer.reset();zeroTracks();renderState();
+          // Camera readiness enables line editing before the first asynchronous
+          // detection result. Set the canvas/SVG to their new layout immediately.
+          draw();
           loop();
         }catch(err){
           if(!isCurrent())return;
