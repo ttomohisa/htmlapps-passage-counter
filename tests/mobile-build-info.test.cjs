@@ -1,9 +1,26 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {test}=require('node:test'), assert=require('node:assert/strict'), fs=require('node:fs'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../src/index.template.html'),'utf8');
-function media(bp){const css=html.match(/<style>([\s\S]*?)<\/style>/)[1];const start=css.search(new RegExp('@media\\s*\\(max-width:\\s*'+bp+'px\\)\\s*\\{'));assert.ok(start>=0);const open=css.indexOf('{',start);let depth=1,end=open+1;for(;end<css.length&&depth;end++){if(css[end]==='{')depth++;if(css[end]==='}')depth--;}return css.slice(open+1,end-1);}
-function helpBody(cls){const help=html.match(/<dialog[^>]*id="helpDialog"[^>]*>([\s\S]*?)<\/dialog>/)[1];const start=help.indexOf('<div class="'+cls+'"');assert.ok(start>=0);let depth=0,end=-1;for(const m of help.slice(start).matchAll(/<div\b[^>]*>|<\/div>/g)){depth+=m[0].startsWith('</')?-1:1;if(depth===0){end=start+m.index;break;}}return help.slice(start,end);}
-test('only informational footer hides at existing compact 610px workflow',()=>assert.match(media(610),/(?:^|})\s*footer\s*\{\s*display:\s*none;?\s*\}/));
-test('existing version moves after licenses; live diagnostics remain in workspace',()=>{
- const body=helpBody('help-dialog-body');assert.match(body,/<\/details>\s*<p class="helper" id="helpVersion">v1\.1\.0<\/p>\s*$/);assert.equal(html.split('id="helpVersion"').length-1,1);assert.doesNotMatch(html.match(/<footer>([^]*?)<\/footer>/)[1],/v1\.1\.0/);const main=html.match(/<main\b[^>]*>([^]*?)<\/main>/)[1];for(const id of ['processingSpeed','detectorInfo','statusPill'])assert.match(main,new RegExp('id="'+id+'"'));
+const help=html.match(/<dialog\b[^>]*id="helpDialog"[^>]*>([\s\S]*?)<\/dialog>/)[1];
+test('one bilingual header title; build information stays out of the header and workspace',()=>{
+ const header=html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)[1];
+ assert.match(header,/<h1\b[^>]*id="brandName"/);
+ assert.doesNotMatch(header,/versionBadge|footerVersion|helpVersion|\bv\d+\.\d+/);
+ const main=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+ for(const id of ['processingSpeed','detectorInfo','statusPill'])assert.ok(main.includes('id="'+id+'"'));
+ assert.doesNotMatch(main,/id="(?:helpVersion|helpBuildUtc|pageTitle)"/);
 });
-test('exact local-processing badge uses canonical English, detailed privacy remains distinct',()=>{assert.match(html,/localBadge:'Fully local processing'/);assert.doesNotMatch(html,/localBadge:'Entirely local processing'/);assert.ok(html.includes("footer:'Camera, video and session records are processed on this device and are not uploaded.'"));});
+test('Help ends in an app-info disclosure containing version, license, build UTC and full notices',()=>{
+ const about=help.slice(help.indexOf('id="helpAppInfo"'));
+ assert.match(help,/<details\b[^>]*id="helpAppInfo"[^>]*>/);
+ assert.match(about,/<\/details>\s*<\/div>\s*$/);
+ for(const id of ['helpVersion','helpBuildUtc','embeddedAppMitLicense','embeddedLicenseNotice']){
+  assert.ok(about.includes('id="'+id+'"'));assert.equal(html.split('id="'+id+'"').length-1,1);
+ }
+ assert.match(about,/MIT License/);
+});
+test('local processing indicator and detailed privacy information remain distinct',()=>{
+ assert.match(html,/localBadge:'Fully local processing'/);
+ assert.match(help,/<p\b[^>]*data-i18n="helpPrivacyBody"[^>]*>[^<]*端末内/);
+ assert.match(html,/helpPrivacyBody:'Camera footage,[^']*not sent to a server\./);
+ assert.match(html,/<footer\b[^>]*>[\s\S]*?id="footerVersion"[\s\S]*?<\/footer>/);
+});

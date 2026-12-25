@@ -3,6 +3,8 @@
 Date: 2026-10-11
 Status: **Implemented in v0.6.0 Draft PR #6, pending physical-device release gates**
 
+**Later implementation:** This record describes v0.6.0. In v1.2.0, capable browsers use a bundled worker for detector setup and inference; the synchronous path remains for compatibility. See [the current app spec](../APP_SPEC.md). Physical-device performance is still unverified.
+
 ## UI references actually inspected
 
 The current **main** branch files of:

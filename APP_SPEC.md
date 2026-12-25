@@ -66,14 +66,12 @@
 
 ## 3. ユーザー体験
 
-画面は「映像・準備・計測・結果」の4段階とする。起動時は入力の選択、準備中は実映像と判定線の調整、計測中は方向別件数と補正・一時停止・終了、終了後は結果と書き出しを主操作とする。段階が変わったら新しい画面の見出し（映像選択に戻るときは説明文）へキーボードフォーカスを移す。同じ段階での補正・集計更新では操作位置を維持する。
-
 ### 3.1 初期画面
 
 - 製品名「Passage Counter / 通過カウンター」。
-- 入力を選ぶボタンの前に、映像に引いた線を人が横切った回数を方向別に数えることを一文で説明する。
-- 「カメラを開始」と「動画を選ぶ」を直接操作できる。記録があるときは「保存した計測」に件数を添え、過去の計測を開ける。
-- 内包モデル展開と推論初期化時は「準備中」と表示。ダウンロード中という誤解を招かない。
+- 説明: 「カメラを固定し、線を横切った人数を方向別に数えます。映像は保存・送信しません。」（通信監査完了後の製品文言）。
+- 主ボタン「カメラを開始」。副ボタン「前回の記録を見る」、動画入力搭載時のみ「動画から計測」。
+- 入力欄のそばに、カメラ許可待ち／映像の開始、動画の確認、内蔵モデルの展開・起動のうち、実際に進行中の処理を表示する。ダウンロードや架空の進捗率・残り時間を表示しない。「準備を中止」で計測せずに戻り、取得済みのカメラを解放する。ブラウザの許可画面自体をアプリが閉じるとは限らない。中止後に届いた許可は破棄し、そのストリームも停止する。
 - カメラ未許可、カメラなし、WASMロード失敗等では原因・次の操作を提示。
 
 ### 3.2 設定画面
@@ -83,7 +81,7 @@
 - 既定は画面中央の水平線。線が短すぎる・無効な位置にある場合は計測開始不可。
 - 画面上にA→B/B→Aを矢印と文字で表示。「方向を反転」で入れ替え。方向ラベルは「入店」「退店」等に変更可能。
 - 検出枠・足元追跡点の表示ON/OFF。画面は必要時のみ認識領域を表示。
-- カメラは「30秒チェックを開始」で試行してから「計測を開始」。動画では判定線を置いてすぐに開始できる。テスト件数は本計測へ引き継がない。
+- 「設置をテスト」で試行してから「計測を開始」。テスト件数は本計測へ引き継がない。
 - 設定は端末内保存可能。映像、カメラ個体の固有識別子、人物の画像は保存しない。
 - 判定線は動画フレーム固有の幅・高さに対して**正規化した座標**で保持する。`object-fit`の余白/切り抜き、前面カメラの鏡像表示、端末回転を座標変換で考慮する。
 
@@ -101,19 +99,21 @@
 
 ### 3.4 計測結果画面
 
-- 合計、方向別件数と補正、ZIP保存、新しい計測を先に表示する。内訳、個別CSV、動画の見返し、履歴はそれぞれ開いて使う。
 - セッション名、開始/終了日時、計測モード、壁時計経過・有効時間、欠測区間。
 - 方向別「自動カウント」「手動補正」「確定件数」。
 - 5分/15分/60分の棒グラフ・表。欠測をまたぐ区間は「一部欠測」「欠測」と表示し、0件と混同させない。
 - セッション履歴の閲覧・名前変更・CSV出力・削除。全消去や削除には確認を入れる。
-- CSVは概要・イベント明細・時間帯集計の3種類。初期ファイル名は編集可能。
+- 従来のCSV3種類は概要・イベント明細・解析時刻別の集計。動画の計測では動画内時刻別の集計を独立したCSVでも出力できる。初期ファイル名は編集可能。
 - 顔/映像の保存やエクスポート機能は付けない。
 
 ### 3.5 UI/処理状態
 
 ```text
-映像を選ぶ → 準備（カメラは設置チェック） → 計測 ⇄ 一時停止 → 結果
-保存した計測 → 結果または中断した計測
+initial → camera_permission → camera_preview ─┐
+        → local_video_metadata ──────────────┴→ embedded_model_setup → ready / configuring
+  → camera_setup_check（カメラのみ）→ counting ↔ paused → finished → reviewed
+
+入力準備中 → 中止 → 入力を選び直せる状態
 
 exception: unsupported / camera_denied / runtime_error / interrupted / storage_error
 ```
@@ -126,7 +126,7 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 
 ## 4. 人物検出・追跡・通過判定
 
-**v0.6.0 Draft運用基準:** AI推論は端末内で1件ずつ実行し、過去のフレームをキューに溜めない。実行時間に応じて推論間隔を105〜225msの範囲で動的調整し、fps・処理時間などの技術数値は詳細表示へ移す。長時間の極端な処理低下はカウント精度を保証できないため、中断・欠測として残す。見た目はBrowser Kitty共通ヘッダー、言語ワンタップ切替、ローカル処理の事実表示に合わせる。Worker/OffscreenCanvasは未検証の別案として扱い、実装済みと称さない。スマホ実機30分・8fps・人物精度は正式採用前に確認する。[ADR-005](docs/ADR-005-PERFORMANCE-AND-UI.md) に詳細を記録。
+**v0.6.0 Draft運用基準:** AI推論は端末内で1件ずつ実行し、過去のフレームをキューに溜めない。実行時間に応じて推論間隔を105〜225msの範囲で動的調整し、fps・処理時間などの技術数値は詳細表示へ移す。長時間の極端な処理低下はカウント精度を保証できないため、中断・欠測として残す。見た目はBrowser Kitty共通ヘッダー、言語ワンタップ切替、ローカル処理の事実表示に合わせる。v0.6.0時点ではWorker/OffscreenCanvasを採用しなかった。v1.2.0の実行経路は下記「入力とモデルの準備」を参照。スマホ実機30分・8fps・人物精度は正式採用前に確認する。[ADR-005](docs/ADR-005-PERFORMANCE-AND-UI.md) に詳細を記録。
 
 
 ### 4.1 検出器
@@ -197,7 +197,7 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 | `elapsedMs` | セッション開始からの経過ミリ秒。 |
 | `sourceTimeMs` | 動画ファイルの再生時刻。カメラではnull。 |
 | `direction` | `A_TO_B` / `B_TO_A`。 |
-| `directionLabel` | イベント発生時の方向名。設定変更後もイベントCSVにその値を出力する。 |
+| `directionLabel` | イベント記録時点での方向名。Undoもその記録時の方向名を保持し、元の補正への参照は維持する。以後の名称変更で書き換えない。旧記録に値がない場合は過去の名称を推測せず、A → B / B → A とする。 |
 | `kind` | `auto` / `manual_adjustment` / `undo_adjustment`。 |
 | `delta` | `+1`または`-1`。自動イベントは必ず+1。 |
 | `referenceEventId` | 補正の取り消し時に対象イベントを参照。 |
@@ -207,7 +207,8 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 - 手動補正は消去せず追加イベントとして記録し、Undoは相殺イベントで扱う。
 - IndexedDBへイベント発生時に逐次書き込み、必要に応じ周期チェックポイントを行う。実装上は `SessionV1` を `sessions`、イベント配列を別の `events` オブジェクトストアへ正規化する。同一トランザクションでイベントとセッションの整合性を保つ（[ADR-003](docs/ADR-003-LOCAL-PERSISTENCE.md)）。`pagehide`のみの保存には依存しない。
 - ブラウザクラッシュ時は最後に保存できたイベントまで復帰。停止していた時間は欠測、再開は明示操作。
-- 保存失敗時は未保存イベントをセッション別に保持し、履歴と合計を同じトランザクションで再保存する。成功するまで警告を表示し、メモリ内の結果からCSVを出力できる。
+- 保存できない場合は未保存の記録をセッション別にメモリで保持し、最新の集計・設定と未保存イベントを同一トランザクションで再試行する。成功まで警告を表示し、メモリ内結果からCSV救出を可能とする。保留中の書き込み・再試行・削除を直列化し、削除・リセットが失敗した場合も現在の記録を保持する。書き込みを確認できないまま計測を切り替える場合には未保存データ喪失を警告し、確認後のみ破棄する。ページ終了やクラッシュ後まで未保存データの保持を保証しない。
+- 保存済み件数と保存イベントから再計算した件数の不一致を検出した場合、残っている履歴を表示し、警告する。閲覧・CSV出力に限定し、記録を上書きすることで失われたイベントを復元できたとは扱わない。IndexedDBのバージョン・保存キー・既存CSV列は維持する。
 - 時計の大きな変更を検出し、イベント順序は単調増加時刻と記録順で再現可能にする。
 
 ### 5.3 集計規則
@@ -217,6 +218,7 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 - 入退場の差分を求められても「現場の正確な滞在人数」と断定しない（初期人数、別入口、欠測が不明のため）。
 - 5/15/60分などの集計。タイムゾーンを考慮したローカル表示。
 - 欠測を含む区間に`coverageStatus=partial/missing`を付け、未知の通過を0件と扱わない。
+- v1.3.0では動画の計測記録に限り、解析時刻（既定）とは別に動画内時刻（0からの5/15/60分区間）を選択できる。区間は記録がある場合だけ生成し、既知の動画長の末尾位置は最後の実区間へ集計する。手動補正は記録時の動画位置、Undoは対象補正の区間に反映する。位置が不明・無効、または既知の元動画長を超える記録は独立行にまとめる。区間の符号付き件数を維持し、全区間および不明行の合計は記録の方向別件数に一致する。動画内時刻の集計から有効観測時間や欠測を推定しない。画面は末尾の最大16行、CSVは全行。
 
 ### 5.4 CSV
 
@@ -225,6 +227,7 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 - `session-summary.csv`: セッション名、日時、モデル/アプリ版、計測時間、欠測、方向別件数、自動/補正/確定。
 - `passage-events.csv`: ID、方向、kind、delta、発生時刻、経過時間、動画時刻、参照イベントID。
 - `passage-intervals.csv`: 区間時刻、粒度、有効秒、欠測秒、方向別件数、補正件数、coverageStatus。
+- v1.3.0の動画内時刻別集計は別ファイル `<base>-video-intervals.csv`（UTF-8 BOM、CRLF）。列は `session_id,position_status,video_start_ms,video_end_ms,bucket_minutes,auto_a,manual_a,total_a,auto_b,manual_b,total_b`。position_statusは `located` または `unknown`（後者は開始・終了位置を空欄）。従来の3 CSV・ZIPの名前、列、解析実時刻の意味は変更しない。
 - CSV列識別子は英語で固定（機械可読）。UI説明を日英対応。
 
 ## 6. 単一HTML・WASM・モデル — 絶対要件
@@ -241,7 +244,7 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 
 ### 6.2 エンジン選定の関門
 
-1. 第一候補のMediaPipe Tasks Visionは`ObjectDetector.createFromModelBuffer()`を使い、モデルバッファで初期化する。ローダー/WASMの指定には`WasmFileset`を使用する。
+1. MediaPipe Tasks Visionは`ObjectDetector.createFromOptions()`に内包したモデルバッファ（`baseOptions.modelAssetBuffer`）とWASM・ローダーのローカルURLを渡して初期化する。
 2. `wasmLoaderPath` / `wasmBinaryPath`にHTML内生成URL等を指定できるか、実際のライブラリ版・CSP・`file://`・HTTPS環境で検証。
 3. MediaPipeの公式Privacy Noticeは性能/利用指標の送信を説明している。**Web版が実際に何を通信するかは計測して確認**し、送信を止められない版は採用禁止。
 4. 内包・通信ゼロ・CSP・主要スマホで成立しない場合は、ONNX Runtime Web等の代替推論基盤へ切り替える。その際も**モデルとWASMを完全内包**する。ONNX Runtime Webには`wasmBinary`でWASMバイナリを指定する選択肢があるが、選定モデルとの互換性・実行性能は別途検証する。
@@ -302,7 +305,6 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 - Tab、Enter、Space、Escape操作、線のキーボード微調整、ダイアログフォーカス管理。
 - カウントが高頻度に変わってもスクリーンリーダーが読み上げ続けない制御。
 - 全状態・説明・CSVガイド・ヘルプを日本語/英語に対応。専門用語（WASM/ONNX等）は診断詳細に隔離。
-- ヘルプの目次から「操作手順」「注意事項」「困ったとき」へ移動できる。手順は結果の保存までを扱い、カメラの設置チェック、欠測の意味、保存失敗時のCSV出力、動画の見返しと再解析の違いを説明する。
 
 ## 10. エラーと境界条件
 
@@ -321,18 +323,17 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 | EX-11 | セッション0件 | 「イベントはありません」、欠測の有無も説明。 |
 | EX-12 | 0件で-1補正 | 0未満にできないと説明。 |
 | EX-13 | 動画が非対応/破損 | 読めない理由。ファイル変更・送信なし。 |
-| EX-14 | 動画シーク/ループ | 計測中の位置変更・再解析は結果を消す前に確認。終了後は件数を保持して再生・シークできる。 |
+| EX-14 | 動画シーク/ループ | 再解析確認、トラッカーと結果の再初期化。 |
 | EX-15 | 保存済み記録の削除 | 誤タップ防止の確認。 |
 
 ## 11. ローカル動画入力（v0.5.0で評価）
 
-端末内ファイルはブラウザ標準のデコーダで再生し、`sourceTimeMs` に通過を検出した動画位置を記録する。計測記録には映像を保存しない。[ローカル動画の導入時の設計](docs/ADR-004-LOCAL-VIDEO.md)を参照。
+**2026-10-11 Draft実装:** カメラとの入力切替、端末内ファイル選択・ドラッグ＆ドロップ、ブラウザ標準デコーダ、先頭からの動画通過解析、終了時の停止、実際の `sourceTimeMs` 出力、シーク・再解析前の確認、IndexedDBに動画内容を保存しない構成を実装した。[ADR-004](docs/ADR-004-LOCAL-VIDEO.md) を参照。5/15/60分の時間帯集計は実際に解析を行った時刻を示し、動画内時刻の集計とは区別して案内する。Chrome CIでは実動画の再生・解析経路を検証済み。Android/iOSの実機評価・現場精度評価は未完了で、正式採用判断は保留。
 
 
 - ローカル動画ファイルをブラウザ標準デコーダで開き、1本の線を設置して人物通過数を解析。
 - ファイル内容の送信/永続保存なし。必要な範囲でフレームをデコードし、ファイル全量の無駄なメモリ展開を避ける。
-- `sourceTimeMs`で動画位置を記録。終了後のイベント選択は、その3秒前（最短で先頭）から見返し再生する。見返し中は自動加算を停止する。保存した終了済み計測は元の動画を再選択して見返せる。
-- 動画の時間帯集計は先頭からの5/15/60分区間を既定とし、記録がある区間を表示する。取り消しは元の補正と同じ区間に集計し、動画位置を特定できない記録は独立した行にまとめる。実時刻集計への切り替えに対応し、時間帯CSV・ZIPにも選んだ時間軸を使用する。
+- `sourceTimeMs`で動画位置を記録。未終了の計測でシークした場合や既存の再解析操作では、追跡時系列を初期化する前に結果の破棄確認を行う。終了後の動画見返しは再解析と区別する。
 - MP4/WebM等はブラウザ・OSでデコードできる形式のみ対応。FFmpeg内包/動画変換は別目的なのでv1.0に含めない。
 - **v1.0の追加候補**であり必須中核ではない。条件未達時は開発計画・仕様とUIを明示的に変更して後続版へ延期する。
 
@@ -379,11 +380,41 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 
 **固定の決定:** 単一HTML内包・外部通信0は、どのバージョンでも延期・緩和不可。実装時のPR作成は可能だが、マージはユーザー本人が行う。
 
-## Mobile footer and Help metadata
+## 入力とモデルの準備 (v1.2.0)
 
-- Hide only the informational page footer at the existing 610px compact-phone breakpoint. Move its existing literal v1.0.0 to the final Help paragraph after all embedded license notices. Keep live detector diagnostics beside the video and preserve header version and detailed privacy text. Standardize the exact local-processing badge to “Fully local processing”.
-- Verify JA/EN desktop, breakpoint boundaries, narrow phones and short viewports, including Help final-item reachability, existing scrolling/dismissal, functional controls and repeated localization. No physical serial/camera capability is claimed from synthetic CI tests.
+- カメラは明示的に開始した後、端末の動画はファイル選択後に準備する。対応環境ではHTML内蔵のWorkerでモデルとWASMを展開し、検出器の起動・推論を行う。Workerを起動しただけで準備完了とはしない。初期化用の映像は件数や履歴に含めない。Workerの起動応答を待つ上限は120秒。カメラの許可を待つ時間や、互換経路の同期処理に対する応答時間保証ではない。
+- Workerで映像処理できない環境には、同じ内蔵モデルを使う主スレッドの互換経路を残す。その場合は画面操作が一時的に遅くなり得ることを表示する。どの端末でも応答時間が一定、または起動が速くなるという保証はしない。
+- 準備の中止や入力切り替え後に、古い処理が新しい入力の表示・カメラ・件数を変更してはならない。モデル準備の失敗と権限拒否・動画読み込みエラーを区別し、失敗後は入力を選び直して再試行できる。
+- Workerによる1フレームの取得・推論は12秒を超えて応答待ちを続けない。検出器の実行に失敗したときは映像とWorkerを解放し、設置チェックを無効にする。計測中なら失敗したフレームの処理開始時点から欠測として記録し、現在の計測件数・CSV出力を保持する。カメラは再起動・設置チェック後に手動再開できる。動画は必要結果の書き出しを案内し、ファイル選択・新規解析が必要。互換経路の同期処理の応答時間は保証しない。
 
+## 件数表示と再開 (v1.3.1)
+
+- 幅320pxからの縦画面で、映像を表示したままでも件数専用表示でも、方向別の件数は9桁まで1行で読めるようにする。補正ボタンは縦横44px以上を保つ。
+- 件数専用表示で再開したときは、入力元の状態、カウントの見出し、経過時間が固定バーと重ならないようにする。補正値と記録は維持する。
+- 日英のヘルプで、方向名の変更、保存が復旧しない場合のCSV書き出し、終了済み動画の再選択と見返し、動画内時刻CSVの保存方法を案内する。集計方法、動画の照合方法、保存先は変更しない。
+
+## 終了済み動画の見返し (v1.3.0)
+
+- 終了済み動画の記録にだけ見返しを提供し、件数専用表示では映像を表示しない。記録のある状態での再解析は従来の確認を経る。見返しは別の映像要素を使用し、モデル・推論・計測・イベント履歴・保存内容を変更しない。既存の手動補正に見返し位置を流用しない。
+- 開いている元動画を利用するか、利用者が再選択する。元の動画長が記録されている場合は長さを比較する（許容差250ms）。一致は同一ファイルの証明ではない旨を表示する。元の長さが不明なら明示確認が必要。選択した動画長が不明、互換性がない、読み込みに失敗した場合は既存結果を保持して再選択を案内する。動画内容・ファイル名・Blob URLを永続保存しない。
+- 動画位置が記録されたイベントを50件ずつ一覧表示し、選択した記録時刻（または最大3秒前）へ移動して一時停止する。スマホ向けの動画選択の代替ボタンも用意する。範囲外の位置はエラーとし、誤った位置を表示しない。閉じる・記録切替・入力解放・ページ終了で専用映像を解放する。非表示タブでの見返し再生は停止する。
+
+## Counts-only session view (v1.2.0)
+
+- Opt in only after starting a session. Replace the rendered preview, overlay and setup controls with the two existing totals, correction/Undo actions, elapsed time, source and measurement status, pause/missing duration and immediate reveal, pause/resume, finish and camera stop controls. Source status is independent of the counting state: a paused live camera is still on.
+- The media element and analysis are not restarted, reparented, changed or persisted by toggling the view. The view is never saved. Keep a completed file’s last frame hidden until the operator chooses Show preview. New and restored sessions use the normal workspace. Do not enter the view if the video is in native picture-in-picture.
+- Maintain normal hidden-tab interruptions and coverage intervals; do not turn missing coverage into zero crossings. Corrections and exports use the existing ledger and schema.
+
+## Workspace, Help and release metadata (v1.2.0)
+
+- Start directly at the video source. Use one localized app title in the shared sticky header, with the canonical app icon, language button and Help. Do not put a version in the header. At 320px both language titles must fit, without clipping the controls.
+- In the next-action area, setup check, file notes, storage notices and Help, use headings, text and spacing rather than tinted panels with a colored edge. Separate adjacent history rows with a rule. Keep the cause of an interruption and the partial/missing coverage label in text, not just a change in color.
+- Before a source is available the desktop local-processing indicator stays at the upper right of the workspace; keep the existing ≤820px phone badge cutoff. The desktop footer shows version, MIT and a GitHub link; hide the footer at ≤610px. Live diagnostics belong beside the preview.
+- Outside focused measurement, let both rows scroll together on desktop: the tally must never paint over the export panel or intercept its controls. Only focused measurement may pin the tally, with the settings/export row hidden. While the phone action dock is visible, reserve space for the dock and sticky header when scrolling keyboard focus into view.
+- Choose wide versus narrow Help text at the same 820px workspace breakpoint. Mention the extra file picker only at its own breakpoint (≤767px, or a coarse pointer in a viewport ≤600px tall). Privacy, count limitations, both capture-stop actions and the final app information remain available in both layouts.
+- In Help, keep the scrollable body, ×/Escape/backdrop dismissal (not a drag from the dialog onto its backdrop), focus and background-scroll restoration. The last disclosure in either language contains the numeric version (the footer keeps its v prefix), MIT, and UTC build time from the embedded build manifest (displayed to minutes; ISO timestamp available in the time element), with the full app license and dependency/model notices available offline.
+- Show a contact highlight while dragging an editable line/endpoint, without altering geometry, pointer capture, keyboard moves or counting. Do not remove the native video file input or the mobile alternate picker. Idle source selection must not hide input errors. If the user switches inputs or opens another session during camera startup, a late permission grant must stop its tracks without attaching to the new view.
+- A version-increasing main push is the release boundary; label that commit, never move an existing tag and never replace an already published release. Pages builds from main separately. See the release workflow for retry rules.
 
 ## v1.1.0 operation improvements (2026-11-07)
 
@@ -392,7 +423,7 @@ exception: unsupported / camera_denied / runtime_error / interrupted / storage_e
 - Calibration reports actual samples, processing speed, directional test counts and a request to compare with observed crossings. No crossings does not distinguish no traffic from missed detection; no accuracy score is inferred.
 - Local video defaults to sequential 100 ms samples, including frame zero and the last decodable position. Processing waits for each seek and inference; this is not every-frame analysis or a guarantee against misses. Existing playback analysis remains selectable. Unknown duration falls back explicitly to playback mode. Pause, finish, source replacement and hidden tabs invalidate in-flight seeks.
 - Line placement offers horizontal/vertical/center presets. An optional rectangle is defined by left/right/top/bottom percentages (minimum 5% width/height); only foot points inside it enter tracking. The model still sees the full image. Leave observation space on both sides of the line. Invalid fields prevent starting. Area and method are recorded in configuration segments and restored when reviewing a session.
-- Timeline bars show directions separately. Wall-clock buckets show partial or missing coverage using hatching and text. Video-time buckets show event counts.
+- Timeline bars show directions separately; partial/missing buckets use hatching plus the existing text. For video, buckets continue to represent analysis wall-clock time, not media time.
 - Result summary includes final directional counts, active/missing duration and manual correction action count. Three existing BOM CSV exports can also be downloaded together in a native stored ZIP. A copy action exposes selectable text if Clipboard API access fails. No video is exported.
 - Existing unverified physical device/30-minute/100+ real crossing accuracy gates remain open. No dependency, model or CSP permission is changed.
 

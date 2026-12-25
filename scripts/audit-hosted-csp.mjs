@@ -2,13 +2,18 @@
 // CSP while initializing Passage Counter's exact bundled model with a fake
 // camera. Page content and input data are not uploaded by this audit.
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {chromium} from '../.smoke/node_modules/playwright/index.mjs';
 
-const source={
-  label:'Cloudflare PR #10 Preview',
-  url:process.env.PASSAGE_COUNTER_CLOUDFLARE_URL ||
-    'https://r1413462956-pr-10-bk-previews.ttomohisa.workers.dev/'
+// The optional historical workflow still targets the PR #10 / v1.0.0 pair.
+const historicPreview='https://r1413462956-pr-10-bk-previews.ttomohisa.workers.dev/';
+const source={label:'Cloudflare Preview',url:process.env.PASSAGE_COUNTER_CLOUDFLARE_URL || historicPreview};
+const expectedVersion=source.url===historicPreview?'v1.0.0':
+ 'v'+JSON.parse(await readFile(new URL('../app.config.json',import.meta.url),'utf8')).version;
+// Reports use tag notation even when Help displays the version as a plain number.
+const asTag=value=>{
+ const match=/^v?(\d+\.\d+\.\d+)$/.exec(String(value??'').trim());
+ return match?'v'+match[1]:null;
 };
 const pages={
   label:'GitHub Pages (not a v1 candidate deployment)',
@@ -45,11 +50,15 @@ for(const site of [source,pages]){
   // Attribute quoting is double-quoted here; never stop at internal apostrophes.
   entry.metaCsp=metaTag.match(/\bcontent="([^"]*)"/i)?.[1]||
     metaTag.match(/\bcontent='([^']*)'/i)?.[1]||null;
-  entry.documentVersion=(html.match(/id=["']versionBadge["'][^>]*>\s*(v\d+(?:\.\d+){2})/)||[])[1]||null;
+  // Older published releases put their version in the header, newer ones in Help.
+  const manifestLine=html.match(/^\s*const BUILD_MANIFEST = (\{.*\});\s*$/m);
+  const embeddedVersion=manifestLine&&JSON.parse(manifestLine[1]).app?.version;
+  const visibleVersion=html.match(/id=["'](?:helpVersion|versionBadge)["'][^>]*>\s*(v?\d+(?:\.\d+){2})\s*</)?.[1];
+  entry.documentVersion=asTag(embeddedVersion??visibleVersion);
   entry.hasRuntimeInlineHtml=/<main[\s>]/i.test(html)&&/<script[\s>]/i.test(html);
   entry.htmlBytes=Buffer.byteLength(html);
   entry.probeInterpretation=response.status!==200?'NOT_HTTP_200':
-    entry.documentVersion!=='v1.0.0'?'NON_CANDIDATE_OR_STALE':
+    entry.documentVersion!==expectedVersion?'NON_CANDIDATE_OR_STALE':
     entry.metaCsp?'META_CSP_OBSERVED':'NO_META_CSP';
   entry.cspDirectives={
     headerConnectSrc:getDirective(entry.contentSecurityPolicyHeader,'connect-src'),
@@ -67,8 +76,8 @@ for(const site of [source,pages]){
 }
 const main=results[0];
 if(main.httpStatus!==200)throw Error('Cloudflare Preview did not return HTTP 200');
-assert.equal(main.documentVersion,'v1.0.0',
- 'Cloudflare Preview is not serving the current Passage Counter v1.0.0');
+assert.equal(main.documentVersion,expectedVersion,
+ 'Cloudflare Preview is not serving the expected Passage Counter '+expectedVersion);
 assert(main.metaCsp,'Hosted HTML lacks inline CSP meta tag');
 assert(/connect-src\s+blob:\s*(;|$)/.test(main.metaCsp),'Missing outbound-network-blocking connect-src');
 assert(/worker-src\b[^;]*blob:/.test(main.metaCsp),'Embedded loader blob worker CSP missing');
@@ -105,8 +114,8 @@ try{
  });
  const res=await page.goto(source.url,{waitUntil:'domcontentloaded',timeout});
  assert.equal(res?.status(),200);
- actualPageVersion=await page.locator('#versionBadge').textContent();
- assert.equal(actualPageVersion,'v1.0.0');
+ actualPageVersion=asTag(await page.locator('#helpVersion, #versionBadge').last().textContent());
+ assert.equal(actualPageVersion,expectedVersion);
  await page.locator('#cameraStart').click();
  await page.waitForFunction(()=>{
   const phase=document.querySelector('#appMain')?.dataset.phase;
@@ -121,7 +130,7 @@ try{
  if(browser)await browser.close();
 }
 // Probe the *currently* published GitHub Pages page independently, even if it
-// is a different version than our v1.0.0 Preview. Record it as a separate
+// is a different version than the candidate Preview. Record it as a separate
 // deployment, never conflate the findings with the code under review.
 let pagesBrowserReport={version:results[1].documentVersion,
   status:'NOT_CHECKED'};
@@ -149,7 +158,7 @@ if(results[1].httpStatus===200 && results[1].metaCsp){
    if(/^https?:\/\//.test(url)&&!url.startsWith(origin+'/'))network.push(url);
   });
   await page.goto(pages.url,{waitUntil:'domcontentloaded',timeout:65000});
-  const version=await page.locator('#versionBadge').textContent({timeout:10000});
+  const version=asTag(await page.locator('#helpVersion, #versionBadge').last().textContent({timeout:10000}));
   let phase='NOT_RUN';
   if(await page.locator('#cameraStart').count()){
    await page.locator('#cameraStart').click();
@@ -184,7 +193,7 @@ const report={
   'Absent HTTP CSP header does not mean absent CSP when an enforcing HTML meta CSP is present.',
   'HTTP CSP header and meta CSP are cumulative: a restrictive header can break the app even when its meta looks valid.',
   'No QA here establishes every possible browser/device/feature; mobile physical tests are future work.',
-  'GitHub Pages may be 404 or show a different main version; do not claim current v1.0.0 validation for stale pages.',
+  'GitHub Pages may be 404 or show a different main version; do not claim current candidate validation for stale pages.',
   'Cloudflare PR Preview is separate from Browser Kitty main production site, which is not being changed.'
  ]
 };

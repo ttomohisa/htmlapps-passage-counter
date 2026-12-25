@@ -1,103 +1,88 @@
-// Exercise the application's write queue with deterministic transaction failures.
+// Run the exact application's retry queue with controllable transaction failures.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-
 const html=readFileSync('src/index.template.html','utf8');
 const between=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end));
-const records=new Map(), snapshots=new Map();
-let failuresRemaining=2;
-let failDelete=false,listReads=0;
-let now=Date.now();
-const controls={
-  sessionStore:{async write(session,events){
-    if(failuresRemaining>0){failuresRemaining--;throw Error('Temporary storage failure');}
-    for(const event of (Array.isArray(events)?events:events?[events]:[])){
-      assert.equal(event.sessionId,session.sessionId);
-      records.set(event.eventId,event);
-    }
-    snapshots.set(session.sessionId,session);
-  },async list(){listReads++;return [...snapshots.values()];},async deleteSession(id){
-    if(failDelete)throw Error('Delete failed');
-    snapshots.delete(id);
-    for(const [key,event] of records)if(event.sessionId===id)records.delete(key);
-  }},
-  state:{startTime:1},timeline:{checkpoint(){}},line:[],countName:()=>controls.label,
-  label:'Entrance',$:()=>({value:'Test',dataset:{}}),tr:k=>k,
-  renderSavedSessions(){},console:{warn(){}},Date:class extends Date {static now(){return ++now;}}
+const records=new Map(),snapshots=new Map(),messages=[];
+let failWrites=0,failDelete=false,reads=0;
+const ctx={
+ sessionStore:{
+  async write(session,events){
+   if(failWrites>0){failWrites--;throw Error('Temporary transaction failure');}
+   for(const event of events){assert.equal(event.sessionId,session.sessionId);records.set(event.eventId,event);}
+   snapshots.set(session.sessionId,session);
+  },
+  async deleteSession(id){
+   if(failDelete)throw Error('Delete aborted');
+   snapshots.delete(id);for(const [key,event] of records)if(event.sessionId===id)records.delete(key);
+  },
+  async list(){reads++;return [...snapshots.values()];}
+ },
+ state:{startTime:1,phase:'done',historyMismatch:false},
+ timeline:{checkpoint(){},transition(){}},
+ line:[],countName:()=>ctx.label,label:'Entrance',
+ $:()=>({value:'Example',dataset:{}}),tr:key=>key,renderSavedSessions(){},console:{warn(){}},
+ AppConfirm:{ask:async ({message})=>{messages.push(message);return ctx.approve;}},
+ pauseCount(){ctx.state.phase='paused';},
+ approve:true
 };
-const app=vm.runInNewContext('(()=>{'+
-  between('// LEDGER:BEGIN','// LEDGER:END')+
-  '\nconst ledger=createCountingLedger(countName);'+
-  between('let currentSession=null','function transitionSession(')+
-  between('async function refreshSavedSessions(','function renderSavedSessions(')+
-  between('function exportCsv(','function exportSummary(')+
-  `return {start(id){currentSession={sessionId:id,sourceType:'camera'};ledger.reset();},
-    auto(){return queueSnapshot(ledger.auto('A_TO_B',10));},queueSnapshot,exportCsv,deleteSessionRecord,
-    refreshSavedSessions,list:()=>savedSessions};
-  })()`,controls);
-app.start('s1');
-const first=app.auto();
-controls.label='Hall';
-const second=app.auto();
-await Promise.all([first,second]);
-assert.ok(controls.state.storageFailure);
-assert.equal(records.size,0);
-assert.equal(listReads,0);
-await app.queueSnapshot();
-await app.queueSnapshot();
-assert.equal(controls.state.storageFailure,null);
-assert.equal(snapshots.get('s1').counts.a,2);
-assert.equal(listReads,1,'Recovery must refresh the saved list exactly once');
-assert.equal(app.list()[0].counts.a,2);
-assert.deepEqual([...records.values()].map(e=>[e.ordinal,e.directionLabel]),[[1,'Entrance'],[2,'Hall']]);
-assert.deepEqual(Array.from(app.exportCsv(true).slice(1),r=>r[3]),['Entrance','Hall']);
-
-failuresRemaining=1;
-await app.auto();
-app.start('s2');
-await app.auto();
-assert.equal([...records.values()].filter(e=>e.sessionId==='s1').length,2);
-assert.equal([...records.values()].filter(e=>e.sessionId==='s2').length,1);
-failuresRemaining=1;
-await app.auto();
-failDelete=true;
-await assert.rejects(app.deleteSessionRecord('s2'),/Delete failed/);
-assert.equal(snapshots.get('s2').counts.a,1);
-await app.queueSnapshot();
-assert.equal(snapshots.get('s2').counts.a,2,'A failed delete must preserve pending events');
+const api=vm.runInNewContext('(()=>{'+between('// LEDGER:BEGIN','// LEDGER:END')+
+ '\nconst ledger=createCountingLedger(countName);'+
+ between('let currentSession=null','function transitionSession(')+
+ between('async function refreshSavedSessions(','function renderSavedSessions(')+
+ between('async function prepareToSwitch(','async function loadSavedSession(')+
+ between('function exportCsv(','function exportSummary(')+
+ `return {
+  start(id){currentSession={sessionId:id,sourceType:'camera'};ledger.reset();state.startTime=1;},
+  append(kind,direction='A_TO_B',delta=1){const row=kind==='auto'?ledger.auto(direction,10):kind==='undo'?ledger.undo(10):ledger.correct(direction,delta,10);return queueSnapshot(row);},
+  queueSnapshot,retryPendingWrites,exportCsv,prepareToSwitch,deleteSessionRecord,refreshSavedSessions,
+  pending:()=>pendingWrites.size,summary:()=>ledger.summary(),
+  abandon(){retireSession(currentSession);state.storageFailure=null;currentSession=null;},
+  list:()=>savedSessions
+ };})()`,ctx);
+api.start('a');failWrites=2;
+const first=api.append('auto');ctx.label='Hall';
+const next=api.append('correction','A_TO_B',-1);await Promise.all([first,next]);
+assert(ctx.state.storageFailure);assert.equal(records.size,0);assert.equal(api.pending(),1);
+ctx.label='North';await api.append('undo');
+assert.equal(api.pending(),0);assert.equal(ctx.state.storageFailure,null);
+assert.equal(snapshots.get('a').counts.a,1);
+assert.deepEqual(Array.from(records.values(),e=>[e.ordinal,e.directionLabel,e.delta]),[[1,'Entrance',1],[2,'Hall',-1],[3,'North',1]]);
+assert.deepEqual(Array.from(api.exportCsv(true).slice(1),r=>r[3]),['Entrance','Hall','North']);
+// Queued retry succeeds while a session is stopped, even if its last failure
+// was a summary-only metadata update instead of an event.
+failWrites=1;await api.queueSnapshot();assert(ctx.state.storageFailure);assert.equal(api.pending(),1);
+await api.retryPendingWrites(Date.now());assert.equal(api.pending(),0);assert.equal(ctx.state.storageFailure,null);
+// Persistent failure + Cancel at switch keeps active event/history/CSV intact.
+failWrites=99;await api.append('correction','B_TO_A',1);ctx.approve=false;
+assert.equal(await api.prepareToSwitch(),false);assert.equal(api.summary().b,1);assert.equal(api.pending(),1);
+assert.equal(messages.at(-1),'switchUnsafe');
+// A failed destructive delete preserves all pending records for the next retry.
+failDelete=true;await assert.rejects(api.deleteSessionRecord('a'),/Delete aborted/);
+assert.equal(api.pending(),1);assert.equal(api.summary().b,1);
+failWrites=0;await api.retryPendingWrites(Date.now()+10000);assert.equal(snapshots.get('a').counts.b,1);
+assert.equal(records.size,4);
+// A successful delete retires the object before queued trailing writes run.
 failDelete=false;
-failuresRemaining=1;
-await app.auto();
-const deletion=app.deleteSessionRecord('s2');
-const trailingCheckpoint=app.queueSnapshot();
-await Promise.all([deletion,trailingCheckpoint]);
-assert.ok(!snapshots.has('s2'),'A late checkpoint must not recreate a deleted session');
-assert.equal([...records.values()].filter(e=>e.sessionId==='s2').length,0);
-assert.equal(controls.state.storageFailure,null,'Successful deletion cleared the warning for the discarded session');
-
+const deletion=api.deleteSessionRecord('a'),late=api.queueSnapshot();
+await Promise.all([deletion,late]);assert(!snapshots.has('a'));assert.equal(records.size,0);assert.equal(api.pending(),0);
+// Explicitly approved discard of an unsaved session is never retried into a new one.
+api.start('discard');failWrites=10;await api.append('auto');ctx.approve=true;
+assert.equal(await api.prepareToSwitch(),true);assert.equal(api.pending(),1);
+api.abandon();api.start('next');failWrites=0;await api.append('auto','B_TO_A');
+assert.equal(snapshots.get('next').counts.b,1);assert(!snapshots.has('discard'));
+assert.equal(records.size,1);assert.equal(api.pending(),0);
+// A slow prior list request cannot clobber the latest list.
 const pendingReads=[];
-controls.sessionStore.list=()=>new Promise((resolve,reject)=>pendingReads.push({resolve,reject}));
-const oldRead=app.refreshSavedSessions();
-const newRead=app.refreshSavedSessions();
-pendingReads[1].resolve([{sessionId:'newer'}]);
-await newRead;
-pendingReads[0].resolve([{sessionId:'older'}]);
-await oldRead;
-assert.equal(app.list()[0].sessionId,'newer','Slow read must not replace a fresher list');
-
-let opens=0;
-const database={};
-const store=vm.runInNewContext('(()=>{'+between('// STORE:BEGIN','// STORE:END')+
-  ';return createSessionStore();})()',{
-  indexedDB:{open(){
-    const request={result:database};
-    if(++opens===1)queueMicrotask(()=>request.onerror());
-    else queueMicrotask(()=>request.onsuccess());
-    return request;
-  }}
+ctx.sessionStore.list=()=>new Promise(resolve=>pendingReads.push(resolve));
+const old=api.refreshSavedSessions(),recent=api.refreshSavedSessions();
+pendingReads[1]([{sessionId:'new'}]);await recent;
+pendingReads[0]([{sessionId:'old'}]);await old;assert.equal(api.list()[0].sessionId,'new');
+// Database open failures clear the cache for the next attempt.
+let opens=0;const db={};
+const store=vm.runInNewContext('(()=>{'+between('// STORE:BEGIN','// STORE:END')+';return createSessionStore();})()',{
+ indexedDB:{open(){const request={result:db};if(++opens===1)queueMicrotask(()=>request.onerror());else queueMicrotask(()=>request.onsuccess());return request;}}
 });
-await assert.rejects(store.open(),/open failed/);
-assert.equal(await store.open(),database);
-assert.equal(opens,2);
-console.log('[storage] Event retries, labels, session isolation, deletion and database reconnect verified.');
+await assert.rejects(store.open(),/open failed/);assert.equal(await store.open(),db);assert.equal(opens,2);
+console.log('[storage retry] PASS atomic retries, historical labels, cancellation/discard, failed delete, queue isolation and database reopen');

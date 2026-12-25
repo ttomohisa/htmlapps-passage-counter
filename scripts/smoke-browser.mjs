@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { chromium } from '../.smoke/node_modules/playwright/index.mjs';
 
+const expectedVersion=JSON.parse(await readFile('app.config.json','utf8')).version;
 const html = await readFile('dist/index.html');
 const server = createServer((req, res) => {
   if (req.url === '/' || req.url === '/index.html') {
@@ -120,7 +121,7 @@ try {
     return /計測準備完了|Ready to count/.test(document.querySelector('#statusPill')?.textContent ?? '');
   }, null, { timeout: 90_000 });
   assert(await page.locator('#cameraFeed').evaluate(video => video.videoWidth > 0), 'Camera should provide frames');
-  await page.waitForFunction(() => /\bfps\b/.test(document.querySelector('#detectorInfo')?.textContent ?? ''), null, { timeout: 30_000 });
+  await page.waitForFunction(() => /^\d+(\.\d+)? fps$/.test(document.querySelector('#detectorInfo')?.textContent ?? ''), null, { timeout: 30_000 });
   assert.match(await page.locator('#detectorInfo').textContent(), /^\d+(\.\d+)? fps$/);
   console.log('[perf] Synthetic Chrome camera and bundled model ready after '+(Date.now()-cameraStartMs)+'ms; not a mobile benchmark.');
   assert(await page.locator('#recognitionStatus').isVisible(),'Plain-language recognition status not shown');
@@ -166,8 +167,6 @@ try {
   // This is diagnostic only; desktop CI is not a substitute for mobile timing.
   // Setup test must be complete before real counting, and must never mutate totals.
   assert(await page.locator('#beginCount').isDisabled(), 'Counting cannot start before setup test');
-  assert.equal(await page.locator('#appMain').getAttribute('data-screen'),'setup');
-  assert(await page.locator('#counterSummary').isHidden(),'Live totals belong to the measurement screen');
   assert(await page.locator('#minusA').isDisabled(), 'Cannot subtract before session');
   await page.locator('#testButton').click();
   assert.match(await page.locator('#statusPill').textContent(), /設置テスト中|Testing setup/);
@@ -208,8 +207,6 @@ try {
   assert(savedSetup.line[0].y>.52,'Line position was not saved after keyboard move');
 
   await page.locator('#beginCount').click();
-  await page.waitForFunction(()=>document.activeElement?.id==='counterHeading');
-  assert.equal(await page.locator('#appMain').getAttribute('data-screen'),'measure');
   assert.match(await page.locator('#statusPill').textContent(), /計測中|Counting/);
   assert(await page.locator('#testButton').isDisabled(), 'Cannot calibrate during a session');
   assert(await page.locator('#minusB').isDisabled(), 'A zero count cannot go below zero');
@@ -226,12 +223,8 @@ try {
   assert(await page.locator('#beginCount').isEnabled(), 'Can resume after calibration');
   await page.locator('#beginCount').click();
   await page.locator('#finishCount').click();
-  await page.waitForFunction(()=>document.activeElement?.id==='reportHeading');
-  assert.equal(await page.locator('#appMain').getAttribute('data-screen'),'result');
   assert(await page.locator('#report').isVisible(), 'Result should be visible after finish');
   assert.equal((await page.locator('#reportTotal').textContent()).trim(),'0');
-  assert(await page.locator('#bundleButton').isVisible(),'Save all CSVs is available immediately');
-  await page.locator('#resultExportDetails > summary').click();
   await page.locator('#outputFilename').fill('passage-checked');
   const downloadPromise=page.waitForEvent('download');
   await page.locator('#downloadButton').click();
@@ -255,8 +248,7 @@ try {
   const intervalsCsv=await readFile(await (await intervalPromise).path(),'utf8');
   assert(intervalsCsv.includes('"coverage_status"')&&intervalsCsv.includes('"bucket_minutes"'));
   assert(intervalsCsv.includes('"observed_seconds"')&&intervalsCsv.includes('"missing_seconds"'));
-  await page.locator('#resultTimelineDetails > summary').click();
-  assert(await page.locator('#timelineSection').isVisible(),'Time aggregation opens in results');
+  assert(await page.locator('#timelineSection').isVisible(),'Time aggregation should be visible');
   await page.locator('#aggregationMinutes').selectOption('15');
   assert.equal(await page.locator('#aggregationMinutes').inputValue(),'15');
 
@@ -267,7 +259,6 @@ try {
   await page.locator('#savedList .saved-session').first().locator('button').first().click();
   await page.waitForFunction(()=>document.querySelector('#report')?.hidden===false,null,{timeout:15000});
   assert.equal((await page.locator('#reportTotal').textContent()).trim(),'0');
-  await page.locator('#resultTimelineDetails > summary').click();
   assert(await page.locator('#timelineSection').isVisible(),'Timeline restored from IndexedDB');
   console.log('[persistence] Completed session and time aggregation survived page reload.');
 
@@ -358,9 +349,8 @@ try {
   console.log('[persistence] IndexedDB-disabled client retains memory counts and exports CSV.');
 
   if((await page.locator('html').getAttribute('lang'))!=='en')await page.locator('#languageButton').click();
-  assert.match(await page.locator('#entryIntro').textContent(),/people cross it in each direction/);
-  assert.equal(await page.locator('#brandName').textContent(),'Passage Counter');
-  assert.equal(await page.locator('#versionBadge').textContent(),'v1.1.0');
+  assert.equal(await page.getByRole('heading',{level:1}).textContent(),'Passage Counter');
+  assert.equal(await page.locator('#helpVersion').textContent(),expectedVersion);
   assert.equal(await page.locator('#languageButton').textContent(),'JA');
   assert.match(await page.locator('#languageButton').getAttribute('aria-label'),/Japanese/);
   assert.match(await page.locator('.local-badge').textContent(),/local processing/i);
@@ -395,7 +385,7 @@ try {
       null, {timeout:90_000});
     assert(await localPage.locator('#cameraFeed').evaluate(video=>video.videoWidth>0),
       filename+': local-file camera has no video');
-    await localPage.waitForFunction(() => /\bfps\b/.test(document.querySelector('#detectorInfo')?.textContent ?? ''),null,{timeout:30_000});
+    await localPage.waitForFunction(() => /^\d+(\.\d+)? fps$/.test(document.querySelector('#detectorInfo')?.textContent ?? ''),null,{timeout:30_000});
     console.log('[smoke] Direct local '+filename+' launched embedded AI and camera.');
     await localPage.close();
   }

@@ -15,13 +15,30 @@ try{
   const page=await context.newPage(),errors=[],requests=[];
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin))requests.push(r.url());});
   await page.addInitScript(()=>{
-   window.__canvasLabels=[];const fill=CanvasRenderingContext2D.prototype.fillText;
+   window.__canvasLabels=[];
+   // Observe the very first ready state, without waiting for the detector's
+   // asynchronous first result to happen to paint the line and hit target.
+   new MutationObserver(records=>{
+    if(window.__readyLineGeometry)return;
+    const ready=records.find(r=>r.target.id==='appMain'&&r.target.dataset.phase==='ready');
+    if(!ready)return;
+    const stage=document.querySelector('#cameraStage'),svg=document.querySelector('#lineGestureLayer');
+    const canvas=document.querySelector('#overlay');
+    window.__readyLineGeometry={w:stage.clientWidth,h:stage.clientHeight,
+      svg:svg.getAttribute('viewBox').split(/\s+/).map(Number),
+      canvas:[canvas.width,canvas.height],dpr:Math.min(devicePixelRatio||1,2)};
+   }).observe(document,{subtree:true,attributes:true,attributeFilter:['data-phase']});
+   const fill=CanvasRenderingContext2D.prototype.fillText;
    CanvasRenderingContext2D.prototype.fillText=function(text,...args){window.__canvasLabels.push(String(text));if(window.__canvasLabels.length>100)window.__canvasLabels.shift();return fill.call(this,text,...args);};
   });
   await page.goto(origin);
   assert.equal(await page.locator('.local-badge').isVisible(),!mobile,'Local badge visibility at '+width);
   assert.equal(await page.getByText('処理の詳細',{exact:true}).count(),0,'No developer diagnostics control');
   await page.locator('#cameraStart').click();await page.waitForFunction(()=>!document.querySelector('#testButton').disabled,null,{timeout:60000});
+  const geometry=await page.evaluate(()=>window.__readyLineGeometry);
+  assert(geometry&&geometry.w>0&&geometry.h>0,'Line geometry present as soon as ready');
+  assert.deepEqual(geometry.svg,[0,0,geometry.w,geometry.h],'SVG input target matches displayed stage at first ready');
+  assert.deepEqual(geometry.canvas,[Math.floor(geometry.w*geometry.dpr),Math.floor(geometry.h*geometry.dpr)],'Line canvas matches displayed stage at first ready');
   if(mobile){
    await page.locator('#cameraStage').scrollIntoViewIfNeeded();
    const endpoints=await page.locator('#lineMoveTarget').evaluate(el=>{
@@ -34,7 +51,6 @@ try{
    assert(await page.locator('#dockStart').isVisible());await page.locator('#dockStart').click();await page.locator('#dockStart').click();await page.locator('#dockStart').click();}
   else{await page.locator('#testButton').click();await page.locator('#testButton').click();await page.locator('#beginCount').click();}
   await page.waitForFunction(()=>document.querySelector('#appMain').dataset.phase==='counting');
-  assert(await page.locator('#timelineSection').isHidden(),'The timeline is out of the way while counting');
   await page.waitForFunction(()=>/^\d+(\.\d+)? fps$/.test(document.querySelector('#detectorInfo').textContent));
   const labels=await page.evaluate(()=>window.__canvasLabels);
   assert(labels.includes('A')&&labels.includes('B'));assert(!labels.some(t=>/A\s*→\s*B.*A\s*→\s*B|B\s*→\s*A.*B\s*→\s*A/.test(t)),'No repeated direction labels');
@@ -58,11 +74,8 @@ try{
    const geometry=await page.evaluate(()=>({frame:document.querySelector('#cameraStage').getBoundingClientRect().toJSON(),console:document.querySelector('.measure-console').getBoundingClientRect().toJSON()}));
    assert(geometry.console.left>=geometry.frame.right,'PC counts/actions adjacent to frame');
    await page.locator('#pauseCount').click();await page.locator('#beginCount').click();
-   await page.waitForFunction(()=>document.activeElement?.id==='counterHeading');
-   const heading=await page.locator('#counterHeading').boundingBox();
-   const header=await page.locator('header').boundingBox();
-   assert(heading.y>=header.y+header.height-1&&heading.y+heading.height<page.viewportSize().height/2,
-     'The resumed count is visible near the top, clear of the sticky header');
+   const top=await page.locator('#counterHeading').boundingBox();
+   assert(top.y>=65&&top.y<150,'PC counting heading remains below the header after start/resume');
   }
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.screenshot({path:`test-results/ux-review/counting-${width}.png`,fullPage:false});

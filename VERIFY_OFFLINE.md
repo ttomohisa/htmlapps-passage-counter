@@ -27,3 +27,29 @@ This SIMD-only experimental HTML includes the complete AI model, JavaScript modu
 
 17. v1.0.0 final UI/Help: run node scripts/smoke-help-v1.mjs after the generated standalone build. It checks the real HTML's help header X, Japanese/English content, internal scrolling, locked/restored background and focus, Escape and backdrop at 320x568 through 1280px. It also compares the header container/body edges and horizontal gutters across viewport widths. The full CI repeats camera, local video, crash recovery, CSV and outbound HTTP zero.
 18. Stable v1.0.0 must not be published solely because automatic checks pass. Review the independent real crossing, physical 30-minute device and exact model license gates in docs/RELEASE_READINESS_v1.0.0.md. No factual field evidence has been supplied in this candidate.
+
+## Count visibility and recovery guidance (v1.3.1)
+
+Run `node scripts/smoke-count-view.mjs` and `node scripts/smoke-help-v1.mjs` after building. Check both HTML editions. At a width of 320 pixels, pause in Counts only, apply a correction and resume. Check the heading, timer, direction totals and correction buttons. The layout test measures three through nine digits without adding events. In both languages open the Help topics on direction names, review, video-position CSV and unsaved counts.
+
+## Local record reliability and optional video review/time basis (v1.3.0)
+
+Use a disposable browser profile and synthetic media. Force a transient IndexedDB write failure while counting, make corrections and Undo, then restore writes. Wait for the retry and verify that the complete ordered event history and matching session totals survive reload; the warning must not disappear because of a partial save. A persistent failure must keep CSV rescue available and warn before switching; an explicitly deleted record must not be recreated by pending writes. Restore an older schema-1 record, change its direction labels and check that the original event CSV labels survive and new events use their own labels. An intentionally mismatched saved total and surviving history must show a warning and permit review/export without silently repairing or overwriting it.
+
+For a finished synthetic video, open Review video and events, select an event, seek and play/pause. The session's events, correction timestamps and summary must remain unchanged; neither the worker nor the camera should start for review. Restore the finished record after reload, explicitly choose its original file, and test duration mismatch, same-length identity warning, missing original duration, invalid file, cancellation and repeated open/close. Counts-only must not reveal footage until the operator asks.
+
+In a video session select the video-position time basis, test records on bucket boundaries, at the known end of the recording, missing positions, and Undo of a correction at a different position. The separate video-position CSV must agree with the full event totals including the unknown row, without invented coverage data. The original time-buckets CSV and three-file ZIP must remain analysis-time exports on either axis. Repeat with normal and packed HTML files offline; check no external requests, records surviving reload, JA/EN and 320px layout. Synthetic results only validate the app's record/inspection behavior, not actual field performance.
+
+## Source and model setup (v1.2.0)
+
+Test both generated HTML files offline. Start a camera, cancel before granting permission, then grant the pending request: no live track should remain and counting must not start. In a fresh run, cancel after the track opens. Select a local video, cancel its preparation and reselect the **same file** without a page reload. Also retry after a model-start failure. Check the source, model and compatibility messages in Japanese and English, including at 320px. No request should leave the device.
+
+On a browser with the worker path, check that Help and Cancel can be used while the detector starts. Test the compatibility path separately: the notice should appear before the synchronous work, but it does not promise the UI stays responsive throughout that work. Neither a simulated camera nor CPU throttling establishes performance on a physical phone.
+
+Inject a detector error or withhold a worker frame reply during counting, including Counts only. Confirm that the source stops, the current counts and exports remain accessible, and the gap begins at the failed frame request, not only at the timeout. Check the localized recovery instructions, and ensure the old detector cannot resume. Camera counting requires fresh setup and a new setup check; video requires file selection and a new analysis. A fixture-induced runtime failure tests recovery, not field reliability.
+
+## Counts-only check (v1.2.0)
+
+Open each generated HTML directly from disk, with the browser offline and network logging enabled. Start a local video session. Select **Counts only**, pause, make one correction, then Undo. Verify the two totals, elapsed time and missing/paused duration agree with the normal workspace when **Show preview** returns to it. Toggling the view must not reset or resume the session; finishing a masked video must not reveal its last frame. A reload or saved-session restore must open the usual workspace without starting a camera.
+
+With an explicitly authorized camera (or simulated capture), pause counting in the dedicated view and check that **Camera on** and **Stop camera** remain visible. Stop the camera and confirm the track ends. Repeat at phone width and by keyboard, including while a correction notice is showing; the notice must not cover Stop or Show preview. Switching away from the tab while counting still creates an interruption. The view adds no external requests, stored footage, or columns to CSV exports.

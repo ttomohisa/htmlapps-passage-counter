@@ -2,13 +2,13 @@
 // bilingual error states, real bundled inference, CSV, CSP and cold offline HTML.
 // This is NOT an Android/iPhone or real 30-minute field test.
 import assert from 'node:assert/strict';
-import chooseVideo from './choose-video.cjs';
 import {createServer} from 'node:http';
 import {readFile,mkdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from '../.smoke/node_modules/playwright/index.mjs';
 
+const expectedVersion=JSON.parse(await readFile('app.config.json','utf8')).version;
 const html=await readFile('dist/index.html','utf8');
 const csp=html.match(/<meta[^>]+http-equiv="Content-Security-Policy"[^>]+content="([^"]+)"/i)?.[1];
 assert(csp,'Built HTML must carry a CSP');
@@ -60,14 +60,9 @@ async function assertCsp(page,label){
   assert.deepEqual(violations,[],'CSP violations in '+label);
 }
 async function waitCamera(page){
-  const diagnostics=[];
-  const onConsole=message=>{if(message.type()==='error')diagnostics.push(message.text());};
-  page.on('console',onConsole);
   await page.locator('#cameraStart').click();
-  await page.waitForFunction(()=>['ready','error'].includes(document.querySelector('#appMain').dataset.phase),null,{timeout:90000});
-  page.off('console',onConsole);
-  assert.equal(await page.locator('#appMain').getAttribute('data-phase'),'ready',
-    [await page.locator('#entryStatus').textContent(),...diagnostics].join('\n'));
+  await page.waitForFunction(()=>/計測準備完了|Ready to count/.test(
+    document.querySelector('#statusPill')?.textContent??''),null,{timeout:90000});
   assert(await page.locator('#cameraFeed').evaluate(el=>el.videoWidth>0));
 }
 let tested=0;
@@ -95,7 +90,7 @@ try{
       const page=await context.newPage();
       await observedCsp(page);attach(page,channel+' HTTPS');
       await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
-      assert.equal(await page.locator('#versionBadge').textContent(),'v1.1.0');
+      assert.equal(await page.locator('#helpVersion').textContent(),expectedVersion);
       await language(page,'ja');
       assert.match(await page.locator('#savedList').textContent(),/保存/);
       // Modal opens at phone size, can scroll, and Escape dismisses without loss.
@@ -111,23 +106,23 @@ try{
       await page.keyboard.press('Escape');
       assert(!(await page.locator('#helpDialog').isVisible()));
       // Unsupported local file: translated message survives a language switch.
-      await chooseVideo(page,{
+      await page.locator('#sourceMode').selectOption('file');
+      await page.locator('#videoFile').setInputFiles({
         name:'not-a-video.txt',mimeType:'text/plain',buffer:Buffer.from('not video')
       });
-      await page.locator('#entryStatus').waitFor({state:'visible'});
-      assert.match(await page.locator('#entryStatus').textContent(),/動画ファイルを選んで/);
+      assert.match(await page.locator('#videoFileStatus').textContent(),/動画ファイルを選んで/);
       await language(page,'en');
-      assert.match(await page.locator('#entryStatus').textContent(),/Choose a video file/);
+      assert.match(await page.locator('#videoFileStatus').textContent(),/Choose a video file/);
+      await page.locator('#sourceMode').selectOption('camera');
+      await page.waitForFunction(()=>!document.querySelector('#sourceMode').disabled);
       const start=Date.now();
       await waitCamera(page);
       console.log('[v07] '+channel+' first real embedded detector boot '+(Date.now()-start)+'ms on CI desktop');
       assert(await page.locator('#recognitionStatus').isVisible());
-      await page.locator('#dockStart').click(); // Run and finish the camera setup check.
-      assert.equal(await page.locator('#appMain').getAttribute('data-phase'),'testing');
-      await page.locator('#dockStart').click();
-      assert(await page.locator('#beginCount').isEnabled(),'The completed camera check allows counting');
-      await page.locator('#dockStart').click(); // Start counting from the phone dock.
-      assert.equal(await page.locator('#appMain').getAttribute('data-phase'),'counting',await page.locator('#statusDetails').textContent());
+      await page.locator('#testButton').click();
+      await page.locator('#testButton').click();
+      await page.locator('#beginCount').click();
+      await page.waitForFunction(()=>/Counting/.test(document.querySelector('#statusPill')?.textContent??''));
       await page.locator('#plusA').click();
       const count=Number(await page.locator('#countA').textContent());
       assert(count>=1,'Manual correction failed on '+channel);
@@ -144,7 +139,7 @@ try{
       assert(csv.startsWith('\ufeff'),'CSV BOM lost');
       assert(csv.includes('"manual_adjustment"')||csv.includes('"correction"'),
         'Manual event missing from export');
-      await page.locator('#dockPause').click();
+      await page.locator('#pauseCount').click();
       await language(page,'ja');
       assert.match(await page.locator('#statusPill').textContent(),/一時停止/);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),
@@ -153,26 +148,73 @@ try{
       await page.screenshot({path:'dist/screenshots/v07-'+channel+'-mobile.png',fullPage:true});
       await context.close();
 
-      // Denied camera is intentionally mocked; validates localized error UX,
-      // not operating-system permissions.
-      const denied=await browser.newContext({viewport:{width:320,height:640},serviceWorkers:'block'});
-      await denied.addInitScript(()=>{
-        const media=navigator.mediaDevices;
-        if(media)Object.defineProperty(media,'getUserMedia',{configurable:true,value:async()=>{
-          const error=new Error('Permission denied');error.name='NotAllowedError';throw error;
-        }});
+      // Simulate a slow permission prompt. Choosing a file cancels the request
+      // in the UI; a subsequently granted browser stream must never stay live.
+      const pending=await browser.newContext({viewport:{width:320,height:640},serviceWorkers:'block'});
+      await pending.addInitScript(()=>{
+        const prompts=[];window.cameraPrompts=prompts;
+        Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,
+          value:()=>new Promise((resolve,reject)=>prompts.push({resolve,reject}))});
+        window.grantTestCamera=index=>{
+          const c=document.createElement('canvas');c.width=96;c.height=96;
+          const ctx=c.getContext('2d');ctx.fillRect(0,0,96,96);
+          const stream=c.captureStream(5);const prompt=prompts[index];
+          prompt.track=stream.getVideoTracks()[0];prompt.resolve(stream);
+          requestAnimationFrame(()=>ctx.fillRect(0,0,20,20));
+        };
       });
-      const deniedPage=await denied.newPage();
-      await observedCsp(deniedPage);attach(deniedPage,channel+' denied');
-      await deniedPage.goto(origin+'/',{waitUntil:'domcontentloaded'});
-      await language(deniedPage,'ja');
-      await deniedPage.locator('#cameraStart').click();
-      await deniedPage.waitForFunction(()=>/カメラを使用できません/.test(
-        document.querySelector('#statusDetails')?.textContent??''),null,{timeout:10000});
-      await language(deniedPage,'en');
-      assert.match(await deniedPage.locator('#statusDetails').textContent(),/Cannot use camera/);
-      await assertCsp(deniedPage,channel+' denied');
-      await denied.close();
+      const delayed=await pending.newPage();
+      await observedCsp(delayed);attach(delayed,channel+' delayed permission');
+      await delayed.goto(origin+'/',{waitUntil:'domcontentloaded'});
+      const cameraStart=delayed.locator('#cameraStart'),mode=delayed.locator('#sourceMode');
+      await cameraStart.click();await delayed.waitForFunction(()=>window.cameraPrompts.length===1);
+      assert(await cameraStart.isDisabled(),'Start is disabled while permission is pending');
+      await cameraStart.evaluate(button=>button.click());
+      assert.equal(await delayed.evaluate(()=>window.cameraPrompts.length),1,'Repeated start must not request a second stream');
+      await mode.selectOption('file');await delayed.waitForFunction(()=>document.querySelector('#appMain').dataset.source==='file');
+      await delayed.evaluate(()=>window.grantTestCamera(0));
+      await delayed.waitForFunction(()=>window.cameraPrompts[0].track.readyState==='ended');
+      assert.equal(await delayed.locator('#cameraFeed').evaluate(v=>v.srcObject),null);
+      assert.equal(await mode.inputValue(),'file');assert(await delayed.locator('#videoFile').isEnabled());
+      // Rejecting an older prompt cannot reset a later successful start, even
+      // after the user returns to camera mode before the first prompt resolves.
+      await mode.selectOption('camera');await cameraStart.click();await delayed.waitForFunction(()=>window.cameraPrompts.length===2);
+      await mode.selectOption('file');await delayed.waitForFunction(()=>document.querySelector('#appMain').dataset.source==='file');
+      await mode.selectOption('camera');await cameraStart.click();await delayed.waitForFunction(()=>window.cameraPrompts.length===3);
+      await delayed.evaluate(()=>window.grantTestCamera(2));
+      await delayed.waitForFunction(()=>document.querySelector('#appMain').dataset.phase==='ready',null,{timeout:90000});
+      await delayed.evaluate(async()=>{window.cameraPrompts[1].reject(new DOMException('Delayed denial','NotAllowedError'));await new Promise(r=>requestAnimationFrame(r));});
+      assert.equal(await delayed.locator('#appMain').getAttribute('data-phase'),'ready');
+      assert(await delayed.locator('#cameraFeed').evaluate(v=>v.srcObject?.getVideoTracks()[0]===window.cameraPrompts[2].track));
+      await delayed.locator('#cameraStop').click();
+      await delayed.waitForFunction(()=>window.cameraPrompts[2].track.readyState==='ended'&&!document.querySelector('#cameraFeed').srcObject);
+      await assertCsp(delayed,channel+' delayed permissions');await pending.close();
+
+      // Exercise permission, unsupported capture and aborted capture separately.
+      // These are browser error fixtures, not claims about OS permissions.
+      for(const [errorName,ja,en] of [
+        ['NotAllowedError','カメラを使用できません','Cannot use camera'],
+        ['NotSupportedError','カメラの映像を開けません','Cannot open the camera feed'],
+        ['AbortError','カメラの映像を開けません','Cannot open the camera feed']
+      ]){
+        const failed=await browser.newContext({viewport:{width:320,height:640},serviceWorkers:'block'});
+        await failed.addInitScript(name=>{
+          Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,
+            value:async()=>{throw new DOMException('Test camera acquisition failure',name);}});
+        },errorName);
+        const errorPage=await failed.newPage();await observedCsp(errorPage);attach(errorPage,channel+' '+errorName);
+        await errorPage.goto(origin+'/',{waitUntil:'domcontentloaded'});await language(errorPage,'ja');
+        await errorPage.locator('#cameraStart').click();
+        await errorPage.waitForFunction(expected=>document.querySelector('#statusDetails')?.textContent.includes(expected),ja,{timeout:10000});
+        await language(errorPage,'en');
+        assert((await errorPage.locator('#statusDetails').textContent()).includes(en),errorName+' must remain a localized camera error');
+        assert(await errorPage.locator('#cameraStart').isEnabled(),'Retry is available after '+errorName);
+        assert(await errorPage.locator('#beginCount').isDisabled(),'No measurement after '+errorName);
+        assert(await errorPage.locator('#sourceMode').isEnabled(),'Source selection recovers after '+errorName);
+        assert(await errorPage.locator('#cameraStop').isDisabled(),'No active camera after '+errorName);
+        assert.equal(await errorPage.locator('#cameraFeed').evaluate(v=>v.srcObject),null);
+        await assertCsp(errorPage,channel+' '+errorName);await failed.close();
+      }
 
       // Offline BEFORE first file open, fresh context, no service workers.
       // file:// secure-context camera behavior is OS/browser dependent:

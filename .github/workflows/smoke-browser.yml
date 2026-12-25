@@ -9,6 +9,7 @@ on:
       - "dependencies.lock.json"
       - "build-standalone.ps1"
       - "scripts/**"
+      - "tests/fixtures/**"
       - ".github/workflows/smoke-browser.yml"
   workflow_dispatch:
 permissions:
@@ -56,6 +57,24 @@ jobs:
             node "scripts/$test.mjs"
             if ($LASTEXITCODE -ne 0) { throw "$test failed" }
           }
+      - name: Verify atomic storage failure recovery and historical event labels
+        shell: pwsh
+        run: node scripts/smoke-storage-retry.mjs
+      - name: Verify independent video-position reporting and compatible CSV exports
+        shell: pwsh
+        run: node scripts/smoke-media-buckets.mjs
+      - name: Verify finished-video review and read-only attachment
+        shell: pwsh
+        run: node scripts/smoke-video-review.mjs
+      - name: Verify responsive, cancelable offline preparation
+        shell: pwsh
+        run: node scripts/smoke-preparation.mjs
+      - name: Verify counts-only measurement on both offline editions
+        shell: pwsh
+        run: node scripts/smoke-count-view.mjs
+      - name: Verify scrolling records and responsive Help on both offline editions
+        shell: pwsh
+        run: node scripts/smoke-workspace-scroll.mjs
       - name: Screenshot review UX regression
         shell: pwsh
         run: node scripts/smoke-ux-review.mjs
@@ -77,6 +96,11 @@ jobs:
           path: |
             test-results/improvements/
             test-results/ux-review/
+            test-results/preparation/
+            test-results/media-buckets/
+            test-results/video-review/
+            test-results/count-view/
             test-results/help-copy/
+            test-results/workspace-scroll/
           if-no-files-found: ignore
           retention-days: 7

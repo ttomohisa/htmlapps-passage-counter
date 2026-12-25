@@ -1,17 +1,17 @@
-// v1.0.0 mechanical audit. This script does NOT approve field/mobile/legal gates.
+// Release mechanical audit. This script does NOT approve field/mobile/legal gates.
 import assert from 'node:assert/strict';
+import {appVersion} from './release-plan.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {basename,join,dirname} from 'node:path';
 const read=async file=>await readFile(file,'utf8');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const config=JSON.parse(await read('app.config.json'));
-const expectedVersion='1.1.0';
-assert.equal(config.version,expectedVersion,'App version must be v1.1.0');
+const expectedVersion=appVersion(config);
 const model=JSON.parse(await read('model.config.json'));
 const locked=JSON.parse(await read('dependencies.lock.json'));
 const dependencies=JSON.parse(await read('dependencies.json'));
-const gates=JSON.parse(await read('docs/release-gates.v1.1.0.json'));
+const gates=JSON.parse(await read(`docs/release-gates.v${expectedVersion}.json`));
 assert.equal(gates.schemaVersion,1);
 assert.equal(gates.version,expectedVersion);
 assert(Array.isArray(gates.gates)&&gates.gates.length>=7);
@@ -50,7 +50,14 @@ assert(html.startsWith('<!doctype html>'));
 const rootFilename=config.repository.name.replace(/^htmlapps-/,'')+'.html';
 const rootCopy=await readFile(rootFilename);
 assert.deepEqual(rootCopy,htmlBytes,'Repository root standalone must byte-match');
-assert(html.includes('v'+expectedVersion),'Standalone version badge missing');
+function embeddedJson(name) {
+ const match=html.match(new RegExp('^\\s*const '+name+' = (\\{[^\\r\\n]*\\});\\s*$','m'));
+ assert(match,'Standalone lacks embedded '+name);
+ return JSON.parse(match[1]);
+}
+assert.deepEqual(embeddedJson('APP_CONFIG'),config,'Embedded config differs from release config');
+for(const id of ['helpVersion','helpBuildUtc'])
+ assert.equal(html.split('id="'+id+'"').length-1,1,'Missing or duplicate Help field: '+id);
 assert(!html.includes('v0.8.0'),'Stale previous version appears in distribution');
 const favicon=await readFile('assets/favicon.svg');
 const actualSvgSha=sha(favicon);
@@ -64,6 +71,9 @@ assert(!/<script[^>]+src\s*=\s*["']https?:/i.test(html),'External script left in
 const manifest=JSON.parse(await read(join(dirname(output),'dependency-manifest.json')));
 const sizes=JSON.parse(await read(join(dirname(output),'build-size-report.json')));
 assert.equal(manifest.app.version,config.version);
+assert.deepEqual(embeddedJson('BUILD_MANIFEST'),manifest,'Embedded build manifest differs from the audited manifest');
+assert.match(manifest.generatedAtUtc,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/);
+assert(Number.isFinite(Date.parse(manifest.generatedAtUtc)),'Invalid build UTC');
 assert.equal(sizes.readableHtmlBytes,htmlBytes.length);
 assert.equal(sizes.selfExtractHtmlBytes,wrapperBytes.length);
 const modelAsset=manifest.dependencies.find(x=>x.id==='person-model');
@@ -168,7 +178,7 @@ const report={
    correspondingSourceVerified:false,completeBinaryThirdPartyNoticeSetVerified:false,
    notLegalClearance:true,acceptanceDate:licenseException.releaseAcceptance.date}],
  futureWork:futureWork.map(g=>({id:g.id,subject:g.subject,status:g.status})),
- hostedCsp:{cloudflarePreview:'verified',productionSite:'not covered by this standalone audit'},
+ hostedCsp:{historicalPreview:'v1.0.0 PR #10 only',currentPreview:'not covered by this standalone audit',productionSite:'not covered by this standalone audit'},
  note:'CI verifies reproducibility, not full legal clearance. The model has maintainer Apache-2.0 support; compiled npm WASM corresponding-source and full notices remain unverified but have an explicit owner release exception. Real-device and accuracy work remain deferred.'
 };
 await mkdir('dist',{recursive:true});

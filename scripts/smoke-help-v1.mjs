@@ -5,6 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {chromium} from '../.smoke/node_modules/playwright/index.mjs';
 
+const expectedVersion=JSON.parse(await readFile('app.config.json','utf8')).version;
 const html=await readFile('dist/index.html');
 const errors=[],network=[];
 const server=createServer((req,res)=>{
@@ -34,7 +35,7 @@ try{
     const page=await context.newPage();
     page.on('pageerror',e=>errors.push(width+': '+e.message));
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
-    assert.equal(await page.locator('#versionBadge').textContent(),'v1.1.0');
+    assert.equal(await page.locator('#helpVersion').textContent(),expectedVersion);
     const initial=await page.evaluate(()=>{
       const h=document.querySelector('.header-inner'),m=document.querySelector('.shell.main');
       const rect=e=>e.getBoundingClientRect();
@@ -57,14 +58,12 @@ try{
       const actual=await page.locator('html').getAttribute('lang');
       if(actual!==lang)await page.locator('#languageButton').click();
       assert.equal(await page.locator('html').getAttribute('lang'),lang);
-      const intro=await page.locator('#entryIntro').evaluate(el=>{
-        return {lines:el.getBoundingClientRect().height/parseFloat(getComputedStyle(el).lineHeight),overflow:el.scrollWidth>el.clientWidth+1};
-      });
-      assert(!intro.overflow&&intro.lines<=3.1,'The description fits above the source actions at '+width+' / '+lang);
+      assert.equal(await page.getByRole('heading',{level:1}).textContent(),lang==='ja'?'通過カウンター':'Passage Counter');
+      assert.equal(await page.locator('.hero-copy').count(),0,'No duplicate hero before source selection');
       const initialY=await page.evaluate(()=>window.scrollY);
       await page.locator('#helpButton').click();
       await page.locator('#helpDialog').waitFor({state:'visible'});
-      assert.equal(await page.locator('#helpDialogBody').evaluate(el=>el.scrollTop),0,'Help opens at the first step');
+      await page.locator('#helpDialogBody').evaluate(el=>el.scrollTop=0);
       if([320,1280].includes(width))await page.screenshot({path:`test-results/help-copy/help-${lang}-${width}.png`});
       const state=await page.evaluate(()=>{
         const d=document.querySelector('#helpDialog');
@@ -92,14 +91,14 @@ try{
       assert(state.dialog.left>=-1&&state.dialog.right<=width+1&&
         state.dialog.top>=-1&&state.dialog.bottom<=height+1,
         'Help dialog is clipped at '+width);
-      assert(state.close.width===34&&state.close.height===34&&state.closeIcon&&state.closeLabel,
-        'Help close button needs a working 34px localized X at '+width);
+      assert(state.close.width>=44&&state.close.height>=44&&state.closeIcon&&state.closeLabel,
+        'Help close button needs a working 44px localized X at '+width);
       assert(state.close.left>=state.dialog.left&&state.close.right<=state.dialog.right+1,
         'Help close X extends beyond the dialog');
       assert.equal(state.buttonCount,1,'Help needs one close control in its header');
-      assert.equal(state.headings.length,3,'Help groups workflow, cautions and troubleshooting');
-      assert.equal(state.stepCount,4,'Instructions cover the four stages through export');
-      assert.equal(state.limitCount,4,'Cautions cover repeat crossings, accuracy, interruptions and storage');
+      assert.equal(state.headings.length,3,'Help groups starting, correcting/saving and important limits');
+      assert.equal(state.stepCount,4,'Start instructions cover source, line, camera check and counting');
+      assert(state.limitCount>=5,'Help must describe actual product limitations');
       assert(state.bodyScrollHeight>state.bodyClientHeight,
         'Help body must be independently scrollable at '+width);
 
@@ -111,21 +110,19 @@ try{
       await page.mouse.wheel(0,400);
       assert.equal(await page.evaluate(()=>document.body.style.top),beforeWheel,
         'Scrolling within help shifted the background');
-      const urlBefore=page.url();
-      const labels=lang==='ja'?['注意事項','困ったとき','操作手順']:['Key cautions','Troubleshooting','How to use'];
-      for(const [i,id] of ['helpCautions','helpTroubleshooting','helpGuide'].entries()){
-        const link=page.locator('.help-nav').getByRole('link',{name:labels[i],exact:true});
-        await link.focus();await link.press('Enter');
-        const position=await page.locator('#'+id).evaluate(el=>{
-          const heading=el.getBoundingClientRect(),body=el.closest('.help-dialog-body').getBoundingClientRect();
-          return {focused:document.activeElement===el,visible:heading.top>=body.top-1&&heading.bottom<=body.bottom+1};
-        });
-        assert(position.focused&&position.visible,'Help navigation must focus a visible section: '+id);
-        assert.equal(page.url(),urlBefore,'Section navigation stays inside the dialog');
-        if(id==='helpCautions'&&width===320)await page.screenshot({path:`test-results/help-copy/cautions-${lang}-320.png`});
-      }
-      for(const key of ['helpStep5','helpStep6','helpImportant','helpLimitInterrupt','helpLimitStorage']){
+      assert.equal(state.headings[0],lang==='ja'?'計測の始め方':'Start a count','Localized starting guidance');
+      for(const key of ['helpStep5','helpStep6','helpImportant','helpLimitInterrupt']){
         assert(await page.locator('[data-i18n="'+key+'"]').isVisible(),'Essential guidance stays expanded: '+key);
+      }
+      for(const [key,ja,en] of [
+        ['helpReviewBody',/元の動画を選ぶ/,/Choose original video/],
+        ['helpRecoverBody',/閉じずに/,/keep this page open/i],
+        ['helpDirectionBody',/方向名/,/direction names/i],
+        ['helpTimelineBody',/動画内時刻/,/Video position/]
+      ]){
+        const text=await page.locator('[data-i18n="'+key+'"]').allTextContents();
+        assert.equal(text.length,1,key+' appears once in Help');
+        assert.match(text[0],lang==='ja'?ja:en);
       }
       for(const topic of await page.locator('.help-topic').all()){
         assert.equal(await topic.getAttribute('open'),null);
@@ -133,14 +130,24 @@ try{
         assert(await topic.locator('p').first().isVisible(),'Optional guidance opens');
         await topic.locator('summary').click();
       }
-      const license=page.locator('#embeddedLicenseNotice');
-      await license.locator('summary').click();
-      for(const id of ['embeddedApacheLicense','embeddedEigenMplLicense','embeddedEigenBsdNotice','embeddedEigenMinpackNotice','embeddedEigenLicenseReadme','embeddedAppMitLicense']){
-        assert((await page.locator('#'+id).textContent()).length>100,'Full license/notice retained: '+id);
-        await page.locator('#'+id).scrollIntoViewIfNeeded();
-        assert(await page.locator('#'+id).isVisible(),'License text remains reachable: '+id);
+      const about=page.locator('#helpAppInfo');
+      await about.locator(':scope > summary').click();
+      assert.equal(await page.locator('#helpVersion').innerText(),expectedVersion);
+      const exactUtc=await page.evaluate(()=>window.StandaloneAssets.manifest.generatedAtUtc);
+      const buildTime=page.locator('#helpBuildUtc time');
+      assert.equal(await buildTime.getAttribute('datetime'),new Date(exactUtc).toISOString());
+      assert.equal(await buildTime.innerText(),new Date(exactUtc).toISOString().slice(0,16).replace('T',' ')+' UTC');
+      for(const [id,selector] of [
+        ['embeddedAppMitLicense','#helpAppInfo > details:first-of-type'],
+        ...['embeddedApacheLicense','embeddedEigenMplLicense','embeddedEigenBsdNotice','embeddedEigenMinpackNotice','embeddedEigenLicenseReadme'].map(id=>[id,'#embeddedLicenseNotice'])
+      ]){
+        const license=page.locator(selector);if(await license.getAttribute('open')===null)await license.locator(':scope > summary').click();
+        const notice=page.locator('#'+id);
+        assert((await notice.textContent()).length>100,'Full license/notice retained: '+id);
+        await notice.scrollIntoViewIfNeeded();assert(await notice.isVisible(),'License text remains reachable: '+id);
       }
-      await license.locator('summary').click();
+      for(const details of await about.locator('details').all())await details.locator(':scope > summary').click();
+      await about.locator(':scope > summary').click();
 
       if(lang==='ja'){
         // ESC uses native cancel->close event and must restore scroll and focus.

@@ -59,7 +59,7 @@ The runtime build stays deterministic while release discovery remains separate f
 4. A human reviews release notes and chooses whether to run `scripts/update-dependency.ps1`.
 5. The update helper refreshes the selected lock entry, verifies declared asset paths, runs the standalone build, and rolls config/lock files back if the process fails.
 
-The update checker is a repository-maintenance network operation. It does not run inside the distributed browser app and does not weaken the app's runtime `connect-src 'none'` boundary.
+The update checker is a repository-maintenance network operation. It does not run inside the distributed browser app and does not change the app’s runtime policy, which permits local Blob reads but not external HTTP connections.
 
 ## Build placeholders
 
@@ -98,7 +98,9 @@ Blob URLs are revoked after script/module loading and on page exit. Gzip assets 
 
 ## Runtime security boundary
 
-The default Content Security Policy blocks ordinary fetch/XHR/WebSocket-style runtime connections with `connect-src 'none'`. It also blocks frames, objects, forms, and external base URLs. Inline CSS and JavaScript are allowed because the release is intentionally one HTML document. Embedded scripts and workers may be loaded through `blob:` URLs. An application that intentionally uses peer-to-peer WebRTC DataChannels may still keep this CSP and the fully serverless `iceServers: []` design; its privacy copy must distinguish “no server/cloud transfer” from “no data leaves this device.”
+Passage Counter uses `connect-src blob:` so the embedded detector can read its local WASM. It does not fetch the model or WASM from HTTP. Frames, objects, forms and external base URLs are blocked. Inline CSS and JavaScript keep the release self-contained.
+
+The detector worker is also part of the HTML: the page starts it from a Blob and supplies local frames one at a time. Where worker graphics are unavailable, the detector uses the same bundled assets on the main thread. This fallback does not relax CSP or start a remote service.
 
 Static scanning is a guardrail, not a proof. Browser developer tools should still be used to verify that the generated app makes no unexpected request.
 
