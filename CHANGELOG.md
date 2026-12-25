@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.1] - 2026-12-25
+
+- Keep direction counts of up to nine digits on one line, including at 320px, with space for the correction buttons.
+- Keep the heading and timer visible when resuming in Counts only.
+- Explain recording review, video-position CSV, direction names and unsaved records in Japanese and English Help.
+
 ## [1.3.0] - 2026-12-24
 
 - Keep failed storage writes together with pending events and retry atomically while the page remains open. Warn before losing unsaved work. A historical count/history mismatch opens for review and export, rather than silently overwriting it.

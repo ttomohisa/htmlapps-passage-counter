@@ -16,36 +16,19 @@ try{
   await page.goto(pathToFileURL(resolve('evaluation/label-passages.html')).href,
     {waitUntil:'domcontentloaded'});
   assert.equal(await page.locator('#save').isDisabled(),true);
-  const encoded=await page.evaluate(async()=>{
-    const canvas=document.createElement('canvas');canvas.width=320;canvas.height=240;
-    const context=canvas.getContext('2d');
-    const stream=canvas.captureStream(10);
-    const type=['video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
-    if(!type)throw Error('Synthetic Chrome cannot encode WebM');
-    const recorder=new MediaRecorder(stream,{mimeType:type}),chunks=[];
-    recorder.addEventListener('dataavailable',e=>{if(e.data.size)chunks.push(e.data);});
-    const done=new Promise(resolve=>recorder.addEventListener('stop',resolve,{once:true}));
-    recorder.start(200);
-    const started=performance.now();
-    await new Promise(resolve=>{
-      const timer=setInterval(()=>{
-        context.fillStyle='#eef3ee';context.fillRect(0,0,320,240);
-        context.fillStyle='#16624f';context.fillRect(40+(performance.now()-started)*.06,60,30,110);
-        if(performance.now()-started>1500){clearInterval(timer);resolve();}
-      },80);
-    });
-    recorder.stop();await done;stream.getTracks().forEach(t=>t.stop());
-    const blob=new Blob(chunks,{type});
-    return await new Promise((resolve,reject)=>{
-      const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);
-      reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);
-    });
-  });
-  const buffer=Buffer.from(encoded,'base64');
-  assert(buffer.length>900);
-  await page.locator('#movieFile').setInputFiles({name:'self-test.webm',mimeType:'video/webm',buffer});
+  // Read the same silent test file on fast and busy runners. Check the
+  // decoded frame and its position instead of depending on an encoder timer.
+  const clip=resolve('tests/fixtures/moving-block.webm');
+  await page.locator('#movieFile').setInputFiles(clip);
   await page.waitForFunction(()=>!document.querySelector('#addA')?.disabled,null,{timeout:20000});
   assert.equal(await page.locator('#cover').isHidden(),true);
+  const movie=page.locator('#movie');
+  assert.deepEqual(await movie.evaluate(v=>[v.videoWidth,v.videoHeight,v.duration]),[160,96,4]);
+  await movie.evaluate(v=>{v.currentTime=0.5;});
+  await page.waitForFunction(()=>{
+    const v=document.querySelector('#movie');
+    return !v.seeking&&v.readyState>=2&&Math.round(v.currentTime*1000)===500;
+  });
   await page.locator('#addA').click();
   await page.locator('#addB').click();
   await page.keyboard.press('a');
@@ -72,7 +55,8 @@ try{
   const exported=await readFile(await(await download).path(),'utf8');
   assert(exported.startsWith('\uFEFF'),'Ground truth CSV must include UTF-8 BOM');
   assert.match(exported,/source_time_ms/);assert.match(exported,/A_TO_B/);
-  assert.match(exported,/B_TO_A/);
+  assert.match(exported,/"A_TO_B","500"/);
+  assert.match(exported,/"B_TO_A","500"/);
   assert.equal(exported.trim().split(/\r?\n/).length,3,'Expected header + 2 labeled crossings');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),
     'Annotation helper overflows 320px');

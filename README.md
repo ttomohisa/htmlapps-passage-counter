@@ -76,6 +76,8 @@ On desktop, the tally scrolls with the page when settings and exports are open, 
 
 ### Counts only
 
+Direction totals fit on one line through nine digits on phones as narrow as 320 pixels. When you resume in Counts only, the count heading and elapsed time stay clear of the status bar. Open Help for steps to recover unsaved counts, reconnect a recording or export intervals by video position.
+
 During a session, select **Counts only** above the preview to show the two direction totals without displaying the footage. The source and counting state remain visible. A live camera stays on when counts are paused; **Stop camera** or **Finish** stops it. Corrections, Undo, duration and missing coverage use the same session.
 
 **Show preview** returns to the video and setup without starting, resuming or resetting anything. Completing a local video does not reveal its last frame automatically. Reloads and restored sessions start in the usual workspace without automatic camera access. Leaving the tab still interrupts counting. If the preview is playing in picture-in-picture, close the floating video before entering Counts only.

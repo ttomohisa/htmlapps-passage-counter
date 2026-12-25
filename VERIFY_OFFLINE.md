@@ -28,6 +28,10 @@ This SIMD-only experimental HTML includes the complete AI model, JavaScript modu
 17. v1.0.0 final UI/Help: run node scripts/smoke-help-v1.mjs after the generated standalone build. It checks the real HTML's help header X, Japanese/English content, internal scrolling, locked/restored background and focus, Escape and backdrop at 320x568 through 1280px. It also compares the header container/body edges and horizontal gutters across viewport widths. The full CI repeats camera, local video, crash recovery, CSV and outbound HTTP zero.
 18. Stable v1.0.0 must not be published solely because automatic checks pass. Review the independent real crossing, physical 30-minute device and exact model license gates in docs/RELEASE_READINESS_v1.0.0.md. No factual field evidence has been supplied in this candidate.
 
+## Count visibility and recovery guidance (v1.3.1)
+
+Run `node scripts/smoke-count-view.mjs` and `node scripts/smoke-help-v1.mjs` after building. Check both HTML editions. At a width of 320 pixels, pause in Counts only, apply a correction and resume. Check the heading, timer, direction totals and correction buttons. The layout test measures three through nine digits without adding events. In both languages open the Help topics on direction names, review, video-position CSV and unsaved counts.
+
 ## Local record reliability and optional video review/time basis (v1.3.0)
 
 Use a disposable browser profile and synthetic media. Force a transient IndexedDB write failure while counting, make corrections and Undo, then restore writes. Wait for the retry and verify that the complete ordered event history and matching session totals survive reload; the warning must not disappear because of a partial save. A persistent failure must keep CSV rescue available and warn before switching; an explicitly deleted record must not be recreated by pending writes. Restore an older schema-1 record, change its direction labels and check that the original event CSV labels survive and new events use their own labels. An intentionally mismatched saved total and surviving history must show a warning and permit review/export without silently repairing or overwriting it.

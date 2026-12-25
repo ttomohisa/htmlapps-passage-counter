@@ -751,7 +751,8 @@ body.help-scroll-locked{
  body.has-live-dock .toast{bottom:calc(90px + env(safe-area-inset-bottom))}
  #appMain[data-focused="true"] .workspace{gap:10px}#appMain[data-focused="true"] .camera-stage{aspect-ratio:4/3;min-height:150px;max-height:48dvh}
  #appMain[data-focused="true"] .page-intro,#appMain[data-focused="true"] .session-controls,#appMain[data-focused="true"] #timelineSection{display:none}
- #appMain[data-focused="true"] .measure-console{padding:12px}#appMain[data-focused="true"] .counter strong{font-size:36px}
+ #appMain[data-focused="true"] .measure-console{padding:12px}
+ #appMain[data-focused="true"] .counter strong:where([data-digits="1"],[data-digits="2"]){font-size:36px}
  .roi-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
@@ -892,6 +893,21 @@ body.help-scroll-locked{
 .workspace .count-view .counter{min-height:145px}#countView .counter strong:not([data-digits]),
 #countView .counter strong[data-digits="1"],#countView .counter strong[data-digits="2"]{font-size:clamp(45px,9vw,94px)}
 .workspace .count-view .counter .label{font-size:15px}
+/* Reserve the 44px correction column and its gap. The video and counts-only
+   views share this grid even when the available card widths differ. */
+@supports (width:1cqi){
+  .workspace .counter-summary .counter{container-type:inline-size}
+  .counter strong[data-digits="3"]{--digits:3}
+  .counter strong[data-digits="4"]{--digits:4}
+  .counter strong[data-digits="5"]{--digits:5}
+  .counter strong[data-digits="6"]{--digits:6}
+  .counter strong[data-digits="7"]{--digits:7}
+  .counter strong[data-digits="8"]{--digits:8}
+  .count-view .counter{--count-max:64px}
+  .workspace .counter-summary .counter strong[data-digits]:not([data-digits="1"],[data-digits="2"]){
+    font-size:clamp(12px,calc((100cqi - 50px) * 1.55 / var(--digits,9)),var(--count-max,48px));
+  }
+}
 .count-view .count-view-coverage{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .count-view-actions button{min-height:44px}
 @media(max-width:520px){
@@ -1370,10 +1386,21 @@ body.help-scroll-locked{
     <details class="help-topic">
       <summary data-i18n="helpPlacementTitle">線の位置や方向を調整するには</summary>
       <p data-i18n="helpImprovements">線の途中をつかむと全体を移動できます。「横線」「縦線」「中央に戻す」でも配置できます。AとBの位置が逆なら「A/B方向を反転」を使います。範囲を絞るときは設定内の左右上下の割合を指定し、線の両側に余裕を残してください。</p>
+      <p data-i18n="helpDirectionBody">方向名を「入場」「退場」などに変えると、以降の記録に新しい名前が付きます。過去のイベントには記録時の名前が残ります。</p>
     </details>
     <details class="help-topic">
       <summary data-i18n="helpVideoTitle">動画の解析で気をつけること</summary>
       <p data-i18n="helpSampling">動画は通常、0.1秒間隔で順番に調べます。すべてのコマを見るわけではなく、短い通過を見落とすことがあります。動画の長さより時間がかかる場合があります。再生しながら解析する方法も選べます。「解析時刻」は計測した時刻で、「動画内時刻」は動画の先頭からの位置で集計します。欠測は解析時刻で確認してください。</p>
+      <p data-i18n="helpTimelineBody">録画内の時間帯別に調べるには「時間軸」で「動画内時刻」を選び、「動画内時刻CSVを保存」を押します。ZIP内の時間帯別CSVは解析時刻のままです。</p>
+    </details>
+    <details class="help-topic">
+      <summary data-i18n="helpReviewTitle">件数を変えずに動画を見返すには</summary>
+      <p data-i18n="helpReviewBody">計測を終了し、「動画とイベントの見返し」を開きます。件数専用表示では先に「映像に戻る」を押します。保存した計測を開き直したら「元の動画を選ぶ」で同じ動画を指定します。長さが一致しても同じ動画とは限らないため、映像を確認してください。</p>
+      <p data-i18n="helpReviewEvent">イベントを選び「3秒前へ」を押すと、記録位置の最大3秒手前で止まります。「再生」で通過を確認できます。計測途中の「破棄して移動」では件数と補正履歴が消えるため、先にCSVを保存してください。</p>
+    </details>
+    <details class="help-topic">
+      <summary data-i18n="helpRecoverTitle">保存できないときは</summary>
+      <p data-i18n="helpRecoverBody">保存を再試行している間は、このページを閉じずに待ってください。未保存の件数と履歴は一時的にこの画面に残ります。復旧しない場合は計測を切り替えたり再読み込みしたりする前にCSVを保存してください。</p>
     </details>
     <details class="help-topic">
       <summary data-i18n="helpPrivacyTitle">映像と記録はどこに保存される？</summary>
@@ -1563,6 +1590,13 @@ body.help-scroll-locked{
           helpResultsTitle:'件数の修正と保存',
           helpPlacementTitle:'線の位置や方向を調整するには',
           helpVideoTitle:'動画の解析で気をつけること',
+          helpDirectionBody:'方向名を「入場」「退場」などに変えると、以降の記録に新しい名前が付きます。過去のイベントには記録時の名前が残ります。',
+          helpReviewTitle:'件数を変えずに動画を見返すには',
+          helpReviewBody:'計測を終了し、「動画とイベントの見返し」を開きます。件数専用表示では先に「映像に戻る」を押します。保存した計測を開き直したら「元の動画を選ぶ」で同じ動画を指定します。長さが一致しても同じ動画とは限らないため、映像を確認してください。',
+          helpReviewEvent:'イベントを選び「3秒前へ」を押すと、記録位置の最大3秒手前で止まります。「再生」で通過を確認できます。計測途中の「破棄して移動」では件数と補正履歴が消えるため、先にCSVを保存してください。',
+          helpTimelineBody:'録画内の時間帯別に調べるには「時間軸」で「動画内時刻」を選び、「動画内時刻CSVを保存」を押します。ZIP内の時間帯別CSVは解析時刻のままです。',
+          helpRecoverTitle:'保存できないときは',
+          helpRecoverBody:'保存を再試行している間は、このページを閉じずに待ってください。未保存の件数と履歴は一時的にこの画面に残ります。復旧しない場合は計測を切り替えたり再読み込みしたりする前にCSVを保存してください。',
           helpBrowserTitle:'カメラや動画を使えないとき',
 
           helpStep1:'カメラを固定し、「カメラを開始」で使用を許可します。録画済みの映像を使う場合は「端末の動画」を選びます。',
@@ -1717,6 +1751,13 @@ body.help-scroll-locked{
           helpResultsTitle:'Correct and save counts',
           helpPlacementTitle:'Adjust the line and directions',
           helpVideoTitle:'About video analysis',
+          helpDirectionBody:'Set direction names such as Entry and Exit for future events. Earlier events keep the names recorded at the time.',
+          helpReviewTitle:'Review a recording without changing the counts',
+          helpReviewBody:'After finishing, open “Review video and events”. In Counts only, select “Show preview” first. When reopening a saved session, select “Choose original video” and check the footage. Different recordings can have the same duration.',
+          helpReviewEvent:'Select an event and choose “3 s earlier” to pause up to three seconds before the event. Press Play to review it. Export a CSV before discarding an unfinished count to seek, since doing so clears the counts and corrections.',
+          helpTimelineBody:'For intervals within the recording, choose “Video position” under “Time basis”, then “Save video position CSV”. The interval CSV in the ZIP always uses analysis time.',
+          helpRecoverTitle:'If a count cannot be saved',
+          helpRecoverBody:'Keep this page open while the app retries. Unsaved counts and events remain in memory. If the warning persists, save a CSV before switching sessions or reloading.',
           helpBrowserTitle:'If a camera or video will not work',
 
           helpStep1:'Fix the camera in place, select Start camera and allow access. For a recorded clip, choose Local video.',
@@ -2876,6 +2917,10 @@ body.help-scroll-locked{
         focused?.focus({preventScroll:true});
       }
       function showMeasurement(){
+        if(state.countView){
+          $('#countView').scrollIntoView({block:'start'});
+          return;
+        }
         $(matchMedia('(max-width:820px)').matches?'#counterSummary':'.workspace').scrollIntoView({block:'start'});
       }
       function toggleWorkspace(){

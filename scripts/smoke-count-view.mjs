@@ -19,6 +19,31 @@ async function enter(p,mobile){
  for(const id of ['#cameraFeed','#cameraStage','#overlay'])assert(await p.locator(id).isHidden(),'No image, overlay or edit target in counts view: '+id);
  for(const id of ['#countViewSource','#countViewPhase','#counterSummary','#countA','#countB','#countViewReveal'])await visible(p,id);
 }
+async function checkCountLayout(page){
+ const layout=await page.locator('#counterSummary').evaluate(summary=>{
+   const bar=summary.closest('#countView')?.querySelector('.count-view-bar');
+   const top=bar?.getBoundingClientRect().bottom??document.querySelector('.app-header').getBoundingClientRect().bottom;
+   const heading=summary.querySelector('#counterHeading').getBoundingClientRect();
+   const failures=[];
+   // Measure the rendered grid with the production attributes without touching the ledger or the camera.
+   for(const node of summary.querySelectorAll('.counter strong')){
+     const probe=node.cloneNode(true);
+     node.replaceWith(probe);
+     try{
+       for(const n of [3,4,5,6,7,8,9]){
+         probe.textContent='8'.repeat(n);probe.dataset.digits=String(n);
+         const range=document.createRange();range.selectNodeContents(probe);
+         const value=range.getBoundingClientRect(),box=probe.getBoundingClientRect();
+         if(range.getClientRects().length!==1||value.left<box.left-1||value.right>box.right+1)
+           failures.push([node.id,n,Math.round(value.width),Math.round(box.width)]);
+       }
+     }finally{probe.replaceWith(node)}
+   }
+   return {failures,heading:heading.top,top};
+ });
+ assert.deepEqual(layout.failures,[],'Both directions fit without wrapping into the correction controls');
+ assert(layout.heading>=layout.top-1,'Count heading and timer clear the sticky bar '+JSON.stringify(layout));
+}
 async function camera(page,{width,lang,edition}){
  const mobile=width===320;
  const use=async sel=>{if(mobile)await page.locator(sel).tap();else await page.locator(sel).click();};
@@ -32,6 +57,7 @@ async function camera(page,{width,lang,edition}){
  if(mobile){for(const s of ['#dockStart','#dockStart','#dockStart'])await use(s);}
  else{for(const s of ['#testButton','#testButton','#beginCount'])await use(s);}
  await phase(page,'counting');await active(page,false);await visible(page,'#cameraFeed');
+ await checkCountLayout(page);
  // Observe completion of real detector passes, not a timer frozen at its last value.
  await page.evaluate(()=>{
    window.originalCounts=document.querySelector('#counterSummary');
@@ -75,6 +101,7 @@ async function camera(page,{width,lang,edition}){
  assert.equal(await page.locator('#countViewSource').innerText(),source,'Pausing counts is not stopping capture');
  assert.notEqual(await page.locator('#countViewPhase').innerText(),counting);
  await use('#countViewResume');await phase(page,'counting');
+ await checkCountLayout(page);
  const reveal=page.locator('#countViewReveal');
  if(mobile)await reveal.tap();else{await reveal.focus();await page.keyboard.press('Enter');}
  await active(page,false);await visible(page,'#cameraFeed');

@@ -114,6 +114,16 @@ try{
       for(const key of ['helpStep5','helpStep6','helpImportant','helpLimitInterrupt']){
         assert(await page.locator('[data-i18n="'+key+'"]').isVisible(),'Essential guidance stays expanded: '+key);
       }
+      for(const [key,ja,en] of [
+        ['helpReviewBody',/元の動画を選ぶ/,/Choose original video/],
+        ['helpRecoverBody',/閉じずに/,/keep this page open/i],
+        ['helpDirectionBody',/方向名/,/direction names/i],
+        ['helpTimelineBody',/動画内時刻/,/Video position/]
+      ]){
+        const text=await page.locator('[data-i18n="'+key+'"]').allTextContents();
+        assert.equal(text.length,1,key+' appears once in Help');
+        assert.match(text[0],lang==='ja'?ja:en);
+      }
       for(const topic of await page.locator('.help-topic').all()){
         assert.equal(await topic.getAttribute('open'),null);
         await topic.locator('summary').click();
