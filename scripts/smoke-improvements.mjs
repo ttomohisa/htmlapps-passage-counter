@@ -17,21 +17,14 @@ try{
  await page.goto(origin);
  assert.equal(await page.locator('#analysisMode').count(),1,'Sequential mode selector must exist');
  await page.locator('#sourceMode').selectOption('file');
- // Encode an actual local file in the browser; this tests decoding + real WASM,
- // not detection accuracy (the test pattern is not a real person).
- const buffer=await page.evaluate(async()=>{
-  const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d');
-  const stream=c.captureStream(15),r=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8'}),chunks=[];
-  const done=new Promise(resolve=>r.onstop=resolve);r.ondataavailable=e=>chunks.push(e.data);
-  r.start();let i=0;const t=setInterval(()=>{
-   x.fillStyle='#eff3ef';x.fillRect(0,0,320,240);x.fillStyle='#d7dfd8';x.fillRect(0,190,320,50);
-   const px=40+(i++%20)*11;x.fillStyle='#16624f';x.beginPath();x.arc(px,60,16,0,Math.PI*2);x.fill();x.fillRect(px-16,80,32,70);
-   x.fillRect(px-15,150,10,40);x.fillRect(px+5,150,10,40);
-  },66);
-  await new Promise(resolve=>setTimeout(resolve,1600));clearInterval(t);r.stop();await done;stream.getTracks().forEach(t=>t.stop());
-  return Array.from(new Uint8Array(await new Blob(chunks).arrayBuffer()));
- });
- await page.locator('#videoFile').setInputFiles({name:'sample.webm',mimeType:'video/webm',buffer:Buffer.from(buffer)});
+ // Exercise the native picker and decoder with the checked-in VP8 file.
+ const clip=resolve('tests/fixtures/moving-block.webm');
+ async function chooseVideo(view){
+  const picking=view.waitForEvent('filechooser');
+  await view.locator('#videoFile').click();
+  await (await picking).setFiles(clip);
+ }
+ await chooseVideo(page);
  await page.waitForFunction(()=>!document.querySelector('#beginCount').disabled,null,{timeout:40000});
  await page.locator('#cameraFeed').evaluate(v=>{v.play=()=>Promise.reject(new DOMException('Controlled preview rejection','NotAllowedError'));});
  await page.locator('#previewVideo').click();
@@ -92,7 +85,7 @@ try{
   local.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url());});
   await local.goto(pathToFileURL(resolve('dist',variant)).href);
   await local.locator('#sourceMode').selectOption('file');
-  await local.locator('#videoFile').setInputFiles({name:'sample.webm',mimeType:'video/webm',buffer:Buffer.from(buffer)});
+  await chooseVideo(local);
   await local.waitForFunction(()=>!document.querySelector('#beginCount').disabled,null,{timeout:40000});
   await local.locator('#beginCount').click();
   await local.waitForFunction(()=>!document.querySelector('#report').hidden,null,{timeout:25000});
