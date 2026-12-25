@@ -28,7 +28,7 @@ async function main(){
    assert.equal((await page.locator('[data-i18n="'+cfg.badgeKey+'"]').textContent()).trim(),language==='ja'?'完全ローカル処理':'Fully local processing');
    assert.equal(await page.locator(cfg.badge).isVisible(),width>820,label+': phone badge hidden');
    if(width>820)assert.ok(await page.locator(cfg.badge).evaluate(el=>{const b=el.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(el.querySelector('span'));return b.left>=0&&b.right<=innerWidth&&el.scrollWidth<=el.clientWidth+1&&[...range.getClientRects()].every(r=>r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1);}),label+': actual badge bounds');
-   assert.equal(await page.locator('main #'+cfg.meta).count(),0);assert.equal(await page.locator('body > footer').isVisible(),width>cfg.bp,label+': footer breakpoint');
+   assert.equal(await page.locator('main #'+cfg.meta).count(),0);assert.equal(await page.locator('body > footer').isVisible(),page.viewportSize().width > 820,label+': footer breakpoint');
    for(const selector of ['.video-footer']){await page.locator(selector).scrollIntoViewIfNeeded();await bounds(page.locator(selector),width,height,label+': functional controls',height>300);}assert.equal(await page.locator('main #processingSpeed').count(),1);assert.equal(await page.locator('#beginCount').isEnabled(),false,label+': no automatic camera/counting');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+': page width');
    await page.evaluate(()=>scrollTo(0,0));await page.locator('#helpButton').focus();await page.keyboard.press('Enter');const body=page.locator(cfg.body);
@@ -51,7 +51,7 @@ async function main(){
    await body.evaluate(el=>{el.scrollTop=el.scrollHeight;});await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    const finalSelector='#embeddedEigenLicenseReadme';
    // Full legal notices have their own bounded, scrollable text area on narrow screens.
-   await page.locator(finalSelector).evaluate(el=>{el.scrollTop=el.scrollHeight;});
+   await page.locator(finalSelector).evaluate(el=>{el.scrollIntoView({block:"end"});el.scrollTop=el.scrollHeight;});
    const geometry=await page.locator(finalSelector).evaluate(el=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let last;while(walker.nextNode())if(walker.currentNode.textContent.trim())last=walker.currentNode;const range=document.createRange();range.setStart(last,last.textContent.trimEnd().length-1);range.setEnd(last,last.textContent.trimEnd().length);const r=range.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};});
    const bb=await body.boundingBox(),db=await page.locator('#helpDialog').boundingBox();console.log('GEOMETRY '+label+' '+JSON.stringify({final:geometry,body:bb,dialog:db}));
    assert.ok(geometry.x>=0&&geometry.x+geometry.width<=width&&geometry.y>=Math.max(0,bb.y,db.y)-1&&geometry.y+geometry.height<=Math.min(height,bb.y+bb.height,db.y+db.height)+1,label+': last Help character reachable');

@@ -428,6 +428,7 @@ $manifest = [ordered]@{
 
 Write-Step "Generating standalone HTML"
 $template = [System.IO.File]::ReadAllText($TemplatePath, [System.Text.Encoding]::UTF8)
+$template = & (Join-Path $Root 'scripts/expand-app-info.ps1') -Template $template -Timestamp $manifest.generatedAtUtc
 $apacheLicensePath = Join-Path $Root "licenses\Apache-2.0.txt"
 if (-not (Test-Path -LiteralPath $apacheLicensePath -PathType Leaf)) {
   throw "MediaPipe Apache 2.0 license copy is required for self-contained distribution."

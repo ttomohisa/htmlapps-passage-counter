@@ -1,0 +1,40 @@
+{
+  "license": "MIT License",
+  "licenseHeading": "MIT License",
+  "copyright": "Copyright (c) 2026 ttomohisa",
+  "repository": "",
+  "includeNotices": true,
+  "bundled": [
+    {
+      "name": "Apache-2.0.txt",
+      "file": "licenses/Apache-2.0.txt",
+      "sha256": "0069866dda2cc4556045283a185467f755160c6c169530439ef86dc0302e6259"
+    },
+    {
+      "name": "Eigen-COPYING.BSD.txt",
+      "file": "licenses/Eigen-COPYING.BSD.txt",
+      "sha256": "4f877e5ae4672568ef82cfd0023e2cef4a7cf55d867ab249efc9569a7eb9e5b1"
+    },
+    {
+      "name": "Eigen-COPYING.MINPACK.txt",
+      "file": "licenses/Eigen-COPYING.MINPACK.txt",
+      "sha256": "3c7b996f137f46767e318a26629216c7287467e419c9b5113c82727e721a7d38"
+    },
+    {
+      "name": "Eigen-COPYING.README.txt",
+      "file": "licenses/Eigen-COPYING.README.txt",
+      "sha256": "09a575d192d44d83eef2ba578b9e62a60edcdcb76e46dd74e5cff9dde4f70e1c"
+    },
+    {
+      "name": "Eigen-MPL-2.0.txt",
+      "file": "licenses/Eigen-MPL-2.0.txt",
+      "sha256": "86cf9656479f1edb82245b985f4a2cc0d503b945766ebeda4269c60b307699ae"
+    }
+  ],
+  "sources": [
+    {
+      "component": "@mediapipe/tasks-vision 0.10.35",
+      "sha256": "84597a25e13d123b5f4cbe768bb72e97a2c28c7a465f0ace287d8cbe5246bff0"
+    }
+  ]
+}
