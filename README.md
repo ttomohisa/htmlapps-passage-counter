@@ -130,6 +130,8 @@ The counting line is locked during the setup check and while counting is active.
 
 ## Development and GitHub Pages
 
+Run `node scripts/check-mediapipe-distribution.cjs` after building. A match reuses the [MediaPipe review](docs/LLM_WORKFLOW.md#mediapipe) for this app. Use `--inputs` for an optional offline check before building.
+
 This repository follows Browser Kitty's [htmlapps-template](https://github.com/ttomohisa/htmlapps-template)-style structure. **src/index.template.html** is the editable source; built HTML is not edited by hand.
 
     src/index.template.html

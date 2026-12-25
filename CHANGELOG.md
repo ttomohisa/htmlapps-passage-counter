@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Reuse the existing MediaPipe review for unchanged components. Check inputs offline and verify that the self-extracting edition restores the same HTML. No change to the shipped app.
+
 ## [1.3.2] - 2026-12-25
 
 - Bundle the official Tasks Vision 1.5.0 LICENSE and NOTICE for offline reading. Keep the original model and pin the npm release, JS, WASM and notices together.

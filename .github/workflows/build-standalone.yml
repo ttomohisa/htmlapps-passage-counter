@@ -43,6 +43,9 @@ jobs:
       - name: Verify shipped MediaPipe bytes, notices and both CSPs
         run: node scripts/check-mediapipe-distribution.cjs
 
+      - name: Test MediaPipe review reuse and reject mismatched artifacts
+        run: node --test scripts/test-mediapipe.cjs
+
       - name: Upload standalone artifact
         uses: actions/upload-artifact@v7
         with:

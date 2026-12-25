@@ -10,6 +10,12 @@ This file is the first instruction for any coding LLM or agent working in this r
 4. Inspect the current implementation before changing code.
 5. Implement, build, verify, and update documentation in the same task.
 
+## MediaPipe maintenance
+
+Use the [existing review](docs/MEDIAPIPE_1.5.0.md) for the same Tasks Vision 1.5.0 distribution in this app. Run `node scripts/check-mediapipe-distribution.cjs` after building. If it matches, proceed without asking the owner to reconfirm MediaPipe, Eigen or the notices. UI work, rebuilding and an app version change alone do not reopen the SDK review.
+
+Investigate mismatches and new evidence yourself. Fix packaging errors and retest. Raise only a material unresolved decision, in one question describing the change and the recommended action. Keep the normal release and merge rules separate. See [the workflow](docs/LLM_WORKFLOW.md#mediapipe).
+
 ## Non-negotiable product constraints
 
 - Generate two one-file release variants: readable `dist/index.html` and gzip self-extracting `dist/index.self-extract.html`. A normal build must also copy the readable file to the repository root as `<repository-name-without-htmlapps-prefix>.html` (for example `htmlapps-tap-counter` → `tap-counter.html`).

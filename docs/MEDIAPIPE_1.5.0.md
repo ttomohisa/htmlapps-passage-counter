@@ -31,7 +31,7 @@ The matching code section helps correlate the artifacts. It does not identify al
 
 Run `scripts/check-powershell-syntax.ps1` and `scripts/check-repository.ps1`, then `node scripts/check-mediapipe-distribution.cjs`. The last command decompresses the actual embedded assets, compares the model and runtime hashes, decodes the notices in Help, and checks both policies. The self-extractor verification also compares the decompressed HTML byte for byte. To inspect downloaded files, pass the readable HTML and self-extractor paths as two arguments.
 
-Reassess when any SDK, model, notice, transformation or manifest hash changes, or new upstream evidence arrives. Do not automatically refresh review digests.
+For [routine maintenance](LLM_WORKFLOW.md#mediapipe), reuse this evidence when the distribution check matches. App versions, build timestamps and UI changes alone require no new MediaPipe decision. Investigate changes to the SDK, model, notices, transformation, pinned source references or new upstream evidence. Never refresh review digests automatically. The app release decision is separate.
 
 ## Passage Counter release decision
 

@@ -2,13 +2,16 @@
 // embedded JS+WASM SHA256, LICENSE/NOTICE files, and v1.5.0 source evidence.
 // Does NOT claim legal clearance for compiled third-party dependencies.
 // The downloaded archive and binaries are kept in memory.
+import {resolveVisionGate} from './mediapipe-gate.mjs';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const dep=JSON.parse(await readFile('dependencies.json','utf8')).dependencies.find(x=>x.id==='mediapipe');
 const lock=JSON.parse(await readFile('dependencies.lock.json','utf8')).dependencies.find(x=>x.id==='mediapipe');
-if(!dep||!lock||dep.version!=='1.5.0'||dep.version!==lock.version)throw Error('Pinned npm package version mismatch');
+const app=JSON.parse(await readFile('app.config.json','utf8'));
+const releaseGates=JSON.parse(await readFile('docs/release-gates.v'+app.version+'.json','utf8'));
+const {accepted,reviewedIn,review}=resolveVisionGate(releaseGates,app);
 const archiveUrl='https://registry.npmjs.org/@mediapipe/tasks-vision/-/tasks-vision-'+dep.version+'.tgz';
 const response=await fetch(archiveUrl,{redirect:'follow',signal:AbortSignal.timeout(45000)});
 if(!response.ok)throw Error('Could not fetch pinned npm archive: '+response.status);
@@ -51,20 +54,11 @@ const publishedMembers=members.filter(m=>m.name.startsWith('package/wasm/')||m.n
 const wasmEntry=publishedMembers.find(x=>x.path==='package/wasm/vision_wasm_internal.wasm');
 const moduleEntry=publishedMembers.find(x=>x.path==='package/vision_bundle.mjs');
 if(!wasmEntry||!moduleEntry)throw Error('Actual distribution binary entries were not found in tarball');
-const review=JSON.parse(await readFile('src/mediapipe-distribution.json','utf8'));
-const app=JSON.parse(await readFile('app.config.json','utf8'));
-const releaseGates=JSON.parse(await readFile('docs/release-gates.v'+app.version+'.json','utf8'));
-const accepted=releaseGates.gates.find(x=>x.id==='LICENSE-STANDALONE');
-if(releaseGates.decision!=='GO'||accepted?.status!=='risk_accepted'||
- accepted?.severity!=='release_exception'||accepted?.releaseAcceptance?.notLegalClearance!==true)
- throw Error('Risk-managed GO must disclose explicit owner acceptance');
 if(digest!==accepted.expectedNpmTarballSha256||wasmEntry.sha256!==accepted.expectedWasmSha256||
  wasmEntry.bytes!==accepted.expectedWasmBytes)
  throw Error('Pinned MediaPipe bytes differ from the release acceptance; re-review required');
-if(review.package!==packageJson.name||review.version!==dep.version||
-   review.tarballSha256!==digest||accepted.expectedPackageVersion!==review.version||
-   releaseGates.version!==app.version||accepted.releaseAcceptance.date!=='2026-12-25')
- throw Error('Review or acceptance scope mismatch');
+if(review.package!==packageJson.name||review.version!==dep.version||review.tarballSha256!==digest)
+ throw Error('Published package differs from the MediaPipe review');
 const reviewedFiles=review.assets.map(item=>{
  const observed=publishedMembers.find(x=>x.path==='package/'+item.path);
  if(!observed||observed.bytes!==item.bytes||observed.sha256!==item.sha256)
@@ -106,7 +100,7 @@ const report={
  shippedRuntimeFiles:reviewedFiles,
  packageLicenseAndNoticeVerified:true,
  upstream,
- sourceCorrelation:{wasmByteIdenticalToReleaseTagBazelArtifact:matchingTagWasm,
+ sourceCorrelation:{reviewedIn,wasmByteIdenticalToReleaseTagBazelArtifact:matchingTagWasm,
    actualNpmWasmSha256:wasmEntry.sha256,
    releaseTagBazelWasmSha256:upstream.bazelVisionWasmSha256,
    sourceMappingStatus:matchingTagWasm?'TAG_WASM_HASH_MATCHES':
@@ -127,5 +121,5 @@ console.log('[runtime-license] published tarball files='+members.length+
  ' LICENSE/NOTICE candidates='+JSON.stringify(noticeMatches));
 console.log('[runtime-license] pinned WASM '+JSON.stringify(wasmEntry));
 console.log('[runtime-license] tag provenance '+report.sourceCorrelation.sourceMappingStatus);
-console.log('[runtime-license] Exact npm source/NOTICE mapping remains unverified; GO exception accepted for unchanged hashes');
+console.log('[runtime-license] Same distribution as the review in v'+reviewedIn+'; see report for source and notice scope.');
 console.log('[runtime-license] Eigen upstream pinned '+upstream.eigenCommit);
