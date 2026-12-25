@@ -3,6 +3,8 @@
 Date: 2026-10-11
 Status: **Draft v0.5.0 implemented; actual-phone and field accuracy gates pending**
 
+**Later implementation (v1.3.0):** Optional media-position aggregation/export is separate from the original analysis wall-clock buckets and three-file ZIP. See [APP_SPEC.md](../APP_SPEC.md) for the current contract. The text below records v0.5.0.
+
 ## Purpose
 
 Passage Counter remains a camera-first Browser Kitty tool, but now a user may select a prerecorded local movie and analyze crossings without an installation, login, cloud backend, or browser extension. This is the optional v0.5.0 milestone.

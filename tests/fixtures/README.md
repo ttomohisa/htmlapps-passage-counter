@@ -14,3 +14,14 @@ ffmpeg -f lavfi -i "color=c=white:s=160x96:r=8:d=4" \
   -map_metadata -1 -c:v libvpx -crf 28 -b:v 20k -an \
   -flags:v +bitexact -fflags +bitexact moving-block.webm
 ```
+
+`moving-block-stream.webm` contains the first three seconds of that silent clip
+in a streaming WebM container, without a declared duration. The review test
+uses the two files in both orders to check end seeking, rejection of a video
+of the wrong length, and reopening the right one. This keeps the test
+independent of how many frames a headless browser records in a short interval.
+
+```sh
+ffmpeg -i moving-block.webm -t 3 -map 0:v:0 -map_metadata -1 -c:v copy -an \
+  -fflags +bitexact -live 1 moving-block-stream.webm
+```

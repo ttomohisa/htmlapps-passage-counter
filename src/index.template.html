@@ -141,6 +141,10 @@ dialog::backdrop{background:#0a1c1866}dialog h2{margin:0 0 10px}dialog p,dialog 
 .timeline-card{margin-top:15px}
 .timeline-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .timeline-head label{display:flex;align-items:center;gap:8px}
+.timeline-controls{display:flex;flex-wrap:wrap;gap:7px 14px;min-width:0}
+.timeline-controls select,.timeline-export button{min-height:44px}
+.timeline-export{margin-top:9px}
+@media(max-width:520px){.timeline-controls{width:100%}}
 .timeline-head select{width:auto;min-width:112px}
 .timeline-list{display:grid;margin-top:10px}
 .timeline-item{padding:11px 0;font-variant-numeric:tabular-nums;min-width:0}
@@ -907,6 +911,25 @@ body.help-scroll-locked{
   .count-view :is(button,summary){scroll-margin-top:112px}
   .count-view-heading h2{font-size:15px}
 }
+.video-review{margin-top:14px;border-top:1px solid var(--border);min-width:0}
+.video-review>summary{min-height:44px;padding:12px 0;cursor:pointer;font-size:14px;font-weight:700;color:var(--brand)}
+.video-review-body{display:grid;gap:11px;padding:0 0 6px;min-width:0}
+.video-review-body p{margin:0;overflow-wrap:anywhere}
+.video-review-actions,.review-events-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.video-review-actions button,.review-events-nav button{min-height:44px}
+#reviewFallback{display:none}
+@media(max-width:767px),(pointer:coarse) and (max-height:600px){#reviewFallback{display:inline-block}}
+.review-status[data-kind="error"]{color:var(--danger);font-weight:650}
+.review-player{display:grid;gap:10px;min-width:0}
+.review-playback{display:grid;gap:8px;min-width:0}
+@media(min-width:821px){.review-player{grid-template-columns:minmax(0,1fr) minmax(245px,.56fr);align-items:start;gap:20px}.review-player .review-events{grid-column:2;grid-row:1;border-top:0;padding-top:0}.review-playback{grid-column:1;grid-row:1}}
+.review-player video{display:block;width:100%;max-height:55dvh;min-height:0;background:#141d19;border-radius:7px;object-fit:contain}
+.review-player input[type="range"]{width:100%;min-height:44px;margin:0;padding:0;accent-color:var(--brand)}
+.review-time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.review-events{display:grid;gap:7px;min-width:0;border-top:1px solid var(--border);padding-top:11px}
+.review-events label{font-size:13px;font-weight:650}
+.review-events select{width:100%;min-width:0;min-height:44px}
+@media(max-width:520px){.review-events-nav button{flex:1 1 100px}.video-review-actions button{max-width:100%}.review-player video{max-height:45dvh}}
 /* Inline feedback beside the active source, not a modal or a progress estimate. */
 #sourcePreparation:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;padding:0 22px 12px}
 #sourcePreparation>div{min-width:0;flex:1 1 13rem}
@@ -1244,16 +1267,57 @@ body.help-scroll-locked{
     <dl><div><dt data-i18n="autoA">A → B</dt><dd id="reportA">0</dd></div><div><dt data-i18n="autoB">B → A</dt><dd id="reportB">0</dd></div><div><dt data-i18n="manualA">A → B 手動補正</dt><dd id="reportManualA">0</dd></div><div><dt data-i18n="manualB">B → A 手動補正</dt><dd id="reportManualB">0</dd></div><div><dt data-i18n="total">延べ通過件数</dt><dd id="reportTotal">0</dd></div><div><dt data-i18n="elapsed">計測時間</dt><dd id="reportElapsed">—</dd></div></dl>
     <dl><div><dt id="reportLabelA">A → B</dt><dd id="reportFinalA">0</dd></div><div><dt id="reportLabelB">B → A</dt><dd id="reportFinalB">0</dd></div><div><dt data-i18n="covered">有効計測</dt><dd id="reportObserved">—</dd></div><div><dt data-i18n="missingCoverage">欠測</dt><dd id="reportMissing">—</dd></div><div><dt data-i18n="correctionCount">補正操作</dt><dd id="reportCorrections">0</dd></div></dl>
     <p class="helper" data-i18n="prototypeNote">判定線を移動しやすくしました。実環境の精度確認はまだ完了していません。</p>
+    <details id="videoReview" class="video-review" hidden>
+      <summary data-i18n="reviewTitle">動画とイベントの見返し</summary>
+      <div class="video-review-body">
+        <p class="helper" data-i18n="reviewHint">動画の再生や位置の移動で、計測結果は変わりません。動画は保存・送信されません。</p>
+        <p class="helper" id="reviewIdentity" data-i18n="reviewIdentity">保存記録から開いたときは、計測に使った動画を選んでください。動画の同一性は確認できません。</p>
+        <div class="video-review-actions">
+          <button type="button" id="reviewChoose" data-i18n="reviewChoose">元の動画を選ぶ</button>
+          <input id="reviewFile" type="file" accept="video/*,.mp4,.webm,.mov,.m4v,.ogv" hidden>
+          <button type="button" id="reviewFallback" data-i18n="fileFallback">ファイルから選択</button><input id="reviewFallbackFile" type="file" hidden>
+          <button type="button" id="reviewCancel" data-i18n="reviewCancel" hidden>読み込みを中止</button>
+          <button type="button" id="reviewAccept" data-i18n="reviewAccept" hidden>この動画で見返す</button>
+        </div>
+        <p id="reviewStatus" class="review-status" role="status" aria-live="polite" hidden></p>
+        <div id="reviewPlayer" class="review-player" hidden>
+          <div id="reviewEvents" class="review-events">
+            <label for="reviewEvent" data-i18n="reviewEvent">イベントの記録位置</label>
+            <p class="helper" id="reviewEventNote"></p>
+            <select id="reviewEvent" aria-describedby="reviewEventNote"></select>
+            <div class="review-events-nav">
+              <button type="button" id="reviewJump" data-i18n="reviewJump">記録位置へ移動</button>
+              <button type="button" id="reviewLeadIn" data-i18n="reviewLeadIn">3秒前へ</button>
+              <button type="button" id="reviewPrev" data-i18n="reviewPrev">前のページ</button>
+              <span class="review-time" id="reviewPage"></span>
+              <button type="button" id="reviewNext" data-i18n="reviewNext">次のページ</button>
+            </div>
+          </div>
+          <div class="review-playback">
+            <div id="reviewMedia"></div>
+            <input id="reviewSeek" type="range" min="0" max="1000" step="1" value="0" data-i18n-aria-label="reviewPosition" aria-label="見返し位置">
+            <div id="reviewTime" class="review-time">00:00:00 / 00:00:00</div>
+            <div class="video-review-actions"><button type="button" id="reviewPlay" data-i18n="reviewPlay">再生</button></div>
+          </div>
+        </div>
+      </div>
+    </details>
   </section>
   <section class="report timeline-card" id="timelineSection" aria-labelledby="timelineHeading" hidden>
     <div class="timeline-head"><h2 id="timelineHeading" data-i18n="timelineHeading">時間帯別の通過</h2>
+      <div class="timeline-controls">
+      <label id="timeBasisField" for="timeBasis" hidden><span data-i18n="timeBasis">時間軸</span>
+        <select id="timeBasis"><option value="wall" data-i18n="wallBasis">解析時刻</option><option value="media" data-i18n="mediaBasis">動画内時刻</option></select>
+      </label>
       <label for="aggregationMinutes"><span data-i18n="intervalSize">区切り</span>
         <select id="aggregationMinutes" data-i18n-aria-label="aggregationAria" aria-label="集計の時間間隔">
           <option value="5">5 min</option><option value="15">15 min</option><option value="60">60 min</option>
         </select>
       </label>
+      </div>
     </div>
     <p class="helper" id="coverageHint" data-i18n="coverageHint">中断・一時停止を含む時間帯は欠測または一部欠測として表示します。0件とは扱いません。</p>
+    <div class="timeline-export" id="mediaExport" hidden><button id="mediaIntervalsButton" type="button" class="minor" data-i18n="exportMediaIntervals">動画内時刻CSVを保存</button></div>
     <div id="timelineRows" class="timeline-list"></div>
   </section>
   <section class="report" aria-labelledby="savedHeading" id="savedSessions">
@@ -1309,7 +1373,7 @@ body.help-scroll-locked{
     </details>
     <details class="help-topic">
       <summary data-i18n="helpVideoTitle">動画の解析で気をつけること</summary>
-      <p data-i18n="helpSampling">動画は通常、0.1秒間隔で順番に調べます。すべてのコマを見るわけではなく、短い通過を見落とすことがあります。動画の長さより時間がかかる場合があります。再生しながら解析する方法も選べます。時間帯別の集計は、動画に映っている時刻ではなく、このアプリで解析した実際の時刻です。</p>
+      <p data-i18n="helpSampling">動画は通常、0.1秒間隔で順番に調べます。すべてのコマを見るわけではなく、短い通過を見落とすことがあります。動画の長さより時間がかかる場合があります。再生しながら解析する方法も選べます。「解析時刻」は計測した時刻で、「動画内時刻」は動画の先頭からの位置で集計します。欠測は解析時刻で確認してください。</p>
     </details>
     <details class="help-topic">
       <summary data-i18n="helpPrivacyTitle">映像と記録はどこに保存される？</summary>
@@ -1531,6 +1595,19 @@ body.help-scroll-locked{
           nextCounting:'計測中',nextCountingDesc:'方向別の通過件数を確認できます。必要に応じて一時停止・終了してください。',
           nextDone:'計測終了',nextDoneDesc:'記録は下の「データ保存」からCSVに書き出せます。',
           nextError:'映像の準備に失敗しました',nextErrorDesc:'表示されたエラーを確認して、カメラや動画を選び直してください。',
+          reviewTitle:'動画とイベントの見返し',reviewHint:'動画の再生や位置の移動で、計測結果は変わりません。動画は保存・送信されません。',
+          reviewIdentity:'保存記録から開いたときは、計測に使った動画を選んでください。動画の同一性は確認できません。',
+          reviewChoose:'元の動画を選ぶ',reviewCancel:'読み込みを中止',reviewAccept:'この動画で見返す',reviewPosition:'見返し位置',
+          reviewPlay:'再生',reviewPause:'一時停止',reviewEvent:'イベントの記録位置',reviewJump:'記録位置へ移動',reviewLeadIn:'3秒前へ',reviewPrev:'前のページ',reviewNext:'次のページ',
+          reviewPrompt:'イベントを選択',reviewEventNote:'記録された動画の位置へ移動します。再検出は行いません。',
+          reviewNoEvents:'動画内の位置が記録されたイベントはありません。',reviewAuto:'自動',reviewCorrection:'補正',reviewUndo:'補正取消',
+          reviewLoading:'動画を読み込んでいます…',reviewAttached:'この計測に使った動画を表示しています。',reviewSelected:'動画の長さを確認しました。同じ動画かどうかは確認できません。',
+          reviewUnknownOriginal:'計測時の動画の長さが記録されていないため、照合できません。元の動画であることを確認してください。',
+          reviewUnverified:'元の動画かどうかは確認できていません。',reviewBadFormat:'動画ファイルを選んでください。',reviewDecodeError:'動画を読み込めませんでした。ブラウザが再生できる動画を選んでください。',
+          reviewUnknownDuration:'動画の長さを確認できませんでした。別の動画や形式で試してください。',
+          reviewMismatch:'計測時の動画と長さが異なります。元の動画を選び直してください。計測記録は変更していません。',
+          reviewOutOfRange:'この記録位置は動画の範囲外です。計測時の動画を確認してください。',reviewPlaybackError:'動画を再生できませんでした。元の動画を選び直してください。',
+          reviewCancelled:'読み込みを中止しました。計測記録は変更していません。',
           runtimeCameraFailed:'認識が止まったため、カメラを停止しました。続ける場合は、カメラを開いて設置チェックをやり直してください。',
           runtimeFileFailed:'認識が止まったため、動画を閉じました。必要な結果を書き出してから、動画を選び直してください。',
           prepPermission:'カメラの許可を待っています',prepPreview:'カメラの映像を開いています',prepVideo:'動画の長さと映像を確認しています',
@@ -1570,6 +1647,8 @@ body.help-scroll-locked{
           savedEmpty:'保存された計測記録はありません。',newSession:'新しい計測',openSaved:'開く',deleteSaved:'削除',
           savedInterrupted:'中断・復帰待ち',savedPaused:'一時停止',savedDone:'計測終了',
           storageError:'計測記録を端末に保存できません。現在の件数は保持しています。CSVを出力して記録を救出してください。',
+          storagePending:'未保存の件数と履歴を保持し、保存を再試行しています。復旧しない場合は、ページを閉じたり計測を切り替えたりする前にCSVを保存してください。',
+          storageHistoryMismatch:'保存されていた合計とイベント履歴が一致しません。残っているイベントの件数を表示しています。この記録は閲覧・CSV保存専用です。',
           storageLoading:'端末内の保存機能を確認しています。',
           restoredStopped:'計測を停止した状態で開きました。再計測にはカメラと設置テストが必要です。',
           openedSaved:'保存した結果を開きました。',restoreFailed:'保存済み記録を開けませんでした。',
@@ -1601,7 +1680,11 @@ body.help-scroll-locked{
           videoSeekRejected:'位置の移動は取り消されました。',videoPlaybackFailed:'動画を再生できません。ファイル形式を確認してください。',
           videoEnd:'動画の最後まで解析しました。',videoModeStart:'この動画を先頭から解析します。',
           videoFileStart:'動画の先頭へ戻して計測を開始します。',videoModeHint:'動画はこの端末内で解析します。再生位置を変えると再解析が必要です。',
-          fileCoverageHint:'時間帯別集計は解析中の実時間です。動画内の位置はイベントCSVの source_time_ms を確認してください。欠測を0件とは扱いません。',
+          fileCoverageHint:'解析した時刻ごとに件数と欠測を表示します。動画の先頭からの位置で見るには「動画内時刻」を選びます。',
+          timeBasis:'時間軸',wallBasis:'解析時刻',mediaBasis:'動画内時刻',mediaHeading:'動画内時刻別の通過',
+          mediaBucketHint:'通過や補正の記録がある区間だけを表示します。表示されない区間が通過0件とは限りません。',
+          mediaBucketEmpty:'動画内時刻で集計できる通過・補正の記録はまだありません。',unknownMediaTime:'動画内時刻が不明',
+          mediaListLimit:'画面には末尾の16行を表示しています。動画内時刻CSVには全区間を出力します。',exportMediaIntervals:'動画内時刻CSVを保存',
           fileTimelineHeading:'解析時刻別の通過',
           previewOnly:'プレビュー中です。件数は増えません。',fileReadyState:'動画準備完了',
           fileSeekBusy:'ファイルを読み込み中です。',fileSourceSwitch:'入力を切り替えます。',
@@ -1666,6 +1749,19 @@ body.help-scroll-locked{
           nextCounting:'Counting in progress',nextCountingDesc:'Review directional crossings here. Pause or finish when needed.',
           nextDone:'Counting finished',nextDoneDesc:'Export your records as CSV under Save your data below.',
           nextError:'Video source could not be prepared',nextErrorDesc:'Review the displayed error and try your camera or file again.',
+          reviewTitle:'Review video and events',reviewHint:'Playback and seeking do not change the count. Video is neither stored nor sent.',
+          reviewIdentity:'When reopening a saved count, choose the original video. This app cannot verify that it is the same recording.',
+          reviewChoose:'Choose original video',reviewCancel:'Cancel loading',reviewAccept:'Use this video for review',reviewPosition:'Review position',
+          reviewPlay:'Play',reviewPause:'Pause',reviewEvent:'Recorded event positions',reviewJump:'Go to event',reviewLeadIn:'3 s earlier',reviewPrev:'Previous page',reviewNext:'Next page',
+          reviewPrompt:'Select an event',reviewEventNote:'Go to the recorded position in the video. No new detection runs.',
+          reviewNoEvents:'No events have a recorded position in the video.',reviewAuto:'Automatic',reviewCorrection:'Correction',reviewUndo:'Undo correction',
+          reviewLoading:'Opening video…',reviewAttached:'Showing the video used for this count.',reviewSelected:'The duration matches. This does not verify the recording’s identity.',
+          reviewUnknownOriginal:'The original duration was not recorded. Confirm that you selected the original video before continuing.',
+          reviewUnverified:'The recording’s identity has not been verified.',reviewBadFormat:'Choose a video file.',reviewDecodeError:'Could not open the video. Choose a video your browser can play.',
+          reviewUnknownDuration:'Could not determine the duration of this video. Try another file or format.',
+          reviewMismatch:'The duration differs from the counted video. Select the original video. Your count has not changed.',
+          reviewOutOfRange:'This event is outside the video’s duration. Check the original recording.',reviewPlaybackError:'Could not play the video. Select the original recording again.',
+          reviewCancelled:'Loading cancelled. Your count has not changed.',
           runtimeCameraFailed:'Detection stopped, so the camera was turned off. To continue, start the camera and repeat the setup check.',
           runtimeFileFailed:'Detection stopped and the video was closed. Export any results you need before choosing the video again.',
           prepPermission:'Waiting for camera permission',prepPreview:'Opening the camera preview',prepVideo:'Checking the video and its duration',
@@ -1705,6 +1801,8 @@ body.help-scroll-locked{
           savedEmpty:'No saved sessions yet.',newSession:'New session',openSaved:'Open',deleteSaved:'Delete',
           savedInterrupted:'Interrupted / recovery needed',savedPaused:'Paused',savedDone:'Finished',
           storageError:'Cannot save the session on this device. Current counts remain in memory. Export CSV now to rescue the data.',
+          storagePending:'Unsaved counts and events remain in memory while the app retries. If saving does not recover, export CSV before switching sessions or closing the page.',
+          storageHistoryMismatch:'The saved totals and event history do not agree. The displayed counts reflect the remaining events. This session is read-only; you can export CSV.',
           storageLoading:'Checking local storage availability.',
           restoredStopped:'Opened in a stopped state. Reconnect the camera and run a setup test before counting.',
           openedSaved:'Saved result opened.',restoreFailed:'Could not open the saved session.',
@@ -1736,7 +1834,11 @@ body.help-scroll-locked{
           videoSeekRejected:'Seeking was cancelled.',videoPlaybackFailed:'Cannot play this video. Check the file format.',
           videoEnd:'Reached the end of the video.',videoModeStart:'Count this video from the beginning.',
           videoFileStart:'Returning to the beginning before counting.',videoModeHint:'The video stays on this device. Seeking during an analysis requires starting again.',
-          fileCoverageHint:'Time buckets use the real time of analysis, not the movie timeline. For positions within the video, use source_time_ms in events CSV. Missing time is never treated as zero.',
+          fileCoverageHint:'Counts and coverage use the time of analysis. Select “Video position” to group counts from the start of the video instead.',
+          timeBasis:'Time basis',wallBasis:'Analysis time',mediaBasis:'Video position',mediaHeading:'Crossings by video position',
+          mediaBucketHint:'Only intervals with a crossing or adjustment are shown. A gap does not mean nobody crossed.',
+          mediaBucketEmpty:'No crossings or adjustments to group yet.',unknownMediaTime:'Unknown video position',
+          mediaListLimit:'Showing the last 16 rows. The video position CSV includes every recorded interval.',exportMediaIntervals:'Save video position CSV',
           fileTimelineHeading:'Crossings by analysis time',
           previewOnly:'Preview playback. Crossings are not counted.',fileReadyState:'Video ready',
           fileSeekBusy:'Loading a video file.',fileSourceSwitch:'Switching source.',
@@ -1798,7 +1900,7 @@ body.help-scroll-locked{
 
       // LEDGER:BEGIN
       // Append-only correction history. Trial crossings never enter this ledger.
-      function createCountingLedger(){
+      function createCountingLedger(labelFor=direction=>direction==='A_TO_B'?'A → B':'B → A'){
         let records=[],sequence=0,lastCorrection=null;
         const total={A_TO_B:0,B_TO_A:0},automatic={A_TO_B:0,B_TO_A:0};
         const valid=d=>d==='A_TO_B'||d==='B_TO_A';
@@ -1806,7 +1908,7 @@ body.help-scroll-locked{
           if(!valid(direction)||!Number.isInteger(delta)||!['auto','correction','undo'].includes(kind))return null;
           if(total[direction]+delta<0)return null;
           const event={id:'pc-'+Date.now()+'-'+(++sequence),occurredAt:new Date().toISOString(),
-            direction,kind,delta,elapsedMs:Math.max(0,Math.round(elapsedMs||0)),undoOf,
+            direction,directionLabel:labelFor(direction),kind,delta,elapsedMs:Math.max(0,Math.round(elapsedMs||0)),undoOf,
             sourceTimeMs:Number.isFinite(sourceTimeMs)?Math.max(0,Math.round(sourceTimeMs)):null};
           records.push(event);total[direction]+=delta;
           if(kind==='auto')automatic[direction]+=delta;
@@ -1852,9 +1954,10 @@ body.help-scroll-locked{
             if(total[item.direction]+item.delta<0)throw new Error('Negative saved count');
             if(item.kind==='auto'&&item.delta!==1)throw new Error('Invalid automatic delta');
             const record={id:item.id,occurredAt:item.occurredAt,direction:item.direction,
+              directionLabel:typeof item.directionLabel==='string'&&item.directionLabel.trim()?item.directionLabel:(item.direction==='A_TO_B'?'A → B':'B → A'),
               kind:item.kind,delta:item.delta,elapsedMs:Math.max(0,Math.round(item.elapsedMs)),
               undoOf:typeof item.undoOf==='string'?item.undoOf:'',
-              sourceTimeMs:Number.isFinite(item.sourceTimeMs)?Math.max(0,Math.round(item.sourceTimeMs)):null};
+              sourceTimeMs:Number.isFinite(item.sourceTimeMs)&&item.sourceTimeMs>=0?Math.round(item.sourceTimeMs):null};
             if(item.kind==='undo'){
               if(!record.undoOf || undone.has(record.undoOf))throw new Error('Invalid saved Undo reference');
               const target=records.find(x=>x.id===record.undoOf&&x.kind==='correction');
@@ -1873,7 +1976,7 @@ body.help-scroll-locked{
         return Object.freeze({auto,correct,undo,summary,history,size,reset,restore});
       }
       // LEDGER:END
-      const ledger=createCountingLedger();
+      const ledger=createCountingLedger(countName);
       // Supports SIMD-only execution; unlike the full build, no non-SIMD fallback is embedded.
       // This standard SIMD test module uses i8x16.splat and is validated before camera access.
       const SIMD_PROBE=new Uint8Array([
@@ -2017,7 +2120,30 @@ body.help-scroll-locked{
           }
           return rows;
         }
-        return Object.freeze({create,transition,checkpoint,recover,intervalsUntil,durations,aggregation});
+        // File positions and observation coverage use different clocks. Sparse
+        // rows contain events only; a missing row says nothing about coverage.
+        function mediaAggregation(events,minutes,durationMs){
+          if(![5,15,60].includes(minutes))throw Error('Invalid interval size');
+          const width=minutes*60000,duration=Number.isFinite(durationMs)&&durationMs>0?durationMs:null;
+          const corrections=new Map(),rows=new Map();
+          for(const event of events){
+            if(event.kind==='correction')corrections.set(event.id,event.sourceTimeMs);
+            // Undo cancels a specific correction, even when performed later
+            // or after reopening a saved result with no video attached.
+            const position=event.kind==='undo'?corrections.get(event.undoOf):event.sourceTimeMs;
+            const known=Number.isFinite(position)&&position>=0&&(duration===null||position<=duration);
+            const tick=known&&position===duration?Math.max(0,duration-1):position;
+            const startMs=known?Math.floor(tick/width)*width:null;
+            if(!rows.has(startMs))rows.set(startMs,{startMs,
+              endMs:known?Math.min(startMs+width,duration??Infinity):null,
+              autoA:0,manualA:0,totalA:0,autoB:0,manualB:0,totalB:0});
+            const row=rows.get(startMs),key=event.direction==='A_TO_B'?'A':'B';
+            row[(event.kind==='auto'?'auto':'manual')+key]+=event.delta;
+            row['total'+key]+=event.delta;
+          }
+          return [...rows.values()].sort((a,b)=>(a.startMs??Infinity)-(b.startMs??Infinity));
+        }
+        return Object.freeze({create,transition,checkpoint,recover,intervalsUntil,durations,aggregation,mediaAggregation});
       }
       // SESSION:END
       const timeline=createSessionTimeline();
@@ -2025,28 +2151,36 @@ body.help-scroll-locked{
       function createSessionStore(){
         let opened=null;
         function open(){
-          if(!opened)opened=new Promise((resolve,reject)=>{
-            if(typeof indexedDB==='undefined')return reject(Error('IndexedDB is unavailable'));
-            let request;
-            try{request=indexedDB.open('passage-counter-sessions-v1',1);}
-            catch(error){reject(error);return;}
-            request.onupgradeneeded=()=>{
-              const db=request.result;
-              if(!db.objectStoreNames.contains('sessions'))
-                db.createObjectStore('sessions',{keyPath:'sessionId'});
-              if(!db.objectStoreNames.contains('events')){
-                const events=db.createObjectStore('events',{keyPath:'eventId'});
-                events.createIndex('bySession','sessionId',{unique:false});
-              }
-            };
-            request.onsuccess=()=>{
-              const db=request.result;
-              db.onversionchange=()=>db.close();
-              resolve(db);
-            };
-            request.onerror=()=>reject(request.error||Error('IndexedDB open failed'));
-            request.onblocked=()=>reject(Error('IndexedDB upgrade blocked by another tab'));
-          });
+          if(!opened){
+            const attempt=new Promise((resolve,reject)=>{
+              if(typeof indexedDB==='undefined')return reject(Error('IndexedDB is unavailable'));
+              let request,abandoned=false;
+              const fail=error=>{abandoned=true;reject(error);};
+              try{request=indexedDB.open('passage-counter-sessions-v1',1);}
+              catch(error){fail(error);return;}
+              request.onupgradeneeded=()=>{
+                if(abandoned){request.transaction.abort();return;}
+                const db=request.result;
+                if(!db.objectStoreNames.contains('sessions'))
+                  db.createObjectStore('sessions',{keyPath:'sessionId'});
+                if(!db.objectStoreNames.contains('events')){
+                  const events=db.createObjectStore('events',{keyPath:'eventId'});
+                  events.createIndex('bySession','sessionId',{unique:false});
+                }
+              };
+              request.onsuccess=()=>{
+                const db=request.result;
+                if(abandoned){db.close();return;}
+                db.onversionchange=()=>{db.close();if(opened===attempt)opened=null;};
+                db.onclose=()=>{if(opened===attempt)opened=null;};
+                resolve(db);
+              };
+              request.onerror=()=>fail(request.error||Error('IndexedDB open failed'));
+              request.onblocked=()=>fail(Error('IndexedDB upgrade blocked by another tab'));
+            });
+            opened=attempt;
+            attempt.catch(()=>{if(opened===attempt)opened=null;});
+          }
           return opened;
         }
         async function list(){
@@ -2073,31 +2207,43 @@ body.help-scroll-locked{
             tx.onerror=()=>reject(tx.error||Error('Read failed'));
           });
         }
-        async function write(session,event=null){
+        async function write(session,records=[]){
           const db=await open();
           return new Promise((resolve,reject)=>{
-            const tx=db.transaction(event?['sessions','events']:['sessions'],'readwrite');
-            tx.objectStore('sessions').put(session);
-            if(event)tx.objectStore('events').put(event);
+            const tx=db.transaction(records.length?['sessions','events']:['sessions'],'readwrite');
             tx.oncomplete=resolve;
             tx.onabort=()=>reject(tx.error||Error('Write aborted'));
             tx.onerror=()=>reject(tx.error||Error('Write failed'));
+            try{
+              tx.objectStore('sessions').put(session);
+              for(const record of records)tx.objectStore('events').put(record);
+            }catch(error){
+              // A synchronous put exception must abort even if the summary
+              // put has already been queued.
+              try{tx.abort();}catch{}
+              reject(error);
+            }
           });
         }
         async function deleteSession(sessionId){
           const db=await open();
           return new Promise((resolve,reject)=>{
             const tx=db.transaction(['sessions','events'],'readwrite');
-            tx.objectStore('sessions').delete(sessionId);
-            const cursor=tx.objectStore('events').index('bySession')
-              .openCursor(IDBKeyRange.only(sessionId));
-            cursor.onsuccess=()=>{
-              const row=cursor.result;
-              if(row){row.delete();row.continue();}
-            };
             tx.oncomplete=resolve;
             tx.onabort=()=>reject(tx.error||Error('Delete aborted'));
             tx.onerror=()=>reject(tx.error||Error('Delete failed'));
+            const abort=error=>{try{tx.abort();}catch{}reject(error);};
+            try{
+              tx.objectStore('sessions').delete(sessionId);
+              const cursor=tx.objectStore('events').index('bySession')
+                .openCursor(IDBKeyRange.only(sessionId));
+              cursor.onsuccess=()=>{
+                try{
+                  const row=cursor.result;
+                  if(row){row.delete();row.continue();}
+                }catch(error){abort(error);}
+              };
+            }catch(error){abort(error);}
           });
         }
         return Object.freeze({open,list,load,write,deleteSession});
@@ -2112,7 +2258,7 @@ body.help-scroll-locked{
         detections:[],fps:0,frameHandle:0,startTime:0,elapsedMs:0,lastActive:0,wakeLock:null,
         drag:null,clockTimer:null,sessionStart:null,testA:0,testB:0,testStartedAt:0,testEndedAt:0,
         testDurationMs:30000,testCompleted:false,testCancelled:false,testReturnPhase:'ready',
-        storageReady:false,storageFailure:null,restoring:false,lastTimelineTick:0,lastCheckpointTick:0,
+        storageReady:false,storageFailure:null,historyMismatch:false,restoring:false,lastTimelineTick:0,lastCheckpointTick:0,
         sourceMode:'camera',videoUrl:null,videoReady:false,videoFilename:'',videoErrorKey:null,errorKey:null,
         fileNeedsReanalysis:false,
         videoDurationMs:0,lastProcessedSourceMs:-1,fileInternalSeek:false,
@@ -2137,7 +2283,7 @@ body.help-scroll-locked{
         bundleCsv:'CSVをまとめて保存（ZIP）',copyResult:'結果をコピー',copyFallback:'コピー用の計測結果',copiedResult:'結果をコピーしました',copySelect:'コピーできませんでした。表示された結果を選択してコピーしてください。',
         correctionCount:'補正操作',measurementActions:'計測操作',sampleProgress:'動画の解析：{percent}% · 0.1秒間隔',
         helpImprovements:'線の途中をつかむと全体を移動できます。「横線」「縦線」「中央に戻す」でも配置できます。AとBの位置が逆なら「A/B方向を反転」を使います。範囲を絞るときは設定内の左右上下の割合を指定し、線の両側に余裕を残してください。',
-        helpSampling:'動画は通常、0.1秒間隔で順番に調べます。すべてのコマを見るわけではなく、短い通過を見落とすことがあります。動画の長さより時間がかかる場合があります。再生しながら解析する方法も選べます。時間帯別の集計は、動画に映っている時刻ではなく、このアプリで解析した実際の時刻です。',
+        helpSampling:'動画は通常、0.1秒間隔で順番に調べます。すべてのコマを見るわけではなく、短い通過を見落とすことがあります。動画の長さより時間がかかる場合があります。再生しながら解析する方法も選べます。「解析時刻」は計測した時刻で、「動画内時刻」は動画の先頭からの位置で集計します。欠測は解析時刻で確認してください。',
         helpStep1Desktop:'動画を選択欄にドロップするか、ファイルを選んで開きます。',
         helpStep1Mobile:'動画の選択欄をタップして、端末にある動画を開きます。',
         helpFileFallback:'動画が選びにくいときは「ファイルから選択」も使えます。',
@@ -2160,7 +2306,7 @@ body.help-scroll-locked{
         bundleCsv:'Save all CSVs (ZIP)',copyResult:'Copy results',copyFallback:'Results to copy',copiedResult:'Results copied',copySelect:'Could not copy. Select and copy the displayed results.',
         correctionCount:'Correction actions',measurementActions:'Measurement actions',sampleProgress:'Video analysis: {percent}% · 0.1 s samples',
         helpImprovements:'Drag the middle of the line to move it as a whole, or use Horizontal, Vertical or Center line. Use Reverse A/B directions to swap the A and B sides. Set area boundaries as percentages in settings if needed, leaving room on both sides of the line.',
-        helpSampling:'By default, video is analyzed at 0.1-second intervals in order. Not every frame is checked, so brief crossings may be missed. Analysis may take longer than the video. You can also choose analysis during playback. Time buckets use the actual time of analysis, not positions in the video.',
+        helpSampling:'By default, video is analyzed at 0.1-second intervals in order. Not every frame is checked, so brief crossings may be missed. Analysis may take longer than the video. You can also choose analysis during playback. Analysis time groups counts by the clock and shows coverage. Video position groups events by time from the start of the video.',
         helpStep1Desktop:'Drop the video on the file field or open it with the file picker.',
         helpStep1Mobile:'Tap the file field and choose a video on your device.',
         helpFileFallback:'If the picker does not show your video, try Choose from files.',
@@ -2173,7 +2319,9 @@ body.help-scroll-locked{
       // The queue serializes a snapshot and each matching event in one IndexedDB
       // transaction. Errors never masquerade as successful saves; memory data
       // remains available for CSV export.
-      let currentSession=null,writeTail=Promise.resolve(),savedSessions=[];
+      let currentSession=null,writeTail=Promise.resolve(),savedSessions=[],savedListGeneration=0;
+      const pendingWrites=new Map(),retiredSessions=new WeakSet(),discardApproved=new WeakSet();
+      let retryScheduled=false,retryAt=0,switchingSession=false;
       function createSessionId(){
         if(crypto.randomUUID)return crypto.randomUUID();
         const bytes=crypto.getRandomValues(new Uint8Array(16));
@@ -2189,7 +2337,9 @@ body.help-scroll-locked{
       function updateStorageNotice(){
         const element=$('#storageNotice');
         if(state.storageFailure){
-          element.hidden=false;element.dataset.kind='error';element.textContent=tr('storageError');
+          element.hidden=false;element.dataset.kind='error';element.textContent=tr(pendingWrites.size?'storagePending':'storageError')+(state.historyMismatch?' '+tr('storageHistoryMismatch'):'');
+        }else if(state.historyMismatch){
+          element.hidden=false;element.dataset.kind='error';element.textContent=tr('storageHistoryMismatch');
         }else if(!state.storageReady){
           element.hidden=false;element.dataset.kind='idle';element.textContent=tr('storageLoading');
         }else{
@@ -2200,12 +2350,24 @@ body.help-scroll-locked{
         return {schemaVersion:1,eventId:event.id,sessionId:currentSession.sessionId,
           ordinal:ledger.size(),occurredAt:event.occurredAt,
           elapsedMs:event.elapsedMs,sourceTimeMs:event.sourceTimeMs??null,direction:event.direction,
-          directionLabel:countName(event.direction),
+          directionLabel:event.directionLabel,
           kind:({auto:'auto',correction:'manual_adjustment',undo:'undo_adjustment'})[event.kind],
           delta:event.delta,referenceEventId:event.undoOf||null};
       }
+      async function persistPending(session){
+        const batch=pendingWrites.get(session);
+        if(!batch||retiredSessions.has(session))return;
+        try{
+          await sessionStore.write(batch.snapshot,batch.records);
+          pendingWrites.delete(session);
+          state.storageReady=true;
+          if(!pendingWrites.size)state.storageFailure=null;
+          updateStorageNotice();
+          if(batch.failed)void refreshSavedSessions();
+        }catch(error){batch.failed=true;warnStorage(error);}
+      }
       function queueSnapshot(event=null){
-        if(!currentSession)return writeTail;
+        if(!currentSession||state.historyMismatch)return writeTail;
         const session=currentSession;
         timeline.checkpoint(session);
         session.name=$('#sessionName').value.trim().slice(0,100)||'Passage Counter';
@@ -2218,10 +2380,42 @@ body.help-scroll-locked{
           session.runtimeInfo.sourceDurationMs=state.videoDurationMs||session.runtimeInfo.sourceDurationMs||null;
         const saved=JSON.parse(JSON.stringify(session));
         const record=event?serializeEvent(event):null;
-        writeTail=writeTail.then(()=>sessionStore.write(saved,record))
-          .then(()=>{state.storageReady=true;state.storageFailure=null;updateStorageNotice();},
-            error=>warnStorage(error));
+        // Capture the matching snapshot and record at enqueue time; writes,
+        // retries and deletes all share the same ordered transaction queue.
+        writeTail=writeTail.then(async()=>{
+          if(retiredSessions.has(session))return;
+          const batch=pendingWrites.get(session)||{snapshot:null,records:[],failed:false};
+          batch.snapshot=saved;
+          if(record)batch.records.push(record);
+          pendingWrites.set(session,batch);
+          await persistPending(session);
+        });
         return writeTail;
+      }
+      function retryPendingWrites(now=Date.now()){
+        if(!pendingWrites.size||retryScheduled||now<retryAt)return writeTail;
+        retryScheduled=true;retryAt=now+5000;
+        writeTail=writeTail.then(async()=>{
+          try{for(const session of pendingWrites.keys())await persistPending(session);}
+          finally{retryScheduled=false;}
+        });
+        return writeTail;
+      }
+      function retireSession(session){
+        if(!session)return;
+        retiredSessions.add(session);pendingWrites.delete(session);discardApproved.delete(session);
+      }
+      function deleteSessionRecord(sessionId){
+        const active=currentSession?.sessionId===sessionId?currentSession:null;
+        const deletion=writeTail.then(async()=>{
+          await sessionStore.deleteSession(sessionId);
+          if(active)retireSession(active);
+          for(const session of pendingWrites.keys())if(session.sessionId===sessionId)retireSession(session);
+          if(!pendingWrites.size)state.storageFailure=null;
+          updateStorageNotice();
+        });
+        writeTail=deletion.catch(()=>{});
+        return deletion;
       }
       function transitionSession(phase,reason='',at=Date.now()){
         if(!currentSession)return;
@@ -2230,8 +2424,11 @@ body.help-scroll-locked{
       }
       async function refreshSavedSessions(){
         if(!state.storageReady)return;
-        try{savedSessions=await sessionStore.list();renderSavedSessions();}
-        catch(error){warnStorage(error);}
+        const generation=++savedListGeneration;
+        try{
+          const entries=await sessionStore.list();
+          if(generation===savedListGeneration){savedSessions=entries;renderSavedSessions();}
+        }catch(error){if(generation===savedListGeneration)warnStorage(error);}
       }
       function renderSavedSessions(){
         const root=$('#savedList');
@@ -2261,11 +2458,17 @@ body.help-scroll-locked{
         }
       }
       function resetActiveView({keepStream=false}={}){
+        closeVideoReview();
         state.countView=false;state.runtimeFailure=null;
         if(state.phase==='testing')finishTest(true);
         if(state.phase==='counting')pauseCount();
         if(!keepStream)closeCamera();
         $('#resultText').hidden=true;$('#resultText').value='';
+        if(currentSession&&discardApproved.has(currentSession)){
+          retireSession(currentSession);
+          if(!pendingWrites.size)state.storageFailure=null;
+        }
+        state.historyMismatch=false;updateStorageNotice();
         ledger.reset();state.elapsedMs=0;state.lastActive=0;state.startTime=0;
         state.sessionStart=null;currentSession=null;state.lastCrossing=null;state.focused=false;zeroTracks();invalidateTest();
         state.fileNeedsReanalysis=false;state.lastProcessedSourceMs=-1;
@@ -2275,20 +2478,40 @@ body.help-scroll-locked{
         renderTimeline();renderState();
       }
       async function prepareToSwitch(){
-        if(!state.startTime)return true;
-        const ok=await AppConfirm.ask({title:tr('switchTitle'),
-          message:state.storageFailure?tr('switchUnsafe'):tr('switchMessage'),
-          confirmLabel:tr('switchConfirm'),cancelLabel:tr('cancel')});
-        if(!ok)return false;
-        if(state.phase==='counting')pauseCount();
-        await writeTail;
-        return true;
+        if(switchingSession)return false;
+        switchingSession=true;
+        try{
+          if(!state.startTime)return true;
+          const previous=currentSession;discardApproved.delete(previous);
+          await writeTail;
+          if(currentSession!==previous)return false;
+          const warned=Boolean(state.storageFailure||pendingWrites.has(previous));
+          const ok=await AppConfirm.ask({title:tr('switchTitle'),
+            message:warned?tr('switchUnsafe'):tr('switchMessage'),
+            confirmLabel:tr('switchConfirm'),cancelLabel:tr('cancel')});
+          if(!ok||currentSession!==previous)return false;
+          if(state.phase==='counting')pauseCount();
+          await writeTail;
+          if(currentSession!==previous)return false;
+          if(pendingWrites.has(previous))await queueSnapshot();
+          if(currentSession!==previous)return false;
+          if(pendingWrites.has(previous)){
+            if(!warned&&!await AppConfirm.ask({title:tr('switchTitle'),message:tr('switchUnsafe'),
+              confirmLabel:tr('switchConfirm'),cancelLabel:tr('cancel')}))return false;
+            if(currentSession!==previous)return false;
+            // The operator explicitly accepted the unsaved-data warning. Retire
+            // only when the view actually switches (e.g. a restore may fail).
+            if(pendingWrites.has(previous))discardApproved.add(previous);
+          }
+          return currentSession===previous;
+        }finally{switchingSession=false;}
       }
       async function loadSavedSession(sessionId){
         if(state.restoring)return;
-        if(!(await prepareToSwitch()))return;
-        state.restoring=true;renderSavedSessions();
+        state.restoring=true;renderState();renderSavedSessions();
+        let restoredMessage;const beforeRestore=currentSession;
         try{
+          if(!(await prepareToSwitch()))return;
           await writeTail;
           const saved=await sessionStore.load(sessionId);
           if(!saved.session)throw Error('Saved session not found');
@@ -2296,14 +2519,18 @@ body.help-scroll-locked{
           if(session.schemaVersion!==1||!['camera','file'].includes(session.sourceType))throw Error('Incompatible session');
           const mapped=saved.events.map(item=>({
             id:item.eventId,occurredAt:item.occurredAt,direction:item.direction,
+            directionLabel:typeof item.directionLabel==='string'&&item.directionLabel.trim()?item.directionLabel:(item.direction==='A_TO_B'?'A → B':'B → A'),
             kind:({auto:'auto',manual_adjustment:'correction',undo_adjustment:'undo'})[item.kind],
             delta:item.delta,elapsedMs:item.elapsedMs,undoOf:item.referenceEventId||'',
-            sourceTimeMs:Number.isFinite(item.sourceTimeMs)?item.sourceTimeMs:null
+            sourceTimeMs:Number.isFinite(item.sourceTimeMs)&&item.sourceTimeMs>=0?item.sourceTimeMs:null
           }));
           if(mapped.some(item=>!item.kind))throw Error('Unknown event kind');
+          const validated=createCountingLedger();const totals=validated.restore(mapped);
+          const mismatch=['a','b','autoA','autoB','manualA','manualB'].some(key=>
+            Number.isFinite(session.counts?.[key])&&session.counts[key]!==totals[key]);
           if(session.state==='counting')timeline.recover(session);
           resetActiveView();
-          currentSession=session;
+          currentSession=session;state.historyMismatch=mismatch;updateStorageNotice();
           state.sourceMode=session.sourceType==='file'?'file':'camera';
           if(isFileMode())video.removeAttribute('autoplay');
           else video.setAttribute('autoplay','');
@@ -2326,41 +2553,45 @@ body.help-scroll-locked{
           state.testCompleted=false;
           if(session.state==='interrupted')await queueSnapshot();
           saveSetup();draw();renderTimeline();
-          renderState(session.sourceType==='file'?tr('videoReopenRequired'):undefined);
+          restoredMessage=session.sourceType==='file'?tr('videoReopenRequired'):undefined;
+          renderState(restoredMessage);
           toast(tr(session.sourceType==='file'?'videoReopenRequired':
             session.state==='done'?'openedSaved':'restoredStopped'));
           await refreshSavedSessions();
         }catch(error){warnStorage(error);toast(tr('restoreFailed'));}
-        finally{state.restoring=false;renderSavedSessions();}
+        finally{if(currentSession===beforeRestore)discardApproved.delete(beforeRestore);state.restoring=false;renderState(restoredMessage);renderSavedSessions();}
       }
       async function deleteSavedSession(sessionId){
         if(state.restoring)return;
         const ok=await AppConfirm.ask({title:tr('deleteTitle'),message:tr('deleteMessage'),
           confirmLabel:tr('deleteSaved'),cancelLabel:tr('cancel')});
         if(!ok)return;
-        state.restoring=true;
+        if(state.restoring)return;
+        state.restoring=true;renderState();renderSavedSessions();
         try{
           if(currentSession?.sessionId===sessionId){
             if(state.phase==='counting')pauseCount();
-            await writeTail;
-            await sessionStore.deleteSession(sessionId);resetActiveView();
+            await deleteSessionRecord(sessionId);resetActiveView();
           }else{
-            await writeTail;await sessionStore.deleteSession(sessionId);
+            await deleteSessionRecord(sessionId);
           }
           await refreshSavedSessions();
           toast(tr('deleted'));
         }catch(error){warnStorage(error);toast(tr('deleteFailed'));}
-        finally{state.restoring=false;renderSavedSessions();}
+        finally{state.restoring=false;renderState();renderSavedSessions();}
       }
       async function startNewSession(){
         if(state.restoring)return;
-        if(!(await prepareToSwitch()))return;
-        resetActiveView();await refreshSavedSessions();
+        state.restoring=true;renderState();renderSavedSessions();
+        try{
+          if(!(await prepareToSwitch()))return;
+          resetActiveView();await refreshSavedSessions();
+        }finally{state.restoring=false;renderState();renderSavedSessions();}
       }
       async function initializeSavedSessions(){
         updateStorageNotice();
         try{
-          await sessionStore.open();state.storageReady=true;state.storageFailure=null;
+          await sessionStore.open();state.storageReady=true;if(!pendingWrites.size)state.storageFailure=null;
           updateStorageNotice();await refreshSavedSessions();
         }catch(error){warnStorage(error);}
       }
@@ -2494,47 +2725,69 @@ body.help-scroll-locked{
         const sec=Math.max(0,Math.floor(ms/1000));
         return String(Math.floor(sec/3600)).padStart(2,'0')+':'+String(Math.floor(sec%3600/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
       }
+      function mediaBoundaryText(ms){
+        const fraction=ms%1000;
+        return formatElapsed(ms)+(fraction?'.'+String(fraction).padStart(3,'0'):'');
+      }
+      function selectedMediaBuckets(size){
+        return timeline.mediaAggregation(ledger.history(),size,currentSession.runtimeInfo?.sourceDurationMs);
+      }
       function renderTimeline(){
         const section=$('#timelineSection'),coverage=$('#coverageSummary');
         const active=Boolean(currentSession&&state.startTime);
         section.hidden=!active;coverage.hidden=!active;
+        const file=active&&currentSession.sourceType==='file',basis=$('#timeBasis');
+        if(!file)basis.value='wall';
+        const media=file&&basis.value==='media';
+        $('#timeBasisField').hidden=!file;$('#mediaExport').hidden=!media;
+        $('#timelineHeading').textContent=tr(media?'mediaHeading':file?'fileTimelineHeading':'timelineHeading');
+        $('#coverageHint').textContent=tr(media?'mediaBucketHint':file?'fileCoverageHint':'coverageHint');
         if(!active){$('#timelineRows').replaceChildren();return;}
         const info=timeline.durations(currentSession,Date.now());
         const observed=formatElapsed(info.observedMs),paused=formatElapsed(info.pausedMs),missing=formatElapsed(info.missingMs);
         const since=currentSession.startedAt?Math.max(0,(currentSession.endedAt?
           Date.parse(currentSession.endedAt):Date.now())-Date.parse(currentSession.startedAt)):0;
-        coverage.textContent=tr('covered')+': '+observed+' · '+tr('pausedCoverage')+': '+paused+
+        coverage.textContent=(file?tr('wallBasis')+' · ':'')+tr('covered')+': '+observed+' · '+tr('pausedCoverage')+': '+paused+
           ' · '+tr('missingCoverage')+': '+missing+' · '+tr('wallElapsed')+': '+formatElapsed(since);
         const step=Number($('#aggregationMinutes').value)||5;
-        const entries=timeline.aggregation(currentSession,ledger.history(),step);
+        const entries=media?selectedMediaBuckets(step):timeline.aggregation(currentSession,ledger.history(),step);
+        if(media&&entries.length>16)$('#coverageHint').textContent+=' '+tr('mediaListLimit');
         const root=$('#timelineRows');root.replaceChildren();
         if(!entries.length){
           const empty=document.createElement('p');empty.className='saved-empty';
-          empty.textContent=tr('noIntervalRows');root.append(empty);return;
+          empty.textContent=tr(media?'mediaBucketEmpty':'noIntervalRows');root.append(empty);return;
         }
         const last=entries.slice(-16),max=Math.max(1,...last.flatMap(entry=>[entry.totalA,entry.totalB]));
         for(const item of last){
           const container=document.createElement('div');container.className='timeline-item';
-          container.dataset.coverage=item.coverageStatus;
           const heading=document.createElement('strong');
-          heading.textContent=new Date(item.start).toLocaleString(language==='ja'?'ja-JP':'en-US',{
-            month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'
-          });
+          if(media){
+            heading.textContent=item.startMs===null?tr('unknownMediaTime'):
+              mediaBoundaryText(item.startMs)+' – '+mediaBoundaryText(item.endMs);
+          }else{
+            container.dataset.coverage=item.coverageStatus;
+            heading.textContent=new Date(item.start).toLocaleString(language==='ja'?'ja-JP':'en-US',{
+              month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'
+            });
+          }
           const summary=document.createElement('div');summary.className='meta';
           summary.textContent=countName('A_TO_B')+': '+item.totalA+' · '+countName('B_TO_A')+': '+item.totalB;
           const bar=document.createElement('div');bar.className='direction-bars';bar.setAttribute('aria-hidden','true');
           for(const [index,total] of [item.totalA,item.totalB].entries()){
             const track=document.createElement('div');track.className='bar';
             const value=document.createElement('span');value.className=index?'direction-b':'direction-a';
+            value.hidden=total<=0;
             value.style.width=Math.max(0,Math.min(100,100*total/max))+'%';track.append(value);bar.append(track);
           }
+          container.append(heading,summary,bar);root.append(container);
+          if(media)continue;
           const coverageText=document.createElement('div');coverageText.className='coverage';
           coverageText.textContent=tr(({observed:'coverageObserved',partial:'coveragePartial',
             missing:'coverageMissing'})[item.coverageStatus])+
             ' · '+tr('covered')+' '+formatElapsed(item.observedMs)+
             ' · '+tr('pausedCoverage')+' '+formatElapsed(item.pausedMs)+
             ' · '+tr('missingCoverage')+' '+formatElapsed(item.missingMs);
-          container.append(heading,summary,bar,coverageText);root.append(container);
+          container.append(coverageText);
         }
       }
 
@@ -2661,7 +2914,7 @@ body.help-scroll-locked{
         $('#countViewPause').hidden=phase!=='counting';
         $('#countViewResume').hidden=!['paused','interrupted'].includes(phase);
         $('#countViewResume').disabled=$('#dockResume').disabled;
-        $('#countViewFinish').hidden=!live;
+        $('#countViewFinish').hidden=!live;$('#countViewFinish').disabled=state.historyMismatch||state.restoring;
         $('#countViewCameraStop').hidden=file||!state.stream;
       }
       function setCountView(selected){
@@ -2691,15 +2944,15 @@ body.help-scroll-locked{
         document.body.classList.toggle('has-live-dock',dockVisible);
         $('#dockStart').hidden=!preparing;
         $('#dockStartLabel').textContent=tr(state.phase==='testing'?'stopTest':needsTest?'startTest':'beginCount');
-        $('#dockStart').disabled=!state.areaValid||Math.hypot(line[1].x-line[0].x,line[1].y-line[0].y)<0.08||state.sourceBusy;
+        $('#dockStart').disabled=state.restoring||state.historyMismatch||!state.areaValid||Math.hypot(line[1].x-line[0].x,line[1].y-line[0].y)<0.08||state.sourceBusy;
         $('#dockPause').hidden=state.phase!=='counting';
         $('#dockResume').hidden=!live||state.phase==='counting'||preparing;
         $('#dockFinish').hidden=!live;
         $('#dockSettingsLabel').textContent=tr(live?(state.focused?'focusOff':'focusOn'):'settingsShort');
         $('#dockSettings').setAttribute('aria-expanded',String(live&&!state.focused));
         $('#dockPause').disabled=state.phase!=='counting';
-        $('#dockResume').disabled=!['paused','interrupted'].includes(state.phase)||!hasActiveSource()||!state.detector||!state.areaValid||(!isFileMode()&&!state.testCompleted)||state.fileNeedsReanalysis;
-        $('#dockFinish').disabled=!live;
+        $('#dockResume').disabled=state.restoring||state.historyMismatch||!['paused','interrupted'].includes(state.phase)||!hasActiveSource()||!state.detector||!state.areaValid||(!isFileMode()&&!state.testCompleted)||state.fileNeedsReanalysis;
+        $('#dockFinish').disabled=!live||state.historyMismatch||state.restoring;
         renderCountView(live);
         $('#latestCrossing').hidden=!state.lastCrossing;
         const latest=state.lastCrossing;
@@ -2845,7 +3098,7 @@ body.help-scroll-locked{
         $('#reportElapsed').textContent=formatElapsed(elapsed);
         const testing=phase==='testing';
         for(const id of ['analysisMode','lineHorizontal','lineVertical','lineCenter','roiEnabled','roiLeft','roiRight','roiTop','roiBottom'])
-          $('#'+id).disabled=['counting','testing','loading','done'].includes(phase)||state.sourceBusy||(['lineHorizontal','lineVertical','lineCenter'].includes(id)&&!sourceAvailable);
+          $('#'+id).disabled=['counting','testing','loading','done'].includes(phase)||state.sourceBusy||state.restoring||state.historyMismatch||(['lineHorizontal','lineVertical','lineCenter'].includes(id)&&!sourceAvailable);
         $('#analysisMode').disabled=$('#analysisMode').disabled||Boolean(state.startTime);
         $('#bundleButton').disabled=!state.startTime;$('#copyResult').disabled=!state.startTime;
         $('#sourceMode').value=state.sourceMode;
@@ -2859,13 +3112,11 @@ body.help-scroll-locked{
         $('#videoSourceSummary').textContent=state.videoReady?state.videoFilename+' · '+tr($('#analysisMode').value==='sequential'?'sequentialMode':'realtimeMode'):tr('videoSourceSettings');
         $('#videoPlayback').hidden=!fileMode||!state.videoReady;
         $('#cameraHeading').textContent=tr(fileMode?'videoCameraHeading':'camera');
-        $('#timelineHeading').textContent=tr(fileMode?'fileTimelineHeading':'timelineHeading');
-        $('#coverageHint').textContent=tr(fileMode?'fileCoverageHint':'coverageHint');
         $('#cameraPlaceholder').querySelector('span').textContent=tr(fileMode?'videoEmpty':'previewEmpty');
         $('#videoFileStatus').textContent=(state.videoErrorKey?tr(state.videoErrorKey):'')||
           (state.videoReady?tr('videoFileLoaded').replace('{name}',state.videoFilename):tr('videoEmpty'));
         $('#previewVideo').textContent=tr(state.filePreviewing?'pausePreview':'previewVideo');
-        $('#videoSeek').disabled=!state.videoReady||state.sourceBusy||
+        $('#videoSeek').disabled=phase==='done'||!state.videoReady||state.sourceBusy||
           state.fileSeekingConfirmation||!(state.videoDurationMs>0);
         $('#previewVideo').disabled=!state.videoReady||state.sourceBusy||Boolean(state.startTime);
         $('#reanalyzeVideo').disabled=!state.videoReady||!state.startTime||state.sourceBusy;
@@ -2875,31 +3126,33 @@ body.help-scroll-locked{
         $('#flowTest').hidden=fileMode;
         $('#flowMeasure').textContent=tr(fileMode?'stepMeasureFile':'stepMeasure');
         renderVideoTime();
-        $('#cameraStart').disabled=!simdAvailable||phase==='loading'||phase==='done'||Boolean(state.stream)||fileMode;
+        $('#cameraStart').disabled=!simdAvailable||phase==='loading'||phase==='done'||Boolean(state.stream)||fileMode||state.restoring||state.historyMismatch;
         $('#cameraStop').disabled=!state.stream||fileMode;
         $('#reverseLine').disabled=!sourceAvailable||['counting','testing','loading','done'].includes(phase);
         gesture.toggleAttribute('hidden',!sourceAvailable||['counting','testing','loading','done'].includes(phase));
         $('#cameraFacing').disabled=fileMode||['counting','testing','loading','done'].includes(phase);
-        for(const id of ['#labelA','#labelB'])$(id).disabled=testing||phase==='counting';
-        $('#testButton').disabled=fileMode||!state.detector||!state.stream||!validLine||!['ready','paused','interrupted','testing'].includes(phase);
+        for(const id of ['#labelA','#labelB'])$(id).disabled=testing||phase==='counting'||state.restoring||state.sourceBusy||state.historyMismatch;
+        $('#sessionName').disabled=state.restoring||state.sourceBusy||state.historyMismatch;
+        $('#testButton').disabled=state.restoring||state.historyMismatch||fileMode||!state.detector||!state.stream||!validLine||!['ready','paused','interrupted','testing'].includes(phase);
         $('#testButton').textContent=tr(testing?'stopTest':state.testCompleted?'repeatTest':'startTest');
         $('#testResult').hidden=!(testing||state.testCompleted||state.testCancelled);
         if(!$('#testResult').hidden)formatTestStatus();
-        $('#beginCount').disabled=!state.detector||!sourceAvailable||!validLine||
+        $('#beginCount').disabled=state.restoring||state.historyMismatch||!state.detector||!sourceAvailable||!validLine||
           (!fileMode&&!state.testCompleted)||testing||phase==='counting'||phase==='loading'||phase==='done'||
           state.sourceBusy||state.fileNeedsReanalysis;
         $('#beginCount').textContent=tr((state.startTime&&phase==='ready')||phase==='paused'||phase==='interrupted'?'resume':'beginCount');
         $('#pauseCount').disabled=phase!=='counting';
-        $('#finishCount').disabled=!['counting','paused','interrupted'].includes(phase);
-        const mayCorrect=state.startTime>0&&!testing;
+        $('#finishCount').disabled=state.historyMismatch||state.restoring||!['counting','paused','interrupted'].includes(phase);
+        const mayCorrect=state.startTime>0&&!testing&&!state.restoring&&!state.sourceBusy&&!state.historyMismatch;
         $('#plusA').disabled=!mayCorrect;$('#plusB').disabled=!mayCorrect;
         $('#minusA').disabled=!mayCorrect||totals.a===0;$('#minusB').disabled=!mayCorrect||totals.b===0;
         $('#undoCorrection').disabled=!mayCorrect||!totals.canUndo;
         $('#downloadButton').disabled=!state.startTime;
         $('#summaryButton').disabled=!state.startTime;
         $('#intervalsButton').disabled=!state.startTime;
-        $('#resetButton').disabled=!state.startTime&&!totals.hasEvents;
+        $('#resetButton').disabled=state.restoring||state.sourceBusy||(!state.startTime&&!totals.hasEvents);
         $('#report').hidden=phase!=='done';
+        renderVideoReview();
         $('#cameraPlaceholder').hidden=sourceAvailable;
         const next=renderNextAction(phase,fileMode,sourceAvailable,validLine);
         const activeStep=next==='count'||next==='counting'||next==='done'?'flowMeasure':
@@ -3141,7 +3394,7 @@ body.help-scroll-locked{
         renderState();refreshTimelineIfDue();
       }
       function correction(direction,delta){
-        if(!state.startTime||state.phase==='testing')return;
+        if(!state.startTime||state.phase==='testing'||state.restoring||state.sourceBusy||state.historyMismatch)return;
         const event=ledger.correct(direction,delta,effectiveElapsed(),fileMediaTimeMs());
         if(!event){toast(tr('negativeBlocked'));return;}
         void queueSnapshot(event).then(refreshSavedSessions);renderState();renderTimeline();
@@ -3149,7 +3402,7 @@ body.help-scroll-locked{
           actionLabel:tr('undo'),onAction:()=>undoLastCorrection(event.id)});
       }
       function undoLastCorrection(eventId=null){
-        if(!state.startTime||state.phase==='testing')return;
+        if(!state.startTime||state.phase==='testing'||state.restoring||state.sourceBusy||state.historyMismatch)return;
         const entry=ledger.undo(effectiveElapsed(),eventId,fileMediaTimeMs());
         if(!entry){toast(tr('undoUnavailable'));return;}
         void queueSnapshot(entry).then(refreshSavedSessions);renderState();renderTimeline();toast(tr('undone'));
@@ -3280,7 +3533,7 @@ body.help-scroll-locked{
       }
       function pointerAt(e){const r=gesture.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
       function canEditLine(){
-        return hasActiveSource()&&!['counting','testing','loading','done'].includes(state.phase);
+        return hasActiveSource()&&!state.restoring&&!state.sourceBusy&&!state.historyMismatch&&!['counting','testing','loading','done'].includes(state.phase);
       }
       gesture.addEventListener('pointerdown',e=>{
         if(!canEditLine()||state.drag!==null)return;
@@ -3348,6 +3601,7 @@ body.help-scroll-locked{
       // Use Blob-backed browser-native decoding. Never FileReader/arrayBuffer a
       // complete movie, never save the File/Blob to IndexedDB, never upload it.
       function releaseLocalVideo(){
+        closeVideoReview();
         cancelSequential();state.sampleCursorMs=-1;state.lastCrossing=null;
         if(!state.videoUrl)return;
         video.pause();
@@ -3364,7 +3618,7 @@ body.help-scroll-locked{
         zeroTracks();
       }
       async function switchVideoSource(next){
-        if(next!== 'camera'&&next!=='file'||next===state.sourceMode||state.sourceBusy)return;
+        if(next!== 'camera'&&next!=='file'||next===state.sourceMode||state.sourceBusy||state.restoring)return;
         state.sourceBusy=true;
         renderState();
         try{
@@ -3384,8 +3638,8 @@ body.help-scroll-locked{
           state.sourceBusy=false;renderState();
         }
       }
-      async function getFiniteVideoDuration(signal){
-        if(Number.isFinite(video.duration)&&video.duration>0)return video.duration;
+      async function getFiniteVideoDuration(signal,media=video,allowRangeFallback=true){
+        if(Number.isFinite(media.duration)&&media.duration>0)return media.duration;
         // Some browser-playable, locally recorded WebM files omit duration
         // metadata. A high seek resolves to the actual last decodable position
         // in Chromium. Do not read the file into memory or upload it.
@@ -3393,8 +3647,8 @@ body.help-scroll-locked{
           let settled=false;
           const stop=(err)=>{
             if(settled)return;settled=true;clearTimeout(timer);signal.removeEventListener('abort',abort);
-            video.removeEventListener('seeked',onSeek);
-            video.removeEventListener('error',onError);
+            media.removeEventListener('seeked',onSeek);
+            media.removeEventListener('error',onError);
             if(err)reject(err);else resolve();
           };
           const abort=()=>stop(abortPreparationError());
@@ -3403,23 +3657,29 @@ body.help-scroll-locked{
           const timer=setTimeout(()=>stop(Error('Seek timeout')),4500);
           if(signal.aborted)return abort();
           signal.addEventListener('abort',abort,{once:true});
-          video.addEventListener('seeked',onSeek);
-          video.addEventListener('error',onError);
-          try{video.currentTime=target;}
+          media.addEventListener('seeked',onSeek);
+          media.addEventListener('error',onError);
+          try{media.currentTime=target;}
           catch(err){stop(err);}
         });
         try{
           await seek(1e7);
           checkPreparation(signal);
-          const last=video.currentTime;
-          if(video.currentTime!==0)await seek(0);
+          const last=media.currentTime;
+          if(media.currentTime!==0)await seek(0);
           if(Number.isFinite(last)&&last>0&&last<1e7)return last;
         }catch{
           checkPreparation(signal);
-          try{if(video.currentTime>0)await seek(0);}catch{}
+          try{if(media.currentTime>0)await seek(0);}catch{}
         }
         checkPreparation(signal);
-        for(const range of [video.seekable,video.buffered]){
+        // The original analysis path permits its range-based fallback. Review
+        // claims a duration comparison only with finite metadata or a resolved
+        // end seek, not the end of a merely buffered/seekable prefix.
+        if(!allowRangeFallback){
+          return Number.isFinite(media.duration)&&media.duration>0?media.duration:0;
+        }
+        for(const range of [media.seekable,media.buffered]){
           try{
             if(!range.length)continue;
             const end=range.end(range.length-1);
@@ -3428,6 +3688,205 @@ body.help-scroll-locked{
         }
         return 0; // still allow playback and counting, but disable seeking UI
       }
+      // Finished-session review deliberately owns a separate media element.
+      // The source video, detector and its event listeners never receive a review seek/play;
+      // the review cannot append events, save sessions, or restart analysis.
+      const review={session:null,job:null,status:null,error:false,page:0,
+        revision:null,events:[],eventCount:-1,chosenName:''};
+      const REVIEW_PAGE_SIZE=50;
+      function reviewEligible(){
+        return Boolean(currentSession&&currentSession.sourceType==='file'&&
+          currentSession.state==='done'&&isFileMode()&&state.phase==='done'&&!state.countView);
+      }
+      function releaseReviewMedia(){
+        const job=review.job;review.job=null;
+        if(job){
+          job.controller.abort();job.media.pause();
+          job.media.removeAttribute('src');job.media.load();job.media.remove();
+          if(job.ownsUrl)URL.revokeObjectURL(job.url);
+        }
+        $('#reviewMedia').replaceChildren();
+        $('#reviewFile').value='';$('#reviewFallbackFile').value='';
+        review.page=0;review.revision=null;review.events=[];review.eventCount=-1;review.chosenName='';
+      }
+      function closeVideoReview(){
+        const box=$('#videoReview');
+        releaseReviewMedia();review.session=null;review.status=null;review.error=false;
+        box.open=false;box.hidden=true;
+      }
+      function reviewStatus(key,error=false){
+        review.status=key;review.error=error;renderVideoReview();
+      }
+      function reviewClock(ms){
+        return formatElapsed(ms)+'.'+String(Math.floor(ms%1000)).padStart(3,'0');
+      }
+      function reviewTime(){
+        const job=review.job;if(!job?.ready)return;
+        const ms=Math.max(0,Math.min(job.durationMs,(job.media.currentTime||0)*1000));
+        $('#reviewSeek').value=String(Math.round(ms/job.durationMs*1000));
+        $('#reviewSeek').setAttribute('aria-valuetext',reviewClock(ms));
+        $('#reviewTime').textContent=reviewClock(ms)+' / '+reviewClock(job.durationMs);
+        $('#reviewPlay').textContent=tr(job.media.paused?'reviewPlay':'reviewPause');
+      }
+      function renderReviewEvents(){
+        const revision=[ledger.size(),language,countName('A_TO_B'),countName('B_TO_A'),review.page].join('|');
+        if(review.revision!==revision){
+          review.revision=revision;
+          if(review.eventCount!==ledger.size()){
+            review.eventCount=ledger.size();
+            review.events=ledger.history().filter(e=>Number.isFinite(e.sourceTimeMs)&&e.sourceTimeMs>=0)
+              .sort((a,b)=>a.sourceTimeMs-b.sourceTimeMs);
+          }
+          const options=$('#reviewEvent'),selected=options.value;
+          const pageCount=Math.max(1,Math.ceil(review.events.length/REVIEW_PAGE_SIZE));
+          review.page=Math.min(review.page,pageCount-1);
+          options.replaceChildren(new Option(tr('reviewPrompt'),''));
+          for(const event of review.events.slice(review.page*REVIEW_PAGE_SIZE,(review.page+1)*REVIEW_PAGE_SIZE)){
+            const kind=tr(({auto:'reviewAuto',correction:'reviewCorrection',undo:'reviewUndo'})[event.kind]);
+            const sign=event.delta>0?'+'+event.delta:String(event.delta);
+            options.add(new Option(reviewClock(event.sourceTimeMs)+' · '+(event.directionLabel||countName(event.direction))+' · '+kind+' '+sign,event.id));
+          }
+          if([...options.options].some(option=>option.value===selected))options.value=selected;
+          options.disabled=!review.events.length;
+          $('#reviewEventNote').textContent=tr(review.events.length?'reviewEventNote':'reviewNoEvents');
+          $('#reviewPrev').hidden=$('#reviewNext').hidden=$('#reviewPage').hidden=pageCount<=1;
+          $('#reviewPrev').disabled=review.page===0;$('#reviewNext').disabled=review.page===pageCount-1;
+          $('#reviewPage').textContent=(review.page+1)+' / '+pageCount;
+        }
+        $('#reviewJump').disabled=$('#reviewLeadIn').disabled=!$('#reviewEvent').value;
+      }
+      function renderVideoReview(){
+        const box=$('#videoReview');
+        if(!reviewEligible()){
+          if(review.session||box.open)closeVideoReview();
+          box.hidden=true;return;
+        }
+        if(review.session!==currentSession){
+          closeVideoReview();review.session=currentSession;
+        }
+        box.hidden=false;if(!box.open)return;
+        const job=review.job,loading=Boolean(job&&!job.ready&&!job.awaitingConsent);
+        $('#reviewChoose').disabled=$('#reviewFallback').disabled=loading;
+        $('#reviewCancel').hidden=!loading;
+        $('#reviewAccept').hidden=!job?.awaitingConsent;
+        $('#reviewPlayer').hidden=!job?.ready;
+        const status=$('#reviewStatus');
+        status.hidden=!review.status;status.dataset.kind=review.error?'error':'normal';
+        const message=review.status?tr(review.status)+(review.chosenName?' · '+review.chosenName:''):'';
+        if(status.textContent!==message)status.textContent=message;
+        if(job?.ready){reviewTime();renderReviewEvents();}
+      }
+      function canCommitReview(job){
+        return review.job===job&&!job.controller.signal.aborted&&review.session===currentSession&&
+          reviewEligible()&&$('#videoReview').open;
+      }
+      function activateReview(job,key){
+        if(!canCommitReview(job))return;
+        job.awaitingConsent=false;job.ready=true;
+        const media=job.media;media.pause();media.currentTime=0;
+        $('#reviewMedia').replaceChildren(media);
+        for(const type of ['play','pause','timeupdate','seeked','ended'])
+          media.addEventListener(type,()=>{
+            if(!canCommitReview(job))return;
+            if(type==='play'&&document.visibilityState!=='visible')media.pause();
+            reviewTime();
+          });
+        media.addEventListener('error',()=>{if(canCommitReview(job))reviewStatus('reviewPlaybackError',true);});
+        reviewStatus(key);
+      }
+      async function openReviewMedia(file=null){
+        if(!reviewEligible()||!$('#videoReview').open||review.session!==currentSession)return;
+        releaseReviewMedia();
+        if(file&&!(String(file.type).startsWith('video/')||/\.(mp4|webm|mov|m4v|ogv)$/i.test(file.name))){
+          reviewStatus('reviewBadFormat',true);return;
+        }
+        if(!file&&!state.videoUrl){reviewStatus(null);return;}
+        const media=document.createElement('video');
+        media.muted=true;media.playsInline=true;media.preload='auto';media.disablePictureInPicture=true;
+        media.setAttribute('aria-hidden','true');
+        const job={media,url:file?URL.createObjectURL(file):state.videoUrl,ownsUrl:Boolean(file),
+          controller:new AbortController(),ready:false,awaitingConsent:false,durationMs:0};
+        review.job=job;review.chosenName=file?String(file.name).slice(0,220):state.videoFilename;
+        reviewStatus('reviewLoading');
+        const signal=job.controller.signal;
+        try{
+          await new Promise((resolve,reject)=>{
+            function end(error){
+              signal.removeEventListener('abort',abort);clearTimeout(timer);
+              media.removeEventListener('loadeddata',loaded);media.removeEventListener('error',failed);
+              if(error)reject(error);else resolve();
+            }
+            const abort=()=>end(abortPreparationError()),loaded=()=>end(),failed=()=>end(Error('Video decode error'));
+            const timer=setTimeout(()=>end(Error('Video load timeout')),16000);
+            signal.addEventListener('abort',abort,{once:true});
+            media.addEventListener('loadeddata',loaded);media.addEventListener('error',failed);
+            media.src=job.url;media.load();
+          });
+          if(!canCommitReview(job))return;
+          if(!media.videoWidth||!media.videoHeight)throw Error('Video dimensions unavailable');
+          job.durationMs=Math.round(1000*await getFiniteVideoDuration(signal,media,false));
+          if(!canCommitReview(job))return;
+          if(!(job.durationMs>0)){releaseReviewMedia();reviewStatus('reviewUnknownDuration',true);return;}
+          const expected=Number(currentSession.runtimeInfo?.sourceDurationMs);
+          const hasExpected=Number.isFinite(expected)&&expected>0;
+          if(file&&hasExpected&&Math.abs(expected-job.durationMs)>250){
+            releaseReviewMedia();reviewStatus('reviewMismatch',true);return;
+          }
+          if(file&&!hasExpected){
+            job.awaitingConsent=true;reviewStatus('reviewUnknownOriginal');return;
+          }
+          activateReview(job,file?'reviewSelected':'reviewAttached');
+        }catch(error){
+          if(!canCommitReview(job))return;
+          releaseReviewMedia();reviewStatus('reviewDecodeError',true);
+        }
+      }
+      function seekReview(ms){
+        const job=review.job;if(!job?.ready||!canCommitReview(job))return;
+        if(!Number.isFinite(ms)||ms<0||ms>job.durationMs+1){
+          reviewStatus('reviewOutOfRange',true);return;
+        }
+        try{job.media.pause();job.media.currentTime=Math.min(job.durationMs,ms)/1000;reviewTime();}
+        catch{reviewStatus('reviewPlaybackError',true);}
+      }
+      $('#videoReview').addEventListener('toggle',()=>{
+        const box=$('#videoReview');
+        if(!box.open){releaseReviewMedia();review.status=null;review.error=false;return;}
+        if(reviewEligible()&&!review.job&&state.videoUrl)void openReviewMedia();
+        else renderVideoReview();
+      });
+      $('#reviewChoose').addEventListener('click',()=>$('#reviewFile').click());
+      $('#reviewFallback').addEventListener('click',()=>$('#reviewFallbackFile').click());
+      for(const id of ['reviewFile','reviewFallbackFile'])$('#'+id).addEventListener('change',event=>{
+        const file=event.target.files?.[0];event.target.value='';if(file)void openReviewMedia(file);
+      });
+      $('#reviewCancel').addEventListener('click',()=>{
+        releaseReviewMedia();reviewStatus('reviewCancelled');$('#reviewChoose').focus();
+      });
+      $('#reviewAccept').addEventListener('click',()=>{
+        const job=review.job;if(job?.awaitingConsent){activateReview(job,'reviewUnverified');$('#reviewPlay').focus();}
+      });
+      $('#reviewPlay').addEventListener('click',async()=>{
+        const job=review.job;if(!job?.ready||!canCommitReview(job))return;
+        if(!job.media.paused){job.media.pause();return;}
+        try{
+          if(job.media.ended||job.media.currentTime>=job.durationMs/1000-.01)job.media.currentTime=0;
+          await job.media.play();
+        }catch{if(canCommitReview(job))reviewStatus('reviewPlaybackError',true);}
+      });
+      $('#reviewSeek').addEventListener('input',event=>{
+        if(review.job?.ready)seekReview(review.job.durationMs*Number(event.target.value)/1000);
+      });
+      $('#reviewEvent').addEventListener('change',renderReviewEvents);
+      for(const [id,lead] of [['reviewJump',0],['reviewLeadIn',3000]])
+        $('#'+id).addEventListener('click',()=>{
+          const event=review.events.find(e=>e.id===$('#reviewEvent').value);
+          if(!event)return;
+          if(review.job&&event.sourceTimeMs>review.job.durationMs+1){reviewStatus('reviewOutOfRange',true);return;}
+          seekReview(Math.max(0,event.sourceTimeMs-lead));
+        });
+      for(const [id,delta] of [['reviewPrev',-1],['reviewNext',1]])
+        $('#'+id).addEventListener('click',()=>{review.page+=delta;renderReviewEvents();});
       async function readVideoFile(file){
         if(!isFileMode()||state.sourceBusy||state.restoring||!file)return;
         if(!simdAvailable){state.videoErrorKey='simdUnsupported';renderState();return;}
@@ -3533,7 +3992,7 @@ body.help-scroll-locked{
               cancelLabel:tr('cancel')
             });
             if(!accepted){renderState(tr('videoSeekRejected'));return false;}
-            await resetCounts();
+            if(!(await resetCounts()))return false;
           }
           const target=Math.max(0,Math.min(state.videoDurationMs>0?state.videoDurationMs/1000:0,requestedSecond));
           state.fileInternalSeek=true;
@@ -3762,6 +4221,7 @@ body.help-scroll-locked{
         state.detector=detector;$('#detectorInfo').textContent='— fps';
       }
       function closeCamera(){
+        closeVideoReview();
         abortPreparation();
         cameraGeneration++;
         cancelSequential();
@@ -3793,6 +4253,7 @@ body.help-scroll-locked{
         renderState(tr(key));renderTimeline();
       }
       async function startCamera(){
+        if(state.historyMismatch)return;
         if(isFileMode()||state.sourceBusy||state.restoring||state.phase==='loading')return;
         if(!simdAvailable){state.phase='error';state.errorKey='simdUnsupported';renderState();return;}
         if(!navigator.mediaDevices?.getUserMedia){state.phase='error';state.errorKey='unsupported';renderState();return;}
@@ -3896,6 +4357,7 @@ body.help-scroll-locked{
         if(wake)wake.release().catch(()=>{});
       }
       function startTest(){
+        if(state.restoring||state.historyMismatch)return;
         if(!state.detector||!state.stream||!['ready','paused','interrupted'].includes(state.phase))return;
         if(Math.hypot(line[1].x-line[0].x,line[1].y-line[0].y)<0.08)return;
         if(!state.areaValid)return;
@@ -3912,7 +4374,7 @@ body.help-scroll-locked{
         renderState(tr(cancelled?'testCancelled':'testReady'));
       }
       function beginCount(){
-        if(!state.areaValid)return;
+        if(!state.areaValid||state.restoring||state.sourceBusy||state.historyMismatch)return;
         if(Math.hypot(line[1].x-line[0].x,line[1].y-line[0].y)<0.08){toast(tr('lineTooShort'));return;}
         if(!state.detector||!hasActiveSource()){toast(tr('notReady'));return;}
         if(!isFileMode()&&!state.testCompleted){toast(tr('testRequired'));return;}
@@ -3980,6 +4442,7 @@ body.help-scroll-locked{
         unlockScreen();zeroTracks();renderState(msg);renderTimeline();
       }
       function finishCount(){
+        if(state.historyMismatch)return;
         if(state.phase==='counting')state.elapsedMs+=performance.now()-state.lastActive;
         if(!['counting','paused','interrupted'].includes(state.phase))return;
         cancelSequential();state.frameEpoch++;state.focused=false;
@@ -4017,7 +4480,7 @@ body.help-scroll-locked{
         const rows=[['event_id','occurred_at','direction','direction_label','kind','delta','elapsed_ms','undo_of',
           'session_id','source_time_ms','event_kind_v1','reference_event_id']];
         for(const e of ledger.history())rows.push([e.id,e.occurredAt,e.direction,
-          countName(e.direction),e.kind,e.delta,e.elapsedMs,e.undoOf,
+          e.directionLabel,e.kind,e.delta,e.elapsedMs,e.undoOf,
           currentSession?.sessionId||'',e.sourceTimeMs??'',
           ({auto:'auto',correction:'manual_adjustment',undo:'undo_adjustment'})[e.kind],e.undoOf||'']);
         if(asRows===true)return rows;
@@ -4053,6 +4516,18 @@ body.help-scroll-locked{
         if(asRows===true)return rows;
         downloadRows(rows,csvName('intervals'));
       }
+      // Intentionally separate: legacy intervals.csv and the three-file ZIP
+      // always contain wall-clock coverage, regardless of the displayed axis.
+      function exportMediaIntervals(){
+        if(currentSession?.sourceType!=='file'||!state.startTime)return;
+        const size=Number($('#aggregationMinutes').value)||5;
+        const rows=[['session_id','position_status','video_start_ms','video_end_ms','bucket_minutes',
+          'auto_a','manual_a','total_a','auto_b','manual_b','total_b']];
+        for(const r of selectedMediaBuckets(size))rows.push([currentSession.sessionId,
+          r.startMs===null?'unknown':'located',r.startMs??'',r.endMs??'',size,
+          r.autoA,r.manualA,r.totalA,r.autoB,r.manualB,r.totalB]);
+        downloadRows(rows,csvName('video-intervals'));
+      }
       function exportBundle(){
         if(!currentSession||!state.startTime)return;
         const files=[['events',exportCsv(true)],['summary',exportSummary(true)],['intervals',exportIntervals(true)]]
@@ -4075,23 +4550,25 @@ body.help-scroll-locked{
         catch{box.focus();box.select();toast(tr('copySelect'));}
       }
       async function resetCounts(){
-        const sessionId=currentSession?.sessionId||null;
-        if(state.phase==='counting')pauseCount();
-        if(state.phase==='testing')finishTest(true);
-        await writeTail;
-        // Deleting a session is explicit and confirmed at the call-site.
-        if(sessionId){
-          try{await sessionStore.deleteSession(sessionId);}
-          catch(error){warnStorage(error);}
-        }
-        ledger.reset();currentSession=null;
-        state.elapsedMs=0;state.lastActive=0;state.startTime=0;state.sessionStart=null;
-        zeroTracks();invalidateTest();
-        state.fileNeedsReanalysis=false;
-        state.lastProcessedSourceMs=-1;state.sampleCursorMs=-1;state.lastCrossing=null;state.focused=false;
-        $('#resultText').hidden=true;$('#resultText').value='';
-        state.phase=hasActiveSource()?'ready':'idle';renderState();renderTimeline();
-        await refreshSavedSessions();
+        if(state.restoring)return false;
+        state.restoring=true;renderState();renderSavedSessions();
+        try{
+          if(state.phase==='counting')pauseCount();
+          if(state.phase==='testing')finishTest(true);
+          const sessionId=currentSession?.sessionId||null;
+          if(sessionId){
+            try{await deleteSessionRecord(sessionId);}
+            catch(error){warnStorage(error);toast(tr('deleteFailed'));return false;}
+          }
+          ledger.reset();currentSession=null;state.historyMismatch=false;updateStorageNotice();
+          state.elapsedMs=0;state.lastActive=0;state.startTime=0;state.sessionStart=null;
+          zeroTracks();invalidateTest();
+          state.fileNeedsReanalysis=false;
+          state.lastProcessedSourceMs=-1;state.sampleCursorMs=-1;state.lastCrossing=null;state.focused=false;
+          $('#resultText').hidden=true;$('#resultText').value='';
+          state.phase=hasActiveSource()?'ready':'idle';renderState();renderTimeline();
+          await refreshSavedSessions();return true;
+        }finally{state.restoring=false;renderState();renderSavedSessions();}
       }
       $('#languageButton').addEventListener('click',()=>{language=language==='ja'?'en':'ja';try{localStorage.setItem(STORAGE_KEY,language);}catch{}localize();});
       const helpDialog=$('#helpDialog');
@@ -4280,6 +4757,8 @@ body.help-scroll-locked{
       $('#summaryButton').addEventListener('click',exportSummary);
       $('#intervalsButton').addEventListener('click',exportIntervals);
       $('#aggregationMinutes').addEventListener('change',renderTimeline);
+      $('#timeBasis').addEventListener('change',renderTimeline);
+      $('#mediaIntervalsButton').addEventListener('click',exportMediaIntervals);
       $('#newSession').addEventListener('click',startNewSession);
       $('#sessionName').addEventListener('change',()=>{
         if(currentSession)void queueSnapshot().then(refreshSavedSessions);
@@ -4296,6 +4775,7 @@ body.help-scroll-locked{
       $('#outputFilename').addEventListener('blur',normalizedFilename);
       document.addEventListener('visibilitychange',()=>{
         if(document.visibilityState!=='visible'){
+          review.job?.media.pause();
           if(state.phase==='testing')finishTest(true);
           if(state.phase==='counting')interrupt(tr('hiddenStop'));
         }
@@ -4314,6 +4794,7 @@ body.help-scroll-locked{
         previousViewportOrientation=orientation;
       });
       state.clockTimer=setInterval(()=>{
+        if(!state.restoring&&pendingWrites.size)void retryPendingWrites();
         renderOperations();
         if(state.phase==='testing'){
           if(performance.now()-state.testStartedAt>=state.testDurationMs)finishTest();

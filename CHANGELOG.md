@@ -1,6 +1,13 @@
 # Changelog
 
-## [1.2.0] - 2026-12-23
+## [1.3.0] - 2026-12-24
+
+- Keep failed storage writes together with pending events and retry atomically while the page remains open. Warn before losing unsaved work. A historical count/history mismatch opens for review and export, rather than silently overwriting it.
+- Retain each event's recorded direction label when names change and when restoring saved records; keep existing CSV columns and storage schema.
+- Review finished local videos in a separate read-only player and jump to recorded event positions. Reopen the original local recording explicitly for saved results; a duration match does not prove identity. No model start or reanalysis during review.
+- Add an optional video-position timeline and separate video-position CSV without changing the default analysis-time coverage report or its existing CSV/ZIP formats.
+
+## [1.2.0] - 2026-12-24
 
 - Add an optional Counts only view for active sessions. Read/change both direction totals without displaying camera or local-video frames. The source, counting state, gaps, camera stop and return-to-preview controls remain explicit. No change to recording, tracking, storage or export formats.
 
