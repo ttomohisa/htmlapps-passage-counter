@@ -5,8 +5,9 @@
     {
       "id": "mediapipe",
       "package": "@mediapipe/tasks-vision",
-      "version": "0.10.35",
-      "tarballSha256": "84597a25e13d123b5f4cbe768bb72e97a2c28c7a465f0ace287d8cbe5246bff0"
+      "version": "1.5.0",
+      "tarballSha256": "a7c5ae711487d0d68b30d8d725d8fd468f89b3573a80d37d22879cab57db1350",
+      "integrity": "sha512-xO/MMBsBGxJAdFMWOh4B95tPC4sP1p7qIYL3M3Is69r/h7/Vc0dfYAj4+MQRXQDG8TwwPzflgldiH/2FGrX6EQ=="
     }
   ]
 }

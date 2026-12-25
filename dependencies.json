@@ -4,7 +4,7 @@
     {
       "id": "mediapipe",
       "package": "@mediapipe/tasks-vision",
-      "version": "0.10.35",
+      "version": "1.5.0",
       "license": "Apache-2.0",
       "homepage": "https://github.com/google-ai-edge/mediapipe",
       "assets": [

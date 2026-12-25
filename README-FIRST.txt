@@ -22,6 +22,8 @@ This repository implements Browser Kitty's Passage Counter, not the starter samp
 - v1.3.0 record reliability, historical event labels, finished-video review and optional video-position CSV: current README, APP_SPEC.md and VERIFY_OFFLINE.md.
 - v1.3.1 compact counts, resume and troubleshooting are covered in APP_SPEC.md and VERIFY_OFFLINE.md.
 
+- v1.3.2 packages the official 1.5.0 notices. See docs/MEDIAPIPE_1.5.0.md and docs/release-gates.v1.3.2.json.
+
 Canonical editable source: src/index.template.html
 Build using: scripts/check-powershell-syntax.ps1, then scripts/check-repository.ps1
 Generated artifacts: passage-counter.html, dist/index.html, dist/index.self-extract.html

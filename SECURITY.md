@@ -18,3 +18,4 @@
 - Build-time package/model downloads do not imply permission for application runtime downloads.
 - This tool does not guarantee counting accuracy. Do not rely on it for critical safety or legal decisions.
 - Local privacy requirements, camera consent, and adequate notices remain the responsibility of the operator.
+- The 1.5.0 usage logger is removed before embedding. Verify the input, transformed module, model, notices and external request log on upgrade. See [the distribution review](docs/MEDIAPIPE_1.5.0.md).

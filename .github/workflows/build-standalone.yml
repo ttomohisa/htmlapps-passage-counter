@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - "src/**"
+      - "licenses/**"
+      - "THIRD_PARTY_NOTICES.md"
       - "scripts/**"
       - "app.config.json"
       - "dependencies.json"
@@ -37,6 +39,9 @@ jobs:
       - name: Build and verify standalone HTML
         shell: pwsh
         run: ./scripts/check-repository.ps1
+
+      - name: Verify shipped MediaPipe bytes, notices and both CSPs
+        run: node scripts/check-mediapipe-distribution.cjs
 
       - name: Upload standalone artifact
         uses: actions/upload-artifact@v7

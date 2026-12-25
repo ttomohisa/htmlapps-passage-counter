@@ -1,0 +1,45 @@
+{
+  "package": "@mediapipe/tasks-vision",
+  "version": "1.5.0",
+  "tarballSha256": "a7c5ae711487d0d68b30d8d725d8fd468f89b3573a80d37d22879cab57db1350",
+  "assets": [
+    {
+      "path": "vision_bundle.mjs",
+      "sha256": "841243fae6e875aabc14ee1578edb8ca3eb718aaa2914685dedb9ad198a5e43e",
+      "bytes": 168229
+    },
+    {
+      "path": "wasm/vision_wasm_internal.js",
+      "sha256": "67b4ad679449712b3711f2979a580f893980e05e6ccec74c89149094387ed8b4",
+      "bytes": 345233
+    },
+    {
+      "path": "wasm/vision_wasm_internal.wasm",
+      "sha256": "19a52123f13011bc106556d5c40f5deda922e01220ebb9acca9b2c7292bd0122",
+      "bytes": 13793926
+    }
+  ],
+  "embeddedModuleSha256": "be11c8a17a3ac17beea230b31201ad75d6341f971f0a74e0ea9230c0c71c4206",
+  "documents": {
+    "LICENSE": {
+      "file": "licenses/bundled/MediaPipe-LICENSE.txt",
+      "sha256": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8"
+    },
+    "NOTICE": {
+      "file": "licenses/bundled/MediaPipe-NOTICE.txt",
+      "sha256": "44210917e6f97ec62d50fdf5910325779fa61b3007cbeaf688476ebeffd043db"
+    }
+  },
+  "upstream": {
+    "tag": "v1.5.0",
+    "commit": "e8d09278e6b868635011a1c95f2863772be20606",
+    "wasmSha256": "5cace77055eff2c3a360792416e7bee38f5bf29489c2792019be8d051727c72f",
+    "loaderSha256": "8d6b8126c41ac7afc332c8539b013f40d03e6fe3c324ccb27783524689053477",
+    "codeSectionSha256": "3ad450da9eda46264ad10cf17a738ec10395550aaf1a71a4fd2f752991b482e2",
+    "eigenNoticeUrl": "https://eigen.googlesource.com/mirror/",
+    "eigenWorkspaceRef": "ea13a98decd497a8c5588fb5de71b57bcf10d864",
+    "eigenArchiveSha256": "35c6126e246585d9cf6600b65471582c2701aae64b784a6fd19168a90cfc841e"
+  },
+  "exactCorrespondingSourceVerified": false,
+  "completeBinaryThirdPartyNoticeSetVerified": false
+}

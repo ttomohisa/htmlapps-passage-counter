@@ -166,7 +166,7 @@ GitHub Pagesは[deploy-pages.yml](.github/workflows/deploy-pages.yml)を使い�
 
 解析時刻別の集計と動画内時刻別の集計では意味が異なります。動画内時刻の集計から欠測や観測時間は推定しません。実機の長時間試験と現場精度評価は引き続き未完了です。
 
-**v1.0.0の確認状況：** カメラ／動画・単一HTML・CSV等の自動検証に加え、Cloudflare PreviewでCSPの実配信・モデル起動を確認しました。**実機30分試験と実人物100件以上の精度評価はFuture Work**であり、達成・保証したものではありません。**モデル自体はMediaPipe公式メンテナーのApache 2.0共通方針で再配布の根拠を確認しました**（別途例外の指定がある場合を除きます）。同梱WASMと対応ソースの厳密な対応、および第三者NOTICEの完全な網羅性は未確認です。2026年10月16日、対象バイナリを固定して残存リスクを明示的に受け入れ、**条件付きGO**としました（法的な完全適合を保証するものではありません）。[リリース判定](docs/RELEASE_READINESS_v1.0.0.md) ／ [Future Work](docs/FUTURE_WORK.md) ／ [ライセンス・CSP監査](docs/LICENSING_CSP_AUDIT_2026-10-13.md)
+**旧版の記録**　[v1.0.0の判定](docs/RELEASE_READINESS_v1.0.0.md)は当時の配布物に限ります。v1.3.2の判断は[今回の配布記録](docs/release-gates.v1.3.2.json)を参照してください。
 
 - **WebAssembly SIMDと圧縮データ展開機能が必要**です。非対応のブラウザでは理由を表示して処理を停止します。
 - WindowsのChrome／Edgeで内包モデルの自動テストを実施しています。実カメラ、Android Chrome、iPhone Safariの互換性・長時間性能は別途実機確認が必要です。
@@ -175,15 +175,15 @@ GitHub Pagesは[deploy-pages.yml](.github/workflows/deploy-pages.yml)を使い�
 - カウントするのは重複しない人物数ではありません。ひとりが往復した場合は2回の通過として記録されます。
 - 計測値の正確性が重要な安全管理・請求・法的報告では、独立した確認なしに利用しないでください。
 - **Future Work:** 実映像100件以上での方向別Precision／Recall各95%目標、Android/iPhone/Windows実機、30分連続計測・発熱・電池・メモリ。どれも未検証です。[将来の評価計画](docs/FUTURE_WORK.md)
-- **固定した配布物に限り受け入れた残存リスク:** EfficientDetモデルにはApache 2.0の公開原則が確認できました。同梱JS/WASMの第三者NOTICEと対応ソースの完全な対応付けは未確認です。この判断は他の配布物には適用しません。[モデルライセンス一次資料](docs/EFFICIENTDET_MODEL_LICENSE_2026-10-13.md)
+- 人物検出モデルは従来と同じです。[Apache 2.0の根拠](docs/EFFICIENTDET_MODEL_LICENSE_2026-10-13.md)を記録しています。MediaPipe 1.5.0には公式のLICENSEとNOTICEがあります。npm版WASMに使用されたEigenの厳密な版と、第三者通知の完全な網羅性は未確認です。
 
-単一HTMLのヘルプから、MediaPipeのApache 2.0に加えて、EigenのMPL 2.0／BSDの告知とアプリのMITライセンス本文を確認できます。MPL対象コードのソース提供条件と、npm配布WASMのビルド元との厳密な対応付けは監査記録に明記しています。[詳細](docs/MEDIAPIPE_RUNTIME_LICENSE_2026-10-13.md)
+「ヘルプ」→「アプリ情報」で、公式のLICENSEとNOTICE、Apache 2.0、Eigenの補足文書、アプリ本体のMITライセンスをオフラインで読めます。SDKの利用統計送信処理を削除しています。残る不確実性の承認は今回確認した1.5.0のファイルに限ります。[確認範囲](docs/MEDIAPIPE_1.5.0.md) ／ [第三者通知](THIRD_PARTY_NOTICES.md)
 
 ## 使用ライブラリ・モデル
 
 | コンポーネント | 固定バージョン／種類 | 用途 |
 | --- | --- | --- |
-| MediaPipe Tasks Vision | 0.10.35（Apache-2.0） | ブラウザ内の人物検出・WASMランタイム |
+| MediaPipe Tasks Vision | 1.5.0（Apache-2.0） | ブラウザ内の人物検出・WASMランタイム |
 | EfficientDet-Lite0 | int8 TFLite、固定SHA-256、Apache 2.0（MediaPipe公開原則） | モデルはメンテナーのライセンス説明と公式モデルガイドに基づいて記録 |
 | アプリ固有コード | MIT | 追跡、判定線、補正、集計、CSV、保存、UI |
 

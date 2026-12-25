@@ -1468,7 +1468,7 @@ body.help-scroll-locked{
             <h4>MediaPipe Tasks Vision / EfficientDet-Lite0 — Apache 2.0</h4>
             <pre id="embeddedApacheLicense">__MEDIAPIPE_APACHE_LICENSE_TEXT__</pre>
             <h4 data-i18n="thirdPartyEigenTitle">Eigen — Mozilla Public License 2.0</h4>
-            <p data-i18n="thirdPartyEigenSource">MediaPipe v0.10.35のソースはEigenのMPL 2.0/BSD部分を参照します。参照ソース: https://gitlab.com/libeigen/eigen/-/tree/4c38131a16803130b66266a912029504f2cf23cd 。npm配布WASMとタグ上のWASMにハッシュ差があり、厳密なビルド対応は引き続き調査対象です。</p>
+            <p data-i18n="thirdPartyEigenSource">配布元が示すEigenのソースは https://eigen.googlesource.com/mirror/ です。ビルドに使われた正確なリビジョンは確認できていません。</p>
             <pre id="embeddedEigenMplLicense">__EIGEN_MPL_LICENSE_TEXT__</pre>
             <h4 data-i18n="thirdPartyBsdTitle">Eigen — BSD形式の権利表示</h4>
             <pre id="embeddedEigenBsdNotice">__EIGEN_BSD_NOTICE_TEXT__</pre>
@@ -1491,6 +1491,8 @@ body.help-scroll-locked{
         </div>
         <details class="bk-rights" data-bk-notices>
           <summary><span data-bk-ja>同梱ソフトウェアの原文と帰属表示</span><span data-bk-en>Bundled licenses and credits</span></summary>
+          <p class="bk-credit"><span data-bk-ja>MediaPipe 1.5.0 の公式文書を収録しています。原文にある利用統計の送信処理はこのアプリでは取り除いています。モデルと映像は端末内で処理します。</span><span data-bk-en>The following files include the official MediaPipe 1.5.0 notices. We removed the usage logger described in the upstream privacy notice. The model and video stay on this device.</span></p>
+          <p class="bk-credit"><span data-bk-ja>Eigenの公開ソースは下記のNOTICEに記載されています。npm版WASMに使われた正確なリビジョンは未確認です。</span><span data-bk-en>See the NOTICE below for the Eigen source repository. The exact revision used in the npm WASM is unverified.</span></p>
           <!--BK:NOTICES-->
         </details>
       </details>
@@ -1667,7 +1669,7 @@ body.help-scroll-locked{
           helpLimitStorage:'計測名・件数・履歴は「保存した計測」から見返せます。記録は使ったブラウザ・サイト内だけに残り、ブラウザのデータを消すと失われます。必要な結果はCSVでも保存してください。',
           helpImportant:'安全管理・請求・法的報告など、正確さが必要な用途では、この結果だけで判断せず、別の方法でも確認してください。',
           thirdPartyLicenseTitle:'使用ライブラリとモデルのライセンス',thirdPartyLicenseNote:'MediaPipeとEfficientDet-Lite0は、上流のモデル向けライセンス説明に基づいてApache 2.0としています。EigenにはMPL 2.0などの第三者条件があります。',
-          thirdPartyEigenTitle:'Eigen — Mozilla Public License 2.0',thirdPartyEigenSource:'MediaPipe v0.10.35のソースはEigenのMPL 2.0/BSD部分を参照します。参照ソース: https://gitlab.com/libeigen/eigen/-/tree/4c38131a16803130b66266a912029504f2cf23cd 。npm配布WASMとタグ上のWASMにハッシュ差があり、厳密なビルド対応は引き続き調査対象です。',
+          thirdPartyEigenTitle:'Eigen — Mozilla Public License 2.0',thirdPartyEigenSource:'配布元が示すEigenのソースは https://eigen.googlesource.com/mirror/ です。ビルドに使われた正確なリビジョンは確認できていません。',
           thirdPartyBsdTitle:'Eigen — BSD形式の権利表示',thirdPartyMinpackTitle:'Eigen配布元のMINPACK関連権利表示',thirdPartyEigenReadmeTitle:'Eigen — 元のライセンス案内',appLicenseTitle:'Passage Counter — MIT License',
           stepSetup:'1 · 準備',stepTest:'2 · 設置チェック',stepMeasure:'3 · 本計測',stepMeasureFile:'2 · 本計測',setupProgress:'計測までの手順',
           nextKicker:'次の操作',extrasAria:'カメラと計測の設定',
@@ -1828,7 +1830,7 @@ body.help-scroll-locked{
           helpLimitStorage:'Session names, counts and history can be reviewed under Saved sessions. Records stay in the browser and site you used. Clearing browser data removes them, so export any results you need as CSV too.',
           helpImportant:'For safety, billing or legal reports, check the result independently before relying on it.',
           thirdPartyLicenseTitle:'Software and model licenses',thirdPartyLicenseNote:'The upstream MediaPipe model-license statements support Apache 2.0 for the runtime and EfficientDet-Lite0. Eigen has separate MPL 2.0 and BSD-style license terms.',
-          thirdPartyEigenTitle:'Eigen — Mozilla Public License 2.0',thirdPartyEigenSource:'The MediaPipe v0.10.35 source tree references Eigen MPL 2.0/BSD components. Source reference: https://gitlab.com/libeigen/eigen/-/tree/4c38131a16803130b66266a912029504f2cf23cd . The exact npm WASM differs in SHA from the release-tag WASM, so precise compiled-artifact provenance remains under investigation.',
+          thirdPartyEigenTitle:'Eigen — Mozilla Public License 2.0',thirdPartyEigenSource:'MediaPipe lists https://eigen.googlesource.com/mirror/ as the source for Eigen. The exact revision used in the binary is unconfirmed.',
           thirdPartyBsdTitle:'Eigen — BSD notices',thirdPartyMinpackTitle:'Eigen upstream MINPACK-related notices',thirdPartyEigenReadmeTitle:'Eigen — upstream license notes',appLicenseTitle:'Passage Counter — MIT License',
           stepSetup:'1 · Set up',stepTest:'2 · Check',stepMeasure:'3 · Count',stepMeasureFile:'2 · Count',setupProgress:'Steps to counting',
           nextKicker:'Next step',extrasAria:'Camera and counting settings',

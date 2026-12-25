@@ -7,6 +7,7 @@ param(
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot "scripts/mediapipe-runtime.ps1")
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -266,6 +267,7 @@ foreach ($dependency in $dependencies) {
   if ($package.ArchiveSha256 -ne [string]$lockedDependency.tarballSha256) {
     throw "Locked tarball SHA-256 mismatch for '$id'. Expected $([string]$lockedDependency.tarballSha256), got $($package.ArchiveSha256). Refusing to build."
   }
+  if ($id -eq "mediapipe") { $visionReview = Assert-VisionPackage $package $dependency }
   $dependencyAssets = [ordered]@{}
   $manifestAssets = @()
   $assetKeys = @{}
@@ -279,6 +281,9 @@ foreach ($dependency in $dependencies) {
     $strip = $false
     if ($asset.PSObject.Properties.Name -contains "stripSourceMapComment") { $strip = [bool]$asset.stripSourceMapComment }
     $bytes = Get-AssetBytes $assetPath $strip
+    if ($id -eq "mediapipe" -and $key -eq "module") {
+      $bytes = Get-PrivateVisionModule $bytes $visionReview
+    }
     $configuredMime = ""
     if ($asset.PSObject.Properties.Name -contains "mime") { $configuredMime = [string]$asset.mime }
     $mime = if ([string]::IsNullOrWhiteSpace($configuredMime)) { Get-MimeType $assetPath } else { $configuredMime }

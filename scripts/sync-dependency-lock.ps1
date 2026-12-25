@@ -40,7 +40,7 @@ foreach ($selectedId in @($selectedIds.Keys)) {
 }
 
 function Get-ValidatedLockEntry([object]$Dependency) {
-  $id = [string]$Dependency.id
+  $dependencyId = [string]$Dependency.id
   $packageName = [string]$Dependency.package
   $version = [string]$Dependency.version
   Write-Host "[Dependency Lock] Resolving $packageName@$version" -ForegroundColor Cyan
@@ -101,7 +101,7 @@ function Get-ValidatedLockEntry([object]$Dependency) {
   }
 
   $entry = [ordered]@{
-    id = $id
+    id = $dependencyId
     package = $packageName
     version = $version
     tarballSha256 = (Get-Sha256FileHex $archivePath)
@@ -112,19 +112,19 @@ function Get-ValidatedLockEntry([object]$Dependency) {
 
 $newEntries = @()
 foreach ($dependency in $dependencies) {
-  $id = [string]$dependency.id
-  $shouldSync = $syncAll -or $selectedIds.ContainsKey($id)
+  $dependencyId = [string]$dependency.id
+  $shouldSync = $syncAll -or $selectedIds.ContainsKey($dependencyId)
   if ($shouldSync) {
     $newEntries += Get-ValidatedLockEntry $dependency
     continue
   }
 
-  if (-not $existingById.ContainsKey($id)) {
-    throw "dependencies.lock.json has no entry for '$id'. Run .\\scripts\\sync-dependency-lock.ps1 -Id $id (or without -Id to sync all dependencies)."
+  if (-not $existingById.ContainsKey($dependencyId)) {
+    throw "dependencies.lock.json has no entry for '$dependencyId'. Run .\\scripts\\sync-dependency-lock.ps1 -Id $dependencyId (or without -Id to sync all dependencies)."
   }
-  $existing = $existingById[$id]
+  $existing = $existingById[$dependencyId]
   if ([string]$existing.package -ne [string]$dependency.package -or [string]$existing.version -ne [string]$dependency.version) {
-    throw "Lock entry for '$id' does not match dependencies.json. Sync that dependency before continuing."
+    throw "Lock entry for '$dependencyId' does not match dependencies.json. Sync that dependency before continuing."
   }
   $newEntries += $existing
 }

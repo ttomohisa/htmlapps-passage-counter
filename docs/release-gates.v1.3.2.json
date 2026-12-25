@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "version": "1.3.2",
+  "assessedAt": "2026-12-25",
+  "decision": "GO",
+  "decisionScope": "Owner-approved, risk-managed GO for the reviewed Tasks Vision 1.5.0 package, notices, local privacy change, SIMD WASM and unchanged EfficientDet model in Passage Counter v1.3.2 after successful verification. Exact compiled provenance and comprehensive transitive notice coverage remain unverified. This is not legal clearance.",
+  "reviewProtocol": "docs/MEDIAPIPE_1.5.0.md",
+  "gates": [
+    {
+      "id": "AC-04",
+      "status": "future_work",
+      "severity": "future_work",
+      "subject": "100+ independently annotated real held-out passage events, two directions, standard-condition Precision and Recall at least 95%",
+      "evidence": [],
+      "reason": "Owner explicitly deferred real-device field/endurance and independently labeled accuracy evaluation on 2026-10-13; no result is claimed."
+    },
+    {
+      "id": "AC-06",
+      "status": "future_work",
+      "severity": "future_work",
+      "subject": "Physical 30-minute sustained counting, thermal/battery/full-process memory",
+      "evidence": [],
+      "reason": "Owner explicitly deferred real-device field/endurance and independently labeled accuracy evaluation on 2026-10-13; no result is claimed."
+    },
+    {
+      "id": "AC-07-WIN",
+      "status": "future_work",
+      "severity": "future_work",
+      "subject": "Actual Windows Chrome/Edge camera and physical end-to-end path, not synthetic camera alone",
+      "evidence": [],
+      "reason": "Owner explicitly deferred real-device field/endurance and independently labeled accuracy evaluation on 2026-10-13; no result is claimed."
+    },
+    {
+      "id": "AC-07-ANDROID",
+      "status": "future_work",
+      "severity": "future_work",
+      "subject": "Physical Android Chrome fixed-camera counting, correction/Undo, exports and interruptions",
+      "evidence": [],
+      "reason": "Owner explicitly deferred real-device field/endurance and independently labeled accuracy evaluation on 2026-10-13; no result is claimed."
+    },
+    {
+      "id": "AC-07-IOS",
+      "status": "future_work",
+      "severity": "future_work",
+      "subject": "Physical iPhone Safari fixed-camera counting, correction/Undo, exports and interruptions",
+      "evidence": [],
+      "reason": "Owner explicitly deferred real-device field/endurance and independently labeled accuracy evaluation on 2026-10-13; no result is claimed."
+    },
+    {
+      "id": "LICENSE-MODEL",
+      "status": "verified",
+      "severity": "release_check",
+      "subject": "Authoritative license/redistribution permission for exact EfficientDet-Lite0 int8 .tflite",
+      "evidence": [
+        "https://github.com/google-ai-edge/mediapipe/issues/6355#issuecomment-5997480830",
+        "https://github.com/google-ai-edge/mediapipe/issues/4906#issuecomment-1778649604",
+        "https://developers.google.com/edge/mediapipe/solutions/vision/object_detector",
+        "https://github.com/ttomohisa/htmlapps-passage-counter/actions/runs/38347201387"
+      ],
+      "observation": "MediaPipe maintainer directly states source and models are Apache 2.0 unless otherwise noted; separate object detection maintainer answer confirms object models Apache 2.0 for commercial use. Official EfficientDet-Lite0 int8 model guide links this exact model and has no indicated exception; exact 4,602,795-byte GCS SHA matched. File-local metadata license=null is not an upstream policy exception. Assessment assumes no contrary model-specific notice and requires Apache notice compliance."
+    },
+    {
+      "id": "LICENSE-STANDALONE",
+      "status": "risk_accepted",
+      "severity": "release_exception",
+      "subject": "Scope of the 1.5.0 npm SIMD WASM, official notices and corresponding source",
+      "evidence": [
+        "docs/MEDIAPIPE_1.5.0.md",
+        "src/mediapipe-distribution.json",
+        "https://registry.npmjs.org/@mediapipe/tasks-vision/-/tasks-vision-1.5.0.tgz",
+        "https://github.com/google-ai-edge/mediapipe/issues/6424#issuecomment-7806986649",
+        "https://github.com/google-ai-edge/mediapipe/blob/e8d09278e6b868635011a1c95f2863772be20606/WORKSPACE",
+        "https://github.com/google-ai-edge/mediapipe/blob/e8d09278e6b868635011a1c95f2863772be20606/third_party/wasm_files.bzl",
+        "https://eigen.googlesource.com/mirror/+/ea13a98decd497a8c5588fb5de71b57bcf10d864",
+        "https://www.mozilla.org/en-US/MPL/2.0/"
+      ],
+      "observation": "The npm package includes LICENSE and NOTICE with Eigen source and license information. The loader differs from the upstream tag by a build comment and WASM hash. Ten of eleven WASM sections including Code match byte for byte. Data differs. The workspace Eigen source archive matches its declared hash. Help bundles both original package notices and additional license texts. The JS usage logger was removed before embedding.",
+      "expectedNpmTarballSha256": "a7c5ae711487d0d68b30d8d725d8fd468f89b3573a80d37d22879cab57db1350",
+      "expectedWasmSha256": "19a52123f13011bc106556d5c40f5deda922e01220ebb9acca9b2c7292bd0122",
+      "expectedWasmBytes": 13793926,
+      "expectedTaggedBazelWasmSha256": "5cace77055eff2c3a360792416e7bee38f5bf29489c2792019be8d051727c72f",
+      "residualRisk": "The workspace revision is NOT verified corresponding source for the npm WASM. Exact Eigen patches and all applicable transitive notices are not established. MPL-2.0 section 3.2 may apply. Owner approval is not legal clearance.",
+      "releaseAcceptance": {
+        "date": "2026-12-25",
+        "authority": "Project owner, direct instruction for the reviewed 1.5.0 release",
+        "basis": "Owner accepted the remaining uncertainty about the exact Eigen build inputs and complete attribution after reviewing package notices and Code-section equality. Merge and publication delegated after successful checks.",
+        "distributionScope": "Passage Counter v1.3.2 using only @mediapipe/tasks-vision@1.5.0, the privacy-modified JS, original loader/WASM, notices and unchanged model identified by the expected hashes above.",
+        "notLegalClearance": true,
+        "reassessOn": [
+          "Any package, module, transformation, loader, WASM, model, notice, source reference or version change",
+          "New upstream artifact-specific provenance or notice",
+          "New credible evidence of omitted licenses, attribution or unavailable MPL covered source"
+        ]
+      },
+      "expectedPackageVersion": "1.5.0",
+      "expectedModuleSha256": "841243fae6e875aabc14ee1578edb8ca3eb718aaa2914685dedb9ad198a5e43e",
+      "expectedModifiedModuleSha256": "be11c8a17a3ac17beea230b31201ad75d6341f971f0a74e0ea9230c0c71c4206",
+      "expectedLoaderSha256": "67b4ad679449712b3711f2979a580f893980e05e6ccec74c89149094387ed8b4",
+      "expectedLicenseSha256": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8",
+      "expectedNoticeSha256": "44210917e6f97ec62d50fdf5910325779fa61b3007cbeaf688476ebeffd043db",
+      "expectedCodeSectionSha256": "3ad450da9eda46264ad10cf17a738ec10395550aaf1a71a4fd2f752991b482e2",
+      "expectedModelSha256": "0720bf247bd76e6594ea28fa9c6f7c5242be774818997dbbeffc4da460c723bb"
+    },
+    {
+      "id": "CSP-HOST",
+      "status": "verified",
+      "severity": "release_check",
+      "subject": "Historical Cloudflare PR #10 v1.0.0 hosted CSP evidence only; current candidate and production require separate verification",
+      "evidence": [
+        "https://github.com/ttomohisa/htmlapps-passage-counter/actions/runs/38339053721"
+      ],
+      "observation": "Cloudflare PR #10 Preview HTTP 200 served v1.0.0 without HTTP CSP header but with inline meta CSP; Chrome actually initialized the embedded model to ready with zero CSP violations, JavaScript errors and external HTTP requests. GitHub Pages HTTP 200 served a different v1.1.0; verify its deployment separately."
+    }
+  ],
+  "notes": [
+    "This decision is independent of the 2026-10-16 exception for the old 0.10.35 binaries. Do not carry either decision to new SDK versions or changed bytes.",
+    "The model and deferred physical-device, endurance and field accuracy scope are unchanged. Synthetic camera/video checks are functional evidence only. The v1.0.0 CSP evidence remains historical."
+  ]
+}
