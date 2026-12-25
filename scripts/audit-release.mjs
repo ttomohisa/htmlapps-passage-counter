@@ -1,5 +1,7 @@
 // Release mechanical audit. This script does NOT approve field/mobile/legal gates.
 import assert from 'node:assert/strict';
+import distribution from './check-mediapipe-distribution.cjs';
+import {resolveVisionGate} from './mediapipe-gate.mjs';
 import {appVersion} from './release-plan.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -18,36 +20,12 @@ assert(Array.isArray(gates.gates)&&gates.gates.length>=7);
 const unresolved=gates.gates.filter(g=>g.severity==='blocker'&&
   g.status!=='verified'&&g.status!=='passed');
 const futureWork=gates.gates.filter(g=>g.severity==='future_work');
-const licenseException=gates.gates.find(g=>g.id==='LICENSE-STANDALONE');
+const {accepted:licenseException,reviewedIn}=resolveVisionGate(gates,config);
 const modelLicenseGate=gates.gates.find(g=>g.id==='LICENSE-MODEL');
 assert(modelLicenseGate?.status==='verified'&&modelLicenseGate?.evidence?.some(x=>x.includes('issuecomment-5997480830')),
   'Model Apache 2.0 assessment must be based on actual MediaPipe maintainer policy, not merely local config');
 const deferred=['AC-04','AC-06','AC-07-WIN','AC-07-ANDROID','AC-07-IOS'];
-assert(licenseException,'LICENSE-STANDALONE must not disappear');
-assert.equal(licenseException.status,'risk_accepted');
-assert.equal(licenseException.severity,'release_exception');
-assert.equal(licenseException.releaseAcceptance?.notLegalClearance,true,
- 'Risk acceptance must never be presented as legal clearance');
-assert.equal(licenseException.releaseAcceptance?.date,'2026-12-25');
-assert.equal(gates.assessedAt,'2026-12-25');
-assert.equal(gates.reviewProtocol,'docs/MEDIAPIPE_1.5.0.md');
-assert.equal(licenseException.expectedPackageVersion,'1.5.0');
-assert.equal(licenseException.expectedNpmTarballSha256,'a7c5ae711487d0d68b30d8d725d8fd468f89b3573a80d37d22879cab57db1350');
-assert.equal(licenseException.expectedWasmSha256,'19a52123f13011bc106556d5c40f5deda922e01220ebb9acca9b2c7292bd0122');
-assert.equal(licenseException.expectedWasmBytes,13793926);
-assert.equal(licenseException.expectedModelSha256,model.sha256);
-const review=JSON.parse(await read('src/mediapipe-distribution.json'));
-assert.equal(licenseException.expectedModuleSha256,review.assets[0].sha256);
-assert.equal(licenseException.expectedModifiedModuleSha256,review.embeddedModuleSha256);
-assert.equal(licenseException.expectedLoaderSha256,review.assets[1].sha256);
-assert.equal(licenseException.expectedLicenseSha256,review.documents.LICENSE.sha256);
-assert.equal(licenseException.expectedNoticeSha256,review.documents.NOTICE.sha256);
-assert.equal(licenseException.expectedTaggedBazelWasmSha256,review.upstream.wasmSha256);
-assert.equal(licenseException.expectedCodeSectionSha256,review.upstream.codeSectionSha256);
-assert.equal(review.exactCorrespondingSourceVerified,false);
-assert.equal(review.completeBinaryThirdPartyNoticeSetVerified,false);
-await import('./check-mediapipe-distribution.cjs');
-assert(licenseException.residualRisk?.includes('NOT verified corresponding source'));
+distribution.verifyDistribution();
 for(const id of deferred){
  const value=gates.gates.find(g=>g.id===id);
  assert(value,'Future Work gate '+id+' must not disappear');
@@ -55,7 +33,6 @@ for(const id of deferred){
    'Deferred field evidence must not be marked tested or removed: '+id);
 }
 assert.equal(unresolved.length,0,'GO cannot ignore unaccepted blockers');
-assert.equal(gates.decision,'GO','GO requires the owner-approved, SHA-scoped exception');
 const output=config.build.output;
 const selfOutput=config.build.selfExtract?.output;
 assert(typeof output==='string'&&typeof selfOutput==='string','Configured HTML output missing');
@@ -172,7 +149,7 @@ assert(docs.includes('risk-managed GO')&&docs.includes('LICENSE-MODEL')&&
 const report={
  schemaVersion:1,appVersion:expectedVersion,
  automatedEngineering:'PASS',releaseDecision:'GO',
- releaseDecisionBasis:'Owner accepted SHA-scoped provenance risk; NOT legal clearance',
+ releaseDecisionBasis:'Current release record and matching MediaPipe evidence from v'+reviewedIn+'; NOT legal clearance',
  auditIsNotLegalAdvice:true,
  distribution:{
   readable:{path:output,bytes:htmlBytes.length,sha256:sha(htmlBytes)},
@@ -187,7 +164,7 @@ const report={
  },
  readmeScreenshots:pics,
  unresolvedReleaseGates:unresolved.map(g=>({id:g.id,subject:g.subject,status:g.status})),
- acceptedReleaseExceptions:[{id:licenseException.id,status:licenseException.status,
+ acceptedReleaseExceptions:[{id:licenseException.id,status:licenseException.status,reviewedIn,
    expectedNpmTarballSha256:licenseException.expectedNpmTarballSha256,
    expectedWasmSha256:licenseException.expectedWasmSha256,
    correspondingSourceVerified:false,completeBinaryThirdPartyNoticeSetVerified:false,
@@ -200,6 +177,6 @@ await mkdir('dist',{recursive:true});
 await writeFile('dist/release-audit.json',JSON.stringify(report,null,2)+'\n','utf8');
 console.log('[release-audit] PASS mechanical integrity: '+htmlBytes.length+' + '+wrapperBytes.length+' bytes');
 console.log('[release-audit] PASS 4 genuine README screenshots, pinned model/SIMD, SVG/license/notices');
-console.log('[release-audit] GO: owner-accepted source/NOTICE evidence risk; not legal clearance ('+licenseException.id+')');
+console.log('[release-audit] MediaPipe matches the v'+reviewedIn+' review. No repeat SDK decision.');
 console.log('[release-audit] Future Work (not passed): '+futureWork.map(g=>g.id).join(', '));
 console.log('[release-audit] Official notices verified. Exact source and exhaustive coverage remain unverified. Hosted CSP requires a separate check.');

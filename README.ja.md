@@ -130,6 +130,8 @@ PCの通常画面では、下へスクロールすると件数欄も一緒に移
 
 ## 開発・公開
 
+ビルド後に `node scripts/check-mediapipe-distribution.cjs` を実行すると、同じ構成なら[MediaPipe の確認記録](docs/LLM_WORKFLOW.md#mediapipe)を再利用できます。ビルド前に設定だけを照合する場合は `--inputs` を付けます。
+
 このリポジトリはBrowser Kittyの[htmlapps-template](https://github.com/ttomohisa/htmlapps-template)系の構成を使用しています。編集対象は **src/index.template.html** で、生成済みHTMLは直接編集しません。
 
     src/index.template.html

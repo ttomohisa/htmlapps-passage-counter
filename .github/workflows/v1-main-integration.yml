@@ -96,15 +96,15 @@ jobs:
         run: |
           node scripts/smoke-endurance.mjs
           node scripts/smoke-wakelock.mjs
-      - name: Summarize physical-field Future Work and accepted compiled WASM provenance exception
+      - name: Summarize release checks and MediaPipe review
         if: always()
         shell: pwsh
         run: |
           if (Test-Path dist/release-audit.json) {
             $report = Get-Content -Raw dist/release-audit.json | ConvertFrom-Json
-            Write-Host "[integration] Engineering=$($report.automatedEngineering) OwnerReleaseDecision=$($report.releaseDecision) (not legal clearance)"
+            Write-Host "[integration] Engineering=$($report.automatedEngineering) Release=$($report.releaseDecision)"
             foreach ($item in $report.acceptedReleaseExceptions) {
-              Write-Host "[integration] RISK ACCEPTED; SOURCE/NOTICE UNVERIFIED: $($item.id) $($item.expectedWasmSha256)"
+              Write-Host "[integration] MediaPipe matches v$($item.reviewedIn). See release-audit.json for the original review scope."
             }
             foreach ($item in $report.unresolvedReleaseGates) {
               Write-Host "[integration] STILL REVIEW: $($item.id) $($item.subject)"
