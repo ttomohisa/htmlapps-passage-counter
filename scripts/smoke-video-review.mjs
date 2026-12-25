@@ -5,22 +5,13 @@ import {chromium} from '../.smoke/node_modules/playwright/index.mjs';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {mkdir,readFile} from 'node:fs/promises';
-const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH,headless:true}:{channel:'chrome',headless:true});
 const phase=(p,v)=>p.waitForFunction(x=>document.querySelector('#appMain')?.dataset.phase===x,v,{timeout:60000});
 const shown=(p,s)=>p.locator(s).waitFor({state:'visible',timeout:20000});
-async function makeClip(p,length){
- return Buffer.from(await p.evaluate(async length=>{
-  const c=document.createElement('canvas');c.width=160;c.height=120;
-  const g=c.getContext('2d'),stream=c.captureStream(15),chunks=[];
-  const r=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8'});
-  const done=new Promise(resolve=>r.onstop=resolve);
-  r.ondataavailable=e=>chunks.push(e.data);
-  let i=0;const draw=()=>{g.fillStyle='#eef4ed';g.fillRect(0,0,160,120);g.fillStyle='#16624f';g.fillRect(i++%100,30,50,60);};
-  draw();r.start();const t=setInterval(draw,65);await new Promise(r=>setTimeout(r,length));
-  clearInterval(t);r.stop();await done;for(const track of stream.getTracks())track.stop();
-  return Array.from(new Uint8Array(await new Blob(chunks,{type:'video/webm'}).arrayBuffer()));
- },length));
-}
+// A timed canvas recording can have no frames on a busy runner. Keep a real
+// stream without duration metadata so the browser must still resolve its end.
+const fixed=await readFile(new URL('../tests/fixtures/moving-block.webm',import.meta.url));
+const streamed=await readFile(new URL('../tests/fixtures/moving-block-stream.webm',import.meta.url));
+const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH,headless:true}:{channel:'chrome',headless:true});
 const dbRead=p=>p.evaluate(async()=>{
  const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('passage-counter-sessions-v1',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
  try{return await new Promise((resolve,reject)=>{
@@ -94,8 +85,7 @@ try{
    assert(await page.locator('#videoReview').isHidden());
    // A known four-second, constant fixture makes the unavailable-duration
    // negative control meaningful: a native range would otherwise match.
-   const clip=width===1280?await readFile(new URL('../tests/fixtures/moving-block.webm',import.meta.url)):await makeClip(page,3000),
-     wrong=await makeClip(page,850);
+   const [clip,wrong]=mobile?[streamed,fixed]:[fixed,streamed];
    await page.locator('#sourceMode').selectOption('file');await page.locator('#analysisMode').selectOption('realtime');
    await upload(page,clip,'#videoFile');await phase(page,'ready');
    await page.locator(mobile?'#dockStart':'#beginCount').click();await phase(page,'counting');
@@ -106,6 +96,7 @@ try{
    assert(await page.locator('#videoReview').isHidden(),'Masked counts never expose review');
    assert.equal(await page.locator('#reviewMedia video').count(),0);
    const before=await waitRecord(page),evt=before.events.find(e=>e.kind==='manual_adjustment');
+   assert(Math.abs(before.sessions[0].runtimeInfo.sourceDurationMs-(mobile?3000:4000))<250,'Expected fixture duration');
    assert(Number.isFinite(evt.sourceTimeMs));
    const totals=await page.locator('#countTotal').innerText();
    await page.locator('#countViewReveal').click();await shown(page,'#videoReview');
