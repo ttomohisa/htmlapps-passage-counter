@@ -53,3 +53,10 @@ Inject a detector error or withhold a worker frame reply during counting, includ
 Open each generated HTML directly from disk, with the browser offline and network logging enabled. Start a local video session. Select **Counts only**, pause, make one correction, then Undo. Verify the two totals, elapsed time and missing/paused duration agree with the normal workspace when **Show preview** returns to it. Toggling the view must not reset or resume the session; finishing a masked video must not reveal its last frame. A reload or saved-session restore must open the usual workspace without starting a camera.
 
 With an explicitly authorized camera (or simulated capture), pause counting in the dedicated view and check that **Camera on** and **Stop camera** remain visible. Stop the camera and confirm the track ends. Repeat at phone width and by keyboard, including while a correction notice is showing; the notice must not cover Stop or Show preview. Switching away from the tab while counting still creates an interruption. The view adds no external requests, stored footage, or columns to CSV exports.
+
+## MediaPipe 1.5.0 in both distributions
+
+1. Build from the pinned archive. Run `node scripts/check-mediapipe-distribution.cjs` to compare the actual embedded bytes, notices and CSPs.
+2. Disconnect the network. Open the readable and compressed HTML separately. In Japanese and English, open Help → App information → Bundled licenses and credits. Expand the 1.5.0 LICENSE and NOTICE. Confirm the text scrolls on a narrow screen, includes the Eigen source reference and can be closed.
+3. Load a local test video containing a person. Verify inference and export, including after decompression. Reject CSP violations, remote requests, a missing final result or an empty output. A visible start page alone cannot establish inference readiness.
+4. With a test camera, verify start, recognition, stop and track shutdown. Do not treat synthetic inputs as field-accuracy or endurance evidence.

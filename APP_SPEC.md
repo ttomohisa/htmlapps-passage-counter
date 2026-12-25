@@ -441,3 +441,9 @@ Only A/B side markers remain on the image. Direction totals and correction butto
 - バージョン情報のコピーには公開情報だけを含める。入力内容とファイル名を除き、クリップボードが使えない場合は手動でコピーできるようにする。
 - 配布する依存物を変更するときは著作権表示、原文、変更表示、ソース提供条件を確認する。`src/app-info.json` の同梱文書とハッシュを確認し、`scripts/expand-app-info.ps1` でビルド時に組み込む。
 - 保存したHTMLをネットワークのない状態で開き、日英の切り替え、狭い幅での操作、ライセンスの末尾、キーボード操作、ヘルプを閉じた後のフォーカスを確認する。
+
+## Runtime distribution (1.3.2)
+
+- Bundle @mediapipe/tasks-vision 1.5.0 with its matching LICENSE and NOTICE in both offline variants. Verify all selected assets and the modified module against `src/mediapipe-distribution.json`. Fail on a missing or changed document or a logger transform mismatch.
+- Keep the current model and its hash. Supply explicit Blob URLs, disable SDK usage logging at build time and retain `connect-src blob:`. Test actual inference without network access. The package notices and source references are available from About in both languages.
+- Record the difference between the published npm and tagged WASM, including limits of the available source evidence, in `docs/MEDIAPIPE_1.5.0.md`.

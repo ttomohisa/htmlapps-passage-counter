@@ -70,7 +70,10 @@ foreach ($entry in $settings.bundled) {
     if ($file -notmatch '^licenses/[A-Za-z0-9_./-]+$' -or $file.Contains('..')) { throw "Unexpected license path: $file" }
     $body = Read-InfoFile $file
     if ((Read-InfoHash $body) -ne $entry.sha256) { throw "Review changed license text: $file" }
-    $notices += '<details><summary>' + (Encode-Info $entry.name) + '</summary><pre>' + (Encode-Info $body) + '</pre></details>'
+    # Preserve upstream trailing spaces in the rendered text without putting
+    # trailing whitespace in the generated source-controlled HTML.
+    $encoded = [regex]::Replace((Encode-Info $body), '(?m) +$', { param($match) '&#32;' * $match.Length })
+    $notices += '<details><summary>' + (Encode-Info $entry.name) + '</summary><pre>' + $encoded + '</pre></details>'
 }
 if (!$Template.Contains('<!--BK:VERSION-->') -or !$Template.Contains('data-bk-license')) { throw 'Missing offline app information markers' }
 $values = [ordered]@{

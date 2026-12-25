@@ -166,7 +166,7 @@ The full requirements, testing and design notes are in [APP_SPEC.md](APP_SPEC.md
 
 Wall-clock time buckets measure analysis time. Video-position buckets count events by media position and do not measure coverage. Physical-device endurance and field accuracy evaluation remain incomplete.
 
-**v1.0.0 verification:** Browser/CSV/standalone tests and the actual Cloudflare Preview CSP/model startup have passed. **30-minute physical-device tests and accuracy evaluation on 100+ real crossings are explicitly Future Work**, not achieved claims. MediaPipe maintainers' published **Apache 2.0 default covering source and models** provides a strong redistribution basis for the existing EfficientDet-Lite0 int8 (no contrary exception found). The exact npm WASM's corresponding source and full transitive NOTICE mapping remain unverified. On 2026-10-16 the owner approved a **risk-managed GO** for these unchanged binary hashes (not legal clearance). [Release decision](docs/RELEASE_READINESS_v1.0.0.md) · [Future Work](docs/FUTURE_WORK.md) · [Licensing and CSP audit](docs/LICENSING_CSP_AUDIT_2026-10-13.md)
+**Historical v1.0.0 assessment.** [The earlier release record](docs/RELEASE_READINESS_v1.0.0.md) applies only to its original files. See the [current release record](docs/release-gates.v1.3.2.json) for v1.3.2.
 
 - **WebAssembly SIMD and compressed-data decompression support are required.** The app explains missing capabilities before trying to open the camera.
 - The embedded model is exercised on Windows Chrome and Edge with simulated cameras. Real Windows physical cameras, Android Chrome, iPhone Safari and sustained phone operation require separate validation.
@@ -175,15 +175,15 @@ Wall-clock time buckets measure analysis time. Video-position buckets count even
 - A person crossing both directions produces two crossing events. This is **not unique visitor identification**.
 - Do not use the counts as the sole evidence for safety-critical monitoring, billing or legal reporting.
 - **Future Work:** Actual 100+ independently annotated real crossings, the 95% per-direction precision/recall goal, physical Android/iPhone/Windows tests and 30-minute endurance remain unverified. [Deferred validation plan](docs/FUTURE_WORK.md).
-- **Accepted residual risk for the pinned runtime:** The complete compiled JS/WASM third-party NOTICE and corresponding-source mapping remains unverified. This is not a general clearance for other binaries. The model's Apache 2.0 basis is documented by upstream maintainer replies. [Model-license evidence](docs/EFFICIENTDET_MODEL_LICENSE_2026-10-13.md).
+- The unchanged EfficientDet-Lite0 model is covered by the [upstream Apache-2.0 assessment](docs/EFFICIENTDET_MODEL_LICENSE_2026-10-13.md). MediaPipe 1.5.0 now includes official LICENSE and NOTICE files. The exact Eigen revision and exhaustive third-party notice mapping for the compiled npm WASM remain unverified.
 
-The single-file Help dialog includes MediaPipe's full Apache 2.0 text, Eigen's MPL-2.0/BSD notice material, and the application's MIT license. The precise WASM-to-source build mapping remains unverified, especially for MPL source-availability obligations. The owner's documented risk acceptance does not certify legal compliance. [Decision](docs/WASM_GO_RISK_DECISION_2026-10-16.md) · [Compiled runtime audit](docs/MEDIAPIPE_RUNTIME_LICENSE_2026-10-13.md).
+Help → App information contains the original package notices, Apache-2.0, supplemental Eigen notices and the app MIT license offline. The SDK usage logger has been removed. The owner accepted the residual uncertainty for the reviewed 1.5.0 files only. [Evidence and scope](docs/MEDIAPIPE_1.5.0.md) · [Third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Dependencies and model
 
 | Component | Pinned version/type | Role |
 | --- | --- | --- |
-| MediaPipe Tasks Vision | 0.10.35, Apache-2.0 | Browser-side person detection and WASM runtime |
+| MediaPipe Tasks Vision | 1.5.0, Apache-2.0 | Browser-side person detection and WASM runtime |
 | EfficientDet-Lite0 | int8 TFLite, pinned SHA-256, MediaPipe default Apache 2.0 | License supported by upstream maintainer statements; no variant-specific exception noted |
 | Application source | MIT | Tracking, crossing logic, correction/Undo, CSV and browser UI |
 

@@ -28,10 +28,25 @@ assert.equal(licenseException.status,'risk_accepted');
 assert.equal(licenseException.severity,'release_exception');
 assert.equal(licenseException.releaseAcceptance?.notLegalClearance,true,
  'Risk acceptance must never be presented as legal clearance');
-assert.equal(licenseException.releaseAcceptance?.date,'2026-10-16');
-assert.equal(licenseException.expectedNpmTarballSha256,'84597a25e13d123b5f4cbe768bb72e97a2c28c7a465f0ace287d8cbe5246bff0');
-assert.equal(licenseException.expectedWasmSha256,'6a5c64584c2ab61c763b6e204afbdbc7ce1caf7f5216187322bca8df94f646bc');
-assert.equal(licenseException.expectedWasmBytes,11153617);
+assert.equal(licenseException.releaseAcceptance?.date,'2026-12-25');
+assert.equal(gates.assessedAt,'2026-12-25');
+assert.equal(gates.reviewProtocol,'docs/MEDIAPIPE_1.5.0.md');
+assert.equal(licenseException.expectedPackageVersion,'1.5.0');
+assert.equal(licenseException.expectedNpmTarballSha256,'a7c5ae711487d0d68b30d8d725d8fd468f89b3573a80d37d22879cab57db1350');
+assert.equal(licenseException.expectedWasmSha256,'19a52123f13011bc106556d5c40f5deda922e01220ebb9acca9b2c7292bd0122');
+assert.equal(licenseException.expectedWasmBytes,13793926);
+assert.equal(licenseException.expectedModelSha256,model.sha256);
+const review=JSON.parse(await read('src/mediapipe-distribution.json'));
+assert.equal(licenseException.expectedModuleSha256,review.assets[0].sha256);
+assert.equal(licenseException.expectedModifiedModuleSha256,review.embeddedModuleSha256);
+assert.equal(licenseException.expectedLoaderSha256,review.assets[1].sha256);
+assert.equal(licenseException.expectedLicenseSha256,review.documents.LICENSE.sha256);
+assert.equal(licenseException.expectedNoticeSha256,review.documents.NOTICE.sha256);
+assert.equal(licenseException.expectedTaggedBazelWasmSha256,review.upstream.wasmSha256);
+assert.equal(licenseException.expectedCodeSectionSha256,review.upstream.codeSectionSha256);
+assert.equal(review.exactCorrespondingSourceVerified,false);
+assert.equal(review.completeBinaryThirdPartyNoticeSetVerified,false);
+await import('./check-mediapipe-distribution.cjs');
 assert(licenseException.residualRisk?.includes('NOT verified corresponding source'));
 for(const id of deferred){
  const value=gates.gates.find(g=>g.id===id);
@@ -150,7 +165,7 @@ for(const name of ['screenshot.png','screenshot-en.png','screenshot-mobile.png',
 const provenance=await read('assets/SCREENSHOTS.md');
 assert(provenance.includes('local synthetic video')&&provenance.includes('camera-off')&&provenance.includes('manual correction'),
   'Screenshot provenance must explain the local sample and actual manual correction');
-const docs=await read('docs/RELEASE_READINESS_v1.0.0.md');
+const docs=await read(gates.reviewProtocol);
 assert(docs.includes('risk-managed GO')&&docs.includes('LICENSE-MODEL')&&
  docs.includes('LICENSE-STANDALONE')&&docs.includes('not legal clearance'),
   'Release memo must disclose risk and the remaining source/NOTICE gap');
@@ -179,7 +194,7 @@ const report={
    notLegalClearance:true,acceptanceDate:licenseException.releaseAcceptance.date}],
  futureWork:futureWork.map(g=>({id:g.id,subject:g.subject,status:g.status})),
  hostedCsp:{historicalPreview:'v1.0.0 PR #10 only',currentPreview:'not covered by this standalone audit',productionSite:'not covered by this standalone audit'},
- note:'CI verifies reproducibility, not full legal clearance. The model has maintainer Apache-2.0 support; compiled npm WASM corresponding-source and full notices remain unverified but have an explicit owner release exception. Real-device and accuracy work remain deferred.'
+ note:'CI verifies reproducibility, not full legal clearance. The model has maintainer Apache-2.0 support; compiled npm WASM corresponding-source and completeness of transitive notices remain unverified but have an explicit owner release exception. Real-device and accuracy work remain deferred.'
 };
 await mkdir('dist',{recursive:true});
 await writeFile('dist/release-audit.json',JSON.stringify(report,null,2)+'\n','utf8');
@@ -187,4 +202,4 @@ console.log('[release-audit] PASS mechanical integrity: '+htmlBytes.length+' + '
 console.log('[release-audit] PASS 4 genuine README screenshots, pinned model/SIMD, SVG/license/notices');
 console.log('[release-audit] GO: owner-accepted source/NOTICE evidence risk; not legal clearance ('+licenseException.id+')');
 console.log('[release-audit] Future Work (not passed): '+futureWork.map(g=>g.id).join(', '));
-console.log('[release-audit] Prior Cloudflare Preview CSP checked; exact compiled runtime source and notices are NOT verified.');
+console.log('[release-audit] Official notices verified. Exact source and exhaustive coverage remain unverified. Hosted CSP requires a separate check.');

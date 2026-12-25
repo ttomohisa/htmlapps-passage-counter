@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## [1.3.2] - 2026-12-25
 
+- Bundle the official Tasks Vision 1.5.0 LICENSE and NOTICE for offline reading. Keep the original model and pin the npm release, JS, WASM and notices together.
+- The package supplies official notices. The exact Eigen build revision and completeness of transitive attributions remain unverified. See the [scope of this release](https://github.com/ttomohisa/htmlapps-passage-counter/blob/v1.3.2/docs/MEDIAPIPE_1.5.0.md).
+- Remove the SDK usage logger during the build, verify the modified module and retain the existing local-only CSP.
+- Fix the dependency updater so a selected package ID can be synchronized in PowerShell.
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
 - Add a version-only copy action with a manual fallback when clipboard access is denied.
 
