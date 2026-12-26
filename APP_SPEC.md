@@ -447,3 +447,7 @@ Only A/B side markers remain on the image. Direction totals and correction butto
 - Bundle @mediapipe/tasks-vision 1.5.0 with its matching LICENSE and NOTICE in both offline variants. Verify all selected assets and the modified module against `src/mediapipe-distribution.json`. Fail on a missing or changed document or a logger transform mismatch.
 - Keep the current model and its hash. Supply explicit Blob URLs, disable SDK usage logging at build time and retain `connect-src blob:`. Test actual inference without network access. The package notices and source references are available from About in both languages.
 - Record the difference between the published npm and tagged WASM, including limits of the available source evidence, in `docs/MEDIAPIPE_1.5.0.md`.
+
+## v1.3.3 — 操作要件
+
+保存機能の初期確認中も映像領域が上下せず、判定線をキーボード操作すると枠が表示されます。解析完了時は最終フレームの時刻を保持したまま動画の末尾を表示します。
