@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.3.4] - 2026-12-26
+
+- Use a DOM canvas when worker graphics are unavailable. This lets browsers with 2D-only OffscreenCanvas support use page WebGL to process local video through the last frame. The normal worker path, model and bundled MediaPipe assets are unchanged.
+
 ## [1.3.3] - 2026-12-26
 
 - Keep the workspace stable during storage checks, show line editor focus and display the full duration after sequential analysis.

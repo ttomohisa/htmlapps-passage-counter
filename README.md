@@ -208,3 +208,7 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.3.3
 
 Keep the workspace stable during storage checks, show line editor focus and display the full duration after sequential analysis.
+
+## v1.3.4
+
+Use a DOM canvas when worker graphics are unavailable. This lets browsers with 2D-only OffscreenCanvas support use page WebGL to process local video through the last frame. The normal worker path, model and bundled MediaPipe assets are unchanged.

@@ -94,7 +94,7 @@ test('a valid CSP on the wrong self-extractor cannot verify the pair', t => {
 test('the app release remains independent of the fixed MediaPipe evidence', async () => {
   const { resolveVisionGate } = await import('./mediapipe-gate.mjs');
   const original = JSON.parse(load('docs/release-gates.v1.3.2.json'));
-  const version = '1.3.3';
+  const version = '1.3.4';
   const current = { ...structuredClone(original), version, assessedAt: '2026-12-26',
     decisionScope: 'Test only. This fixture is not a published release.' };
   const gate = { id: 'LICENSE-STANDALONE', reviewedIn: '1.3.2' };

@@ -60,3 +60,48 @@ const analyze=source.slice(source.indexOf('      async function analyzeFrame('),
   assert.equal(await old,false);assert.equal(recorded.length,2);
 }
 console.log('[frames] PASS single in-flight, drops stale results, ordered media timestamps and stale errors');
+
+// A browser can offer OffscreenCanvas for 2D but WebGL only on a DOM canvas.
+// A failed worker graphics probe must not lead back to that same canvas type.
+const initSource = source.slice(source.indexOf('async function initEmbeddedDetector('), source.indexOf('function closeCamera()'));
+assert(initSource.includes('await openWorkerDetector'));
+async function exerciseDetectorInit(mode) {
+  class WorkerUnavailable extends Error {}
+  const canvas = { nodeName: 'CANVAS' };
+  const worker = { close() {} };
+  const state = {};
+  const calls = [];
+  const local = {
+    close() { calls.push('close'); },
+    detectForVideo(video, time) { calls.push([video, time]); return { detections: [] }; }
+  };
+  const ctx = {
+    state, WorkerUnavailable, DOMException, setTimeout, $: () => ({}),
+    getAsset() {}, checkPreparation() {}, setPreparationStage() {},
+    document: { createElement(tag) { assert.equal(tag, 'canvas'); return canvas; } },
+    async openWorkerDetector() {
+      if (mode === 'unsupported') throw new WorkerUnavailable('No worker graphics context');
+      if (mode === 'broken') throw new Error('bad model');
+      return worker;
+    },
+    async buildEmbeddedDetector(assets, step, check, selected) {
+      assert.equal(selected, canvas, 'Use a DOM canvas when worker graphics are unavailable');
+      calls.push('local');
+      return local;
+    }
+  };
+  const init = vm.runInNewContext('(' + initSource.trim() + ')', ctx);
+  await init({ signal: { aborted: false } });
+  if (mode === 'unsupported') {
+    state.detector.detectForVideo('frame', 2000);
+    state.detector.close();
+    assert.deepEqual(calls, ['local', ['frame', 2000], 'close']);
+  } else {
+    assert.equal(state.detector, worker);
+    assert.deepEqual(calls, []);
+  }
+}
+await exerciseDetectorInit('unsupported');
+await exerciseDetectorInit('normal');
+await assert.rejects(exerciseDetectorInit('broken'), /bad model/);
+console.log('[sequential] PASS graphics fallback, worker reuse and error propagation');
