@@ -6,6 +6,14 @@ const html=readFileSync('src/index.template.html','utf8');
 const between=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end));
 const records=new Map(),snapshots=new Map(),messages=[];
 let failWrites=0,failDelete=false,reads=0;
+const nodes=new Map();
+function find(selector){
+ if(!nodes.has(selector))nodes.set(selector,{value:'Example',dataset:{},before(element){
+  element.nextElementSibling=this;
+  element.parentElement=selector==='#savedHint'?find('#savedSessions'):find('#appMain');
+ }});
+ return nodes.get(selector);
+}
 const ctx={
  sessionStore:{
   async write(session,events){
@@ -22,7 +30,7 @@ const ctx={
  state:{startTime:1,phase:'done',historyMismatch:false},
  timeline:{checkpoint(){},transition(){}},
  line:[],countName:()=>ctx.label,label:'Entrance',
- $:()=>({value:'Example',dataset:{}}),tr:key=>key,renderSavedSessions(){},console:{warn(){}},
+ $:find,tr:key=>key,renderSavedSessions(){},console:{warn(){}},
  AppConfirm:{ask:async ({message})=>{messages.push(message);return ctx.approve;}},
  pauseCount(){ctx.state.phase='paused';},
  approve:true
@@ -45,8 +53,11 @@ api.start('a');failWrites=2;
 const first=api.append('auto');ctx.label='Hall';
 const next=api.append('correction','A_TO_B',-1);await Promise.all([first,next]);
 assert(ctx.state.storageFailure);assert.equal(records.size,0);assert.equal(api.pending(),1);
+assert.equal(find('#storageNotice').nextElementSibling,find('#appMain > .workspace'));
+assert.equal(find('#storageNotice').dataset.kind,'error');
 ctx.label='North';await api.append('undo');
 assert.equal(api.pending(),0);assert.equal(ctx.state.storageFailure,null);
+assert.equal(find('#storageNotice').hidden,true);assert.equal(find('#savedHint').hidden,false);
 assert.equal(snapshots.get('a').counts.a,1);
 assert.deepEqual(Array.from(records.values(),e=>[e.ordinal,e.directionLabel,e.delta]),[[1,'Entrance',1],[2,'Hall',-1],[3,'North',1]]);
 assert.deepEqual(Array.from(api.exportCsv(true).slice(1),r=>r[3]),['Entrance','Hall','North']);
