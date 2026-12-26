@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "version": "1.3.4",
+  "assessedAt": "2026-12-26",
+  "decision": "GO",
+  "decisionScope": "Publish the v1.3.4 canvas compatibility fix after the distribution, synthetic video, browser and CI checks pass. The worker path, model, SDK and data handling remain unchanged. Existing field and device limitations still apply.",
+  "reviewProtocol": "docs/MEDIAPIPE_1.5.0.md",
+  "gates": [
+    {
+      "id": "AC-04",
+      "status": "future_work",
+      "severity": "future_work",
+      "subject": "100+ independently annotated real held-out passage events, two directions, standard-condition Precision and Recall at least 95%",
+      "evidence": [],
+      "reason": "Still deferred for this UX update. No new physical device, endurance or independent accuracy result is claimed."
+    },
+    {
+      "id": "AC-06",
+      "status": "future_work",
+      "severity": "future_work",
+      "subject": "Physical 30-minute sustained counting, thermal/battery/full-process memory",
+      "evidence": [],
+      "reason": "Still deferred for this UX update. No new physical device, endurance or independent accuracy result is claimed."
+    },
+    {
+      "id": "AC-07-WIN",
+      "status": "future_work",
+      "severity": "future_work",
+      "subject": "Actual Windows Chrome/Edge camera and physical end-to-end path, not synthetic camera alone",
+      "evidence": [],
+      "reason": "Still deferred for this UX update. No new physical device, endurance or independent accuracy result is claimed."
+    },
+    {
+      "id": "AC-07-ANDROID",
+      "status": "future_work",
+      "severity": "future_work",
+      "subject": "Physical Android Chrome fixed-camera counting, correction/Undo, exports and interruptions",
+      "evidence": [],
+      "reason": "Still deferred for this UX update. No new physical device, endurance or independent accuracy result is claimed."
+    },
+    {
+      "id": "AC-07-IOS",
+      "status": "future_work",
+      "severity": "future_work",
+      "subject": "Physical iPhone Safari fixed-camera counting, correction/Undo, exports and interruptions",
+      "evidence": [],
+      "reason": "Still deferred for this UX update. No new physical device, endurance or independent accuracy result is claimed."
+    },
+    {
+      "id": "LICENSE-MODEL",
+      "status": "verified",
+      "severity": "release_check",
+      "subject": "Authoritative license/redistribution permission for exact EfficientDet-Lite0 int8 .tflite",
+      "evidence": [
+        "https://github.com/google-ai-edge/mediapipe/issues/6355#issuecomment-5997480830",
+        "https://github.com/google-ai-edge/mediapipe/issues/4906#issuecomment-1778649604",
+        "https://developers.google.com/edge/mediapipe/solutions/vision/object_detector",
+        "https://github.com/ttomohisa/htmlapps-passage-counter/actions/runs/38347201387"
+      ],
+      "observation": "MediaPipe maintainer directly states source and models are Apache 2.0 unless otherwise noted; separate object detection maintainer answer confirms object models Apache 2.0 for commercial use. Official EfficientDet-Lite0 int8 model guide links this exact model and has no indicated exception; exact 4,602,795-byte GCS SHA matched. File-local metadata license=null is not an upstream policy exception. Assessment assumes no contrary model-specific notice and requires Apache notice compliance."
+    },
+    {
+      "id": "LICENSE-STANDALONE",
+      "reviewedIn": "1.3.2"
+    },
+    {
+      "id": "CSP-HOST",
+      "status": "verified",
+      "severity": "release_check",
+      "subject": "Historical Cloudflare PR #10 v1.0.0 hosted CSP evidence only; current candidate and production require separate verification",
+      "evidence": [
+        "scripts/check-mediapipe-distribution.cjs",
+        "scripts/audit-release.mjs",
+        ".github/workflows/preview.yml"
+      ],
+      "observation": "Both offline builds must retain their embedded CSP. Verify preview before merge and the published page separately. Hosted response headers may differ by host."
+    }
+  ],
+  "notes": [
+    "Only the unchanged MediaPipe 1.5.0 distribution is covered by the referenced review. Recheck the built files and notices in this release.",
+    "Synthetic test videos do not validate physical camera performance, field accuracy or battery endurance.",
+    "Use a detached HTML canvas on the main thread if worker graphics are unavailable. Exercise both the worker route and the compatibility route with local video."
+  ]
+}

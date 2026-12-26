@@ -117,3 +117,7 @@ Keep source in one HTML while it remains understandable. When an app grows subst
 ### Local inference distribution
 
 The archive and selected package files are checked before modification. `scripts/mediapipe-runtime.ps1` removes the usage logger in the JS module, verifies the output and leaves the loader and WASM intact. Help embeds the official license files. See [the 1.5.0 review](MEDIAPIPE_1.5.0.md) for hashes, source references and limits. Run `node scripts/check-mediapipe-distribution.cjs` after building to inspect the HTML independently.
+
+### Main-thread canvas compatibility
+
+When the worker cannot obtain a WebGL context, the compatibility path passes a detached HTML canvas to the same bundled detector. An engine may support a 2D OffscreenCanvas and still require an HTML canvas for WebGL. The canvas is local to this detector and is never inserted into the document. A model error still propagates without retrying a different detector.

@@ -4330,7 +4330,10 @@ body.help-scroll-locked{
           // usable worker graphics. Paint the explicit notice before native work.
           const paint=()=>new Promise(resolve=>setTimeout(resolve,32));
           await paint();checkPreparation(signal);
-          const local=await buildEmbeddedDetector(assets,paint,()=>checkPreparation(signal));
+          // Some engines expose OffscreenCanvas for 2D but only support WebGL
+          // on a DOM canvas. Keep the compatibility path on the main thread.
+          const canvas=document.createElement('canvas');
+          const local=await buildEmbeddedDetector(assets,paint,()=>checkPreparation(signal),canvas);
           detector={close:()=>local.close(),detectForVideo:(source,time)=>local.detectForVideo(source,time)};
         }
         if(signal.aborted){detector.close();throw abortPreparationError();}
